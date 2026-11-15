@@ -11,7 +11,6 @@ import {
   Shuffle,
   RotateCcw,
   Check,
-  Sparkles,
   Trophy,
   Share2,
   Calendar,
@@ -28,6 +27,128 @@ import {
   Clock,
   User,
 } from 'lucide-react';
+
+// ============================================================================
+// 0. EMBLEMA PERSONALIZADO DE ULTRA BALL (SVG CON DETALLES Y BRILLO)
+// ============================================================================
+function UltraBallEmblem({ className = 'w-11 h-11' }) {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      className={className}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="PuzzleDex Ultra Ball"
+    >
+      <defs>
+        <radialGradient id="ubGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FACC15" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#FACC15" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient
+          id="ubTop"
+          x1="20"
+          y1="8"
+          x2="80"
+          y2="52"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#293245" />
+          <stop offset="55%" stopColor="#121724" />
+          <stop offset="100%" stopColor="#080B12" />
+        </linearGradient>
+        <linearGradient
+          id="ubBottom"
+          x1="25"
+          y1="50"
+          x2="75"
+          y2="94"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="65%" stopColor="#E2E8F0" />
+          <stop offset="100%" stopColor="#94A3B8" />
+        </linearGradient>
+        <linearGradient
+          id="ubGold"
+          x1="0"
+          y1="0"
+          x2="100"
+          y2="100"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop offset="0%" stopColor="#FEF08A" />
+          <stop offset="45%" stopColor="#FACC15" />
+          <stop offset="100%" stopColor="#CA8A04" />
+        </linearGradient>
+        <clipPath id="ballCircleClip">
+          <circle cx="50" cy="50" r="42" />
+        </clipPath>
+      </defs>
+
+      <circle cx="50" cy="50" r="49" fill="url(#ubGlow)" />
+
+      <g clipPath="url(#ballCircleClip)">
+        <rect x="6" y="50" width="88" height="46" fill="url(#ubBottom)" />
+        <rect x="6" y="6" width="88" height="44" fill="url(#ubTop)" />
+
+        <path
+          d="M21 8 H31 V33 H69 V8 H79 V43 H21 V8 Z"
+          fill="url(#ubGold)"
+        />
+        <path
+          d="M23.5 10 H28.5 V35.5 H71.5 V10 H76.5 V40.5 H23.5 V10 Z"
+          stroke="#FEF9C3"
+          strokeOpacity="0.55"
+          strokeWidth="1"
+        />
+
+        <ellipse
+          cx="35"
+          cy="20"
+          rx="14"
+          ry="6"
+          transform="rotate(-24 35 20)"
+          fill="#FFFFFF"
+          fillOpacity="0.16"
+        />
+
+        <rect x="4" y="44.5" width="92" height="11" fill="#070A11" />
+        <line x1="6" y1="45" x2="94" y2="45" stroke="#334155" strokeWidth="1" />
+        <line x1="6" y1="55" x2="94" y2="55" stroke="#1E293B" strokeWidth="1" />
+      </g>
+
+      <circle cx="50" cy="50" r="42" stroke="#0B0F19" strokeWidth="3.5" />
+      <circle
+        cx="50"
+        cy="50"
+        r="40.5"
+        stroke="#FACC15"
+        strokeOpacity="0.28"
+        strokeWidth="1"
+      />
+
+      <circle cx="50" cy="50" r="14.5" fill="#070A11" />
+      <circle
+        cx="50"
+        cy="50"
+        r="11.5"
+        fill="#F8FAFC"
+        stroke="#94A3B8"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="50"
+        cy="50"
+        r="7.2"
+        fill="#FFFFFF"
+        stroke="#FACC15"
+        strokeWidth="1.8"
+      />
+      <circle cx="48" cy="48" r="2" fill="#FEF08A" />
+    </svg>
+  );
+}
 
 // ============================================================================
 // 1. DICCIONARIOS EN ESPAÑOL Y METADATOS DE LAS 9 GENERACIONES
@@ -124,6 +245,7 @@ function getOfficialArtworkUrl(id) {
 // ============================================================================
 const INSTANT_VERIFIED_SEED = [
   [1, 'Bulbasaur', 'Planta', 'Veneno', 1, 0.7, 6.9, ['Espesura'], 'Clorofila', ['Monstruo', 'Planta'], [45, 49, 49, 65, 65, 45]],
+  [3, 'Venusaur', 'Planta', 'Veneno', 1, 2.0, 100.0, ['Espesura'], 'Clorofila', ['Monstruo', 'Planta'], [80, 82, 83, 100, 100, 80]],
   [4, 'Charmander', 'Fuego', null, 1, 0.6, 8.5, ['Mar Llamas'], 'Poder Solar', ['Monstruo', 'Dragón'], [39, 52, 43, 60, 50, 65]],
   [6, 'Charizard', 'Fuego', 'Volador', 1, 1.7, 90.5, ['Mar Llamas'], 'Poder Solar', ['Monstruo', 'Dragón'], [78, 84, 78, 109, 85, 100]],
   [7, 'Squirtle', 'Agua', null, 1, 0.5, 9.0, ['Torrente'], 'Cura Lluvia', ['Monstruo', 'Agua 1'], [44, 48, 65, 50, 64, 43]],
@@ -132,18 +254,21 @@ const INSTANT_VERIFIED_SEED = [
   [18, 'Pidgeot', 'Normal', 'Volador', 1, 1.5, 39.5, ['Vista Lince', 'Tumbos'], 'Sacapecho', ['Volador'], [83, 80, 75, 70, 70, 101]],
   [24, 'Arbok', 'Veneno', null, 1, 3.5, 65.0, ['Intimidación', 'Mudar'], 'Nerviosismo', ['Campo', 'Dragón'], [60, 95, 69, 65, 79, 80]],
   [25, 'Pikachu', 'Eléctrico', null, 1, 0.4, 6.0, ['Elec. Estática'], 'Pararrayos', ['Campo', 'Hada'], [35, 55, 40, 50, 50, 90]],
+  [39, 'Jigglypuff', 'Normal', 'Hada', 1, 0.5, 5.5, ['Gran Encanto', 'Tenacidad'], 'Compiescolta', ['Hada'], [115, 45, 20, 45, 25, 20]],
   [52, 'Meowth', 'Normal', null, 1, 0.4, 4.2, ['Recogida', 'Experto'], 'Nerviosismo', ['Campo'], [40, 45, 35, 40, 40, 90]],
   [54, 'Psyduck', 'Agua', null, 1, 0.8, 19.6, ['Humedad', 'Aclimatación'], 'Nado Rápido', ['Agua 1', 'Campo'], [50, 52, 48, 65, 50, 55]],
   [59, 'Arcanine', 'Fuego', null, 1, 1.9, 155.0, ['Intimidación', 'Absorbe Fuego'], 'Justiciero', ['Campo'], [90, 110, 80, 100, 80, 95]],
   [65, 'Alakazam', 'Psíquico', null, 1, 1.5, 48.0, ['Sincronía', 'Foco Interno'], 'Muro Mágico', ['Humanoide'], [55, 50, 45, 135, 95, 120]],
   [68, 'Machamp', 'Lucha', null, 1, 1.6, 130.0, ['Agallas', 'Indefenso'], 'Impasible', ['Humanoide'], [90, 130, 80, 65, 85, 55]],
   [74, 'Geodude', 'Roca', 'Tierra', 1, 0.4, 20.0, ['Cabeza Roca', 'Robustez'], 'Velo Arena', ['Mineral'], [40, 80, 100, 30, 30, 20]],
+  [76, 'Golem', 'Roca', 'Tierra', 1, 1.4, 300.0, ['Cabeza Roca', 'Robustez'], 'Velo Arena', ['Mineral'], [80, 120, 130, 55, 65, 45]],
   [92, 'Gastly', 'Fantasma', 'Veneno', 1, 1.3, 0.1, ['Levitación'], null, ['Amorfo'], [30, 35, 30, 100, 35, 80]],
   [94, 'Gengar', 'Fantasma', 'Veneno', 1, 1.5, 40.5, ['Cuerpo Maldito'], null, ['Amorfo'], [60, 65, 60, 130, 75, 110]],
   [95, 'Onix', 'Roca', 'Tierra', 1, 8.8, 210.0, ['Cabeza Roca', 'Robustez'], 'Armadura Frágil', ['Mineral'], [35, 45, 160, 30, 45, 70]],
   [101, 'Electrode', 'Eléctrico', null, 1, 1.2, 66.6, ['Insonorizar', 'Elec. Estática'], 'Resquicio', ['Mineral'], [60, 50, 70, 80, 80, 150]],
   [106, 'Hitmonlee', 'Lucha', null, 1, 1.5, 49.8, ['Flexibilidad', 'Audaz'], 'Liviano', ['Humanoide'], [50, 120, 53, 35, 110, 87]],
   [110, 'Weezing', 'Veneno', null, 1, 1.2, 9.5, ['Levitación', 'Gas Reactivo'], 'Hedor', ['Amorfo'], [65, 90, 120, 85, 70, 60]],
+  [113, 'Chansey', 'Normal', null, 1, 1.1, 34.6, ['Cura Natural', 'Dicha'], 'Alma Cura', ['Hada'], [250, 5, 5, 35, 105, 50]],
   [120, 'Staryu', 'Agua', null, 1, 0.8, 34.5, ['Iluminación', 'Cura Natural'], 'Cálculo Final', ['Agua 3'], [30, 45, 55, 70, 55, 85]],
   [129, 'Magikarp', 'Agua', null, 1, 0.9, 10.0, ['Nado Rápido'], 'Cobardía', ['Agua 2', 'Dragón'], [20, 10, 55, 15, 20, 80]],
   [130, 'Gyarados', 'Agua', 'Volador', 1, 6.5, 235.0, ['Intimidación'], 'Autoestima', ['Agua 2', 'Dragón'], [95, 125, 79, 60, 100, 81]],
@@ -154,62 +279,129 @@ const INSTANT_VERIFIED_SEED = [
   [135, 'Jolteon', 'Eléctrico', null, 1, 0.8, 24.5, ['Absorbe Elec.'], 'Pies Rápidos', ['Campo'], [65, 65, 60, 110, 95, 130]],
   [136, 'Flareon', 'Fuego', null, 1, 0.9, 25.0, ['Absorbe Fuego'], 'Agallas', ['Campo'], [65, 130, 60, 95, 110, 65]],
   [138, 'Omanyte', 'Roca', 'Agua', 1, 0.4, 7.5, ['Nado Rápido', 'Caparazón'], 'Armadura Frágil', ['Agua 1', 'Agua 3'], [35, 40, 100, 90, 55, 35]],
+  [140, 'Kabuto', 'Roca', 'Agua', 1, 0.5, 11.5, ['Nado Rápido', 'Armadura Batalla'], 'Armadura Frágil', ['Agua 1', 'Agua 3'], [30, 80, 90, 55, 45, 55]],
   [142, 'Aerodactyl', 'Roca', 'Volador', 1, 1.8, 59.0, ['Cabeza Roca', 'Presión'], 'Nerviosismo', ['Volador'], [80, 105, 65, 60, 75, 130]],
   [143, 'Snorlax', 'Normal', null, 1, 2.1, 460.0, ['Inmunidad', 'Sebo'], 'Gula', ['Monstruo'], [160, 110, 65, 65, 110, 30]],
+  [144, 'Articuno', 'Hielo', 'Volador', 1, 1.7, 55.4, ['Presión'], 'Manto Níveo', ['Desconocido'], [90, 85, 100, 95, 125, 85]],
+  [145, 'Zapdos', 'Eléctrico', 'Volador', 1, 1.6, 52.6, ['Presión'], 'Elec. Estática', ['Desconocido'], [90, 90, 85, 125, 90, 100]],
+  [146, 'Moltres', 'Fuego', 'Volador', 1, 2.0, 60.0, ['Presión'], 'Cuerpo Llama', ['Desconocido'], [90, 100, 90, 125, 85, 90]],
   [149, 'Dragonite', 'Dragón', 'Volador', 1, 2.2, 210.0, ['Foco Interno'], 'Compensación', ['Agua 1', 'Dragón'], [91, 134, 95, 100, 100, 80]],
   [150, 'Mewtwo', 'Psíquico', null, 1, 2.0, 122.0, ['Presión'], 'Nerviosismo', ['Desconocido'], [106, 110, 90, 154, 90, 130]],
   [151, 'Mew', 'Psíquico', null, 1, 0.4, 4.0, ['Sincronía'], null, ['Desconocido'], [100, 100, 100, 100, 100, 100]],
+  [154, 'Meganium', 'Planta', null, 2, 1.8, 100.5, ['Espesura'], 'Defensa Hoja', ['Monstruo', 'Planta'], [80, 82, 100, 83, 100, 80]],
+  [157, 'Typhlosion', 'Fuego', null, 2, 1.7, 79.5, ['Mar Llamas'], 'Absorbe Fuego', ['Campo'], [78, 84, 78, 109, 85, 100]],
+  [160, 'Feraligatr', 'Agua', null, 2, 2.3, 88.8, ['Torrente'], 'Potencia Bruta', ['Monstruo', 'Agua 1'], [85, 105, 100, 79, 83, 78]],
+  [172, 'Pichu', 'Eléctrico', null, 2, 0.3, 2.0, ['Elec. Estática'], 'Pararrayos', ['Desconocido'], [20, 40, 15, 35, 35, 60]],
+  [173, 'Cleffa', 'Hada', null, 2, 0.3, 3.0, ['Gran Encanto', 'Muro Mágico'], 'Compiescolta', ['Desconocido'], [50, 25, 28, 45, 55, 15]],
+  [174, 'Igglybuff', 'Normal', 'Hada', 2, 0.3, 1.0, ['Gran Encanto', 'Tenacidad'], 'Compiescolta', ['Desconocido'], [90, 30, 15, 40, 20, 15]],
   [175, 'Togepi', 'Hada', null, 2, 0.3, 1.5, ['Entusiasmo', 'Dicha'], 'Afortunado', ['Desconocido'], [35, 20, 65, 40, 65, 20]],
   [196, 'Espeon', 'Psíquico', null, 2, 0.9, 26.5, ['Sincronía'], 'Espejo Mágico', ['Campo'], [65, 65, 60, 130, 95, 110]],
   [197, 'Umbreon', 'Siniestro', null, 2, 1.0, 27.0, ['Sincronía'], 'Foco Interno', ['Campo'], [95, 65, 110, 60, 130, 65]],
   [198, 'Murkrow', 'Siniestro', 'Volador', 2, 0.5, 2.1, ['Insomnio', 'Afortunado'], 'Bromista', ['Volador'], [60, 85, 42, 85, 42, 91]],
   [202, 'Wobbuffet', 'Psíquico', null, 2, 1.3, 28.5, ['Sombra Trampa'], 'Telepatía', ['Amorfo'], [190, 33, 58, 33, 58, 33]],
+  [208, 'Steelix', 'Acero', 'Tierra', 2, 9.2, 400.0, ['Cabeza Roca', 'Robustez'], 'Potencia Bruta', ['Mineral'], [75, 85, 200, 55, 65, 30]],
   [212, 'Scizor', 'Bicho', 'Acero', 2, 1.8, 118.0, ['Enjambre', 'Experto'], 'Metal Liviano', ['Bicho'], [70, 130, 100, 55, 80, 65]],
+  [214, 'Heracross', 'Bicho', 'Lucha', 2, 1.5, 54.0, ['Enjambre', 'Agallas'], 'Autoestima', ['Bicho'], [80, 125, 75, 40, 95, 85]],
+  [242, 'Blissey', 'Normal', null, 2, 1.5, 46.8, ['Cura Natural', 'Dicha'], 'Alma Cura', ['Hada'], [255, 10, 10, 75, 135, 55]],
+  [243, 'Raikou', 'Eléctrico', null, 2, 1.9, 178.0, ['Presión'], 'Foco Interno', ['Desconocido'], [90, 85, 75, 115, 100, 115]],
+  [244, 'Entei', 'Fuego', null, 2, 2.1, 198.0, ['Presión'], 'Foco Interno', ['Desconocido'], [115, 115, 85, 90, 75, 100]],
+  [245, 'Suicune', 'Agua', null, 2, 2.0, 187.0, ['Presión'], 'Foco Interno', ['Desconocido'], [100, 75, 115, 90, 115, 85]],
   [248, 'Tyranitar', 'Roca', 'Siniestro', 2, 2.0, 202.0, ['Chorro Arena'], 'Nerviosismo', ['Monstruo'], [100, 134, 110, 95, 100, 61]],
   [249, 'Lugia', 'Psíquico', 'Volador', 2, 5.2, 216.0, ['Presión'], 'Compensación', ['Desconocido'], [106, 90, 130, 90, 154, 110]],
+  [250, 'Ho-Oh', 'Fuego', 'Volador', 2, 3.8, 199.0, ['Presión'], 'Regeneración', ['Desconocido'], [106, 130, 90, 110, 154, 90]],
   [251, 'Celebi', 'Psíquico', 'Planta', 2, 0.6, 5.0, ['Cura Natural'], null, ['Desconocido'], [100, 100, 100, 100, 100, 100]],
+  [254, 'Sceptile', 'Planta', null, 3, 1.7, 52.2, ['Espesura'], 'Liviano', ['Monstruo', 'Dragón'], [70, 85, 65, 105, 85, 120]],
   [257, 'Blaziken', 'Fuego', 'Lucha', 3, 1.9, 52.0, ['Mar Llamas'], 'Impulso', ['Campo'], [80, 120, 70, 110, 70, 80]],
+  [260, 'Swampert', 'Agua', 'Tierra', 3, 1.5, 81.9, ['Torrente'], 'Humedad', ['Monstruo', 'Agua 1'], [100, 110, 90, 85, 90, 60]],
   [282, 'Gardevoir', 'Psíquico', 'Hada', 3, 1.6, 48.4, ['Sincronía', 'Rastro'], 'Telepatía', ['Humanoide', 'Amorfo'], [68, 65, 65, 125, 115, 80]],
+  [289, 'Slaking', 'Normal', null, 3, 2.0, 130.5, ['Ausente'], null, ['Campo'], [150, 160, 100, 95, 65, 100]],
   [291, 'Ninjask', 'Bicho', 'Volador', 3, 0.8, 12.0, ['Impulso'], 'Allanamiento', ['Bicho'], [61, 90, 45, 50, 50, 160]],
   [302, 'Sableye', 'Siniestro', 'Fantasma', 3, 0.5, 11.0, ['Vista Lince', 'Rezagado'], 'Bromista', ['Humanoide'], [50, 75, 75, 65, 65, 50]],
+  [306, 'Aggron', 'Acero', 'Roca', 3, 2.1, 360.0, ['Robustez', 'Cabeza Roca'], 'Metal Pesado', ['Monstruo'], [70, 110, 180, 60, 60, 50]],
   [330, 'Flygon', 'Tierra', 'Dragón', 3, 2.0, 82.0, ['Levitación'], null, ['Bicho', 'Dragón'], [80, 100, 80, 80, 80, 100]],
+  [334, 'Altaria', 'Dragón', 'Volador', 3, 1.1, 20.6, ['Cura Natural'], 'Aclimatación', ['Volador', 'Dragón'], [75, 70, 90, 70, 105, 80]],
+  [346, 'Cradily', 'Roca', 'Planta', 3, 1.5, 60.4, ['Ventosas'], 'Colector', ['Agua 3'], [86, 81, 97, 81, 107, 43]],
+  [348, 'Armaldo', 'Roca', 'Bicho', 3, 1.5, 68.2, ['Armadura Batalla'], 'Nado Rápido', ['Agua 3'], [75, 125, 100, 70, 80, 45]],
   [373, 'Salamence', 'Dragón', 'Volador', 3, 1.5, 102.6, ['Intimidación'], 'Autoestima', ['Dragón'], [95, 135, 80, 110, 80, 100]],
   [376, 'Metagross', 'Acero', 'Psíquico', 3, 1.6, 550.0, ['Cuerpo Puro'], 'Metal Liviano', ['Mineral'], [80, 135, 130, 95, 90, 70]],
+  [382, 'Kyogre', 'Agua', null, 3, 4.5, 352.0, ['Llovizna'], null, ['Desconocido'], [100, 100, 90, 150, 140, 90]],
+  [383, 'Groudon', 'Tierra', null, 3, 3.5, 950.0, ['Sequía'], null, ['Desconocido'], [100, 150, 140, 100, 90, 90]],
   [384, 'Rayquaza', 'Dragón', 'Volador', 3, 7.0, 206.5, ['Bucle Aire'], null, ['Desconocido'], [105, 150, 90, 150, 90, 95]],
+  [389, 'Torterra', 'Planta', 'Tierra', 4, 2.2, 310.0, ['Espesura'], 'Caparazón', ['Monstruo', 'Planta'], [95, 109, 105, 75, 85, 56]],
   [392, 'Infernape', 'Fuego', 'Lucha', 4, 1.2, 55.0, ['Mar Llamas'], 'Puño Férreo', ['Campo', 'Humanoide'], [76, 104, 71, 104, 71, 108]],
   [393, 'Piplup', 'Agua', null, 4, 0.4, 5.2, ['Torrente'], 'Competitivo', ['Agua 1', 'Campo'], [53, 51, 53, 61, 56, 40]],
+  [395, 'Empoleon', 'Agua', 'Acero', 4, 1.7, 84.5, ['Torrente'], 'Competitivo', ['Agua 1', 'Campo'], [84, 86, 88, 111, 101, 60]],
+  [409, 'Rampardos', 'Roca', null, 4, 1.6, 102.5, ['Rompemoldes'], 'Potencia Bruta', ['Monstruo'], [97, 165, 60, 65, 50, 58]],
+  [411, 'Bastiodon', 'Roca', 'Acero', 4, 1.3, 149.5, ['Robustez'], 'Insonorizar', ['Monstruo'], [60, 52, 168, 47, 138, 30]],
   [445, 'Garchomp', 'Dragón', 'Tierra', 4, 1.9, 95.0, ['Velo Arena'], 'Piel Tosca', ['Monstruo', 'Dragón'], [108, 130, 95, 80, 85, 102]],
+  [446, 'Munchlax', 'Normal', null, 4, 0.6, 105.0, ['Recogida', 'Sebo'], 'Gula', ['Desconocido'], [135, 85, 40, 40, 85, 5]],
+  [447, 'Riolu', 'Lucha', null, 4, 0.7, 20.2, ['Impasible', 'Foco Interno'], 'Bromista', ['Desconocido'], [40, 70, 40, 35, 40, 60]],
   [448, 'Lucario', 'Lucha', 'Acero', 4, 1.2, 54.0, ['Impasible', 'Foco Interno'], 'Justiciero', ['Campo', 'Humanoide'], [70, 110, 70, 115, 70, 90]],
   [470, 'Leafeon', 'Planta', null, 4, 1.0, 25.5, ['Defensa Hoja'], 'Clorofila', ['Campo'], [65, 110, 130, 60, 65, 95]],
+  [471, 'Glaceon', 'Hielo', null, 4, 0.8, 25.9, ['Manto Níveo'], 'Gélido', ['Campo'], [65, 60, 110, 130, 95, 65]],
   [479, 'Rotom', 'Eléctrico', 'Fantasma', 4, 0.3, 0.3, ['Levitación'], null, ['Amorfo'], [50, 50, 77, 95, 77, 91]],
+  [483, 'Dialga', 'Acero', 'Dragón', 4, 5.4, 683.0, ['Presión'], 'Telepatía', ['Desconocido'], [100, 120, 120, 150, 100, 90]],
+  [484, 'Palkia', 'Agua', 'Dragón', 4, 4.2, 336.0, ['Presión'], 'Telepatía', ['Desconocido'], [90, 120, 100, 150, 120, 100]],
   [487, 'Giratina', 'Fantasma', 'Dragón', 4, 4.5, 750.0, ['Presión'], 'Telepatía', ['Desconocido'], [150, 100, 120, 100, 120, 90]],
   [493, 'Arceus', 'Normal', null, 4, 3.2, 320.0, ['Multitipo'], null, ['Desconocido'], [120, 120, 120, 120, 120, 120]],
+  [497, 'Serperior', 'Planta', null, 5, 3.3, 63.0, ['Espesura'], 'Respondón', ['Campo', 'Planta'], [75, 75, 95, 75, 95, 113]],
+  [500, 'Emboar', 'Fuego', 'Lucha', 5, 1.6, 150.0, ['Mar Llamas'], 'Audaz', ['Campo'], [110, 123, 65, 100, 65, 65]],
+  [503, 'Samurott', 'Agua', null, 5, 1.5, 94.6, ['Torrente'], 'Caparazón', ['Campo'], [95, 100, 85, 108, 70, 70]],
+  [530, 'Excadrill', 'Tierra', 'Acero', 5, 0.7, 40.4, ['Ímpetu Arena', 'Poder Arena'], 'Rompemoldes', ['Campo'], [110, 135, 60, 50, 65, 88]],
+  [534, 'Conkeldurr', 'Lucha', null, 5, 1.4, 87.0, ['Agallas', 'Potencia Bruta'], 'Puño Férreo', ['Humanoide'], [105, 140, 95, 55, 65, 45]],
   [547, 'Whimsicott', 'Planta', 'Hada', 5, 0.7, 6.6, ['Bromista', 'Allanamiento'], 'Clorofila', ['Planta', 'Hada'], [60, 67, 85, 77, 75, 116]],
   [571, 'Zoroark', 'Siniestro', null, 5, 1.6, 81.1, ['Ilusión'], null, ['Campo'], [60, 105, 60, 120, 60, 105]],
   [591, 'Amoonguss', 'Planta', 'Veneno', 5, 0.6, 10.5, ['Efecto Espora'], 'Regeneración', ['Planta'], [114, 85, 70, 85, 80, 30]],
   [610, 'Axew', 'Dragón', null, 5, 0.6, 18.0, ['Rivalidad', 'Rompemoldes'], 'Nerviosismo', ['Monstruo', 'Dragón'], [46, 87, 60, 30, 40, 57]],
+  [612, 'Haxorus', 'Dragón', null, 5, 1.8, 105.5, ['Rivalidad', 'Rompemoldes'], 'Nerviosismo', ['Monstruo', 'Dragón'], [76, 147, 90, 60, 70, 97]],
   [635, 'Hydreigon', 'Siniestro', 'Dragón', 5, 1.8, 160.0, ['Levitación'], null, ['Dragón'], [92, 105, 90, 125, 90, 98]],
   [637, 'Volcarona', 'Bicho', 'Fuego', 5, 1.6, 46.0, ['Cuerpo Llama'], 'Enjambre', ['Bicho'], [85, 60, 65, 135, 105, 100]],
+  [643, 'Reshiram', 'Dragón', 'Fuego', 5, 3.2, 330.0, ['Turbollama'], null, ['Desconocido'], [100, 120, 100, 150, 120, 90]],
+  [644, 'Zekrom', 'Dragón', 'Eléctrico', 5, 2.9, 345.0, ['Terravoltaje'], null, ['Desconocido'], [100, 150, 120, 120, 100, 90]],
+  [652, 'Chesnaught', 'Planta', 'Lucha', 6, 1.6, 90.0, ['Espesura'], 'Antibalas', ['Campo'], [88, 107, 122, 74, 75, 64]],
+  [655, 'Delphox', 'Fuego', 'Psíquico', 6, 1.5, 39.0, ['Mar Llamas'], 'Prestidigitador', ['Campo'], [75, 69, 72, 114, 100, 104]],
   [658, 'Greninja', 'Agua', 'Siniestro', 6, 1.5, 40.0, ['Torrente'], 'Mutatipo', ['Agua 1'], [72, 95, 67, 103, 71, 122]],
+  [681, 'Aegislash', 'Acero', 'Fantasma', 6, 1.7, 53.0, ['Cambio Táctico'], null, ['Mineral'], [60, 50, 140, 50, 140, 60]],
   [700, 'Sylveon', 'Hada', null, 6, 1.0, 23.5, ['Gran Encanto'], 'Piel Feérica', ['Campo'], [95, 65, 65, 110, 130, 60]],
   [706, 'Goodra', 'Dragón', null, 6, 2.0, 150.5, ['Herbívoro', 'Hidratación'], 'Baba', ['Dragón'], [90, 100, 70, 110, 150, 80]],
+  [715, 'Noivern', 'Volador', 'Dragón', 6, 1.5, 85.0, ['Cacheo', 'Allanamiento'], 'Telepatía', ['Volador', 'Dragón'], [85, 70, 80, 97, 80, 123]],
+  [716, 'Xerneas', 'Hada', null, 6, 3.0, 215.0, ['Aura Feérica'], null, ['Desconocido'], [126, 131, 95, 131, 98, 99]],
+  [717, 'Yveltal', 'Siniestro', 'Volador', 6, 5.8, 203.0, ['Aura Oscura'], null, ['Desconocido'], [126, 131, 95, 131, 98, 99]],
+  [724, 'Decidueye', 'Planta', 'Fantasma', 7, 1.6, 36.6, ['Espesura'], 'Remoto', ['Volador'], [78, 107, 75, 100, 100, 70]],
+  [727, 'Incineroar', 'Fuego', 'Siniestro', 7, 1.8, 83.0, ['Mar Llamas'], 'Intimidación', ['Campo'], [95, 115, 90, 80, 90, 60]],
+  [730, 'Primarina', 'Agua', 'Hada', 7, 1.8, 44.0, ['Torrente'], 'Voz Fluida', ['Agua 1', 'Campo'], [80, 74, 74, 126, 116, 60]],
   [745, 'Lycanroc', 'Roca', null, 7, 0.8, 25.0, ['Vista Lince', 'Ímpetu Arena'], 'Impasible', ['Campo'], [75, 115, 65, 55, 65, 112]],
   [748, 'Toxapex', 'Veneno', 'Agua', 7, 0.7, 14.5, ['Ensañamiento', 'Flexibilidad'], 'Regeneración', ['Agua 1'], [50, 63, 152, 53, 142, 35]],
   [778, 'Mimikyu', 'Fantasma', 'Hada', 7, 0.2, 0.7, ['Disfraz'], null, ['Amorfo'], [55, 90, 80, 50, 105, 96]],
+  [791, 'Solgaleo', 'Psíquico', 'Acero', 7, 3.4, 230.0, ['Guardia Metálica'], null, ['Desconocido'], [137, 137, 107, 113, 89, 97]],
+  [792, 'Lunala', 'Psíquico', 'Fantasma', 7, 4.0, 120.0, ['Guardia Espectro'], null, ['Desconocido'], [137, 113, 89, 137, 107, 97]],
   [793, 'Nihilego', 'Roca', 'Veneno', 7, 1.2, 55.5, ['Ultraimpulso'], null, ['Desconocido'], [109, 53, 47, 127, 131, 103]],
   [794, 'Buzzwole', 'Bicho', 'Lucha', 7, 2.4, 333.6, ['Ultraimpulso'], null, ['Desconocido'], [107, 139, 139, 53, 53, 79]],
   [797, 'Celesteela', 'Acero', 'Volador', 7, 9.2, 999.9, ['Ultraimpulso'], null, ['Desconocido'], [97, 101, 103, 107, 101, 61]],
   [798, 'Kartana', 'Planta', 'Acero', 7, 0.3, 0.1, ['Ultraimpulso'], null, ['Desconocido'], [59, 181, 131, 59, 31, 109]],
+  [799, 'Guzzlord', 'Siniestro', 'Dragón', 7, 5.5, 888.0, ['Ultraimpulso'], null, ['Desconocido'], [223, 101, 53, 97, 53, 43]],
+  [812, 'Rillaboom', 'Planta', null, 8, 2.1, 90.0, ['Espesura'], 'Herbogénesis', ['Campo', 'Planta'], [100, 125, 90, 60, 70, 85]],
+  [815, 'Cinderace', 'Fuego', null, 8, 1.4, 33.0, ['Mar Llamas'], 'Líbero', ['Campo', 'Humanoide'], [80, 116, 75, 65, 75, 119]],
+  [818, 'Inteleon', 'Agua', null, 8, 1.9, 45.2, ['Torrente'], 'Francotirador', ['Agua 1', 'Campo'], [70, 85, 65, 125, 65, 120]],
+  [823, 'Corviknight', 'Volador', 'Acero', 8, 2.2, 75.0, ['Presión', 'Nerviosismo'], 'Coraza Reflejo', ['Volador'], [98, 87, 105, 53, 85, 67]],
+  [849, 'Toxtricity', 'Eléctrico', 'Veneno', 8, 1.6, 40.0, ['Punk Rock', 'Más'], 'Experto', ['Humanoide'], [75, 98, 70, 114, 70, 75]],
   [861, 'Grimmsnarl', 'Siniestro', 'Hada', 8, 1.5, 61.0, ['Bromista', 'Cacheo'], 'Hurto', ['Hada', 'Humanoide'], [95, 120, 65, 95, 75, 60]],
   [887, 'Dragapult', 'Dragón', 'Fantasma', 8, 3.0, 50.0, ['Cuerpo Puro', 'Allanamiento'], 'Cuerpo Maldito', ['Amorfo', 'Dragón'], [88, 120, 75, 100, 75, 142]],
+  [888, 'Zacian', 'Hada', null, 8, 2.8, 110.0, ['Espada Indómita'], null, ['Desconocido'], [92, 120, 115, 80, 115, 138]],
+  [889, 'Zamazenta', 'Lucha', null, 8, 2.9, 210.0, ['Escudo Recio'], null, ['Desconocido'], [92, 120, 115, 80, 115, 138]],
   [890, 'Eternatus', 'Veneno', 'Dragón', 8, 20.0, 950.0, ['Presión'], null, ['Desconocido'], [140, 85, 95, 145, 95, 130]],
   [894, 'Regieleki', 'Eléctrico', null, 8, 1.2, 145.0, ['Transistor'], null, ['Desconocido'], [80, 100, 50, 100, 50, 200]],
+  [908, 'Meowscarada', 'Planta', 'Siniestro', 9, 1.5, 31.2, ['Espesura'], 'Mutatipo', ['Campo', 'Planta'], [76, 110, 70, 81, 70, 123]],
+  [911, 'Skeledirge', 'Fuego', 'Fantasma', 9, 1.6, 326.5, ['Mar Llamas'], 'Ignorante', ['Campo'], [104, 75, 100, 110, 75, 66]],
+  [914, 'Quaquaval', 'Agua', 'Lucha', 9, 1.8, 61.9, ['Torrente'], 'Autoestima', ['Agua 1', 'Volador'], [85, 120, 80, 85, 75, 85]],
   [937, 'Ceruledge', 'Fuego', 'Fantasma', 9, 1.6, 62.0, ['Absorbe Fuego'], 'Armadura Frágil', ['Humanoide'], [75, 125, 80, 60, 100, 85]],
   [959, 'Tinkaton', 'Hada', 'Acero', 9, 0.7, 112.8, ['Rompemoldes', 'Ritmo Propio'], 'Hurto', ['Hada'], [85, 75, 77, 70, 105, 94]],
   [984, 'Colmilargo', 'Tierra', 'Lucha', 9, 2.2, 320.0, ['Paleosíntesis'], null, ['Desconocido'], [115, 131, 131, 53, 53, 87]],
   [987, 'Melenaleteo', 'Fantasma', 'Hada', 9, 1.4, 4.0, ['Paleosíntesis'], null, ['Desconocido'], [55, 55, 55, 135, 135, 135]],
+  [991, 'Ferrosaco', 'Hielo', 'Agua', 9, 0.6, 11.0, ['Carga Cuark'], null, ['Desconocido'], [56, 80, 114, 124, 60, 136]],
   [992, 'Ferropalmas', 'Lucha', 'Eléctrico', 9, 1.8, 380.7, ['Carga Cuark'], null, ['Desconocido'], [154, 140, 108, 50, 68, 50]],
   [998, 'Baxcalibur', 'Dragón', 'Hielo', 9, 2.1, 210.0, ['Termoconversión'], 'Gélido', ['Dragón', 'Monstruo'], [115, 145, 92, 75, 86, 87]],
+  [1000, 'Gholdengo', 'Acero', 'Fantasma', 9, 1.2, 30.0, ['Cuerpo Áureo'], null, ['Desconocido'], [87, 60, 95, 133, 91, 84]],
   [1005, 'Bramaluna', 'Dragón', 'Siniestro', 9, 2.0, 380.0, ['Paleosíntesis'], null, ['Desconocido'], [105, 139, 71, 55, 101, 119]],
   [1007, 'Koraidon', 'Lucha', 'Dragón', 9, 2.5, 303.0, ['Latido Oricalco'], null, ['Desconocido'], [100, 135, 115, 85, 100, 135]],
   [1008, 'Miraidon', 'Eléctrico', 'Dragón', 9, 3.5, 240.0, ['Motor Hadrónico'], null, ['Desconocido'], [100, 85, 100, 135, 115, 135]],
@@ -257,7 +449,7 @@ function hydrateSeedPokemon([
   };
 }
 
-const DEX_CACHE_KEY = 'puzzledex_1025_cache_v4';
+const DEX_CACHE_KEY = 'puzzledex_1025_cache_v6';
 
 const PokemonRepository = {
   byId: {},
@@ -293,7 +485,11 @@ const PokemonRepository = {
   },
 
   async fetchPokemonById(id) {
-    if (this.byId[id] && this.byId[id].fullyHydrated && typeof this.byId[id].totalStats === 'number') {
+    if (
+      this.byId[id] &&
+      this.byId[id].fullyHydrated &&
+      typeof this.byId[id].totalStats === 'number'
+    ) {
       return this.byId[id];
     }
     try {
@@ -417,7 +613,7 @@ const PokemonRepository = {
 PokemonRepository.init();
 
 // ============================================================================
-// 3. CATEGORÍAS DE CONNECTIONS (REDACCIÓN NATURAL DE ENTRENADOR)
+// 3. CATEGORÍAS DE CONNECTIONS (MÁS DE 40 CATEGORÍAS VERIFICADAS)
 // ============================================================================
 const DIFFICULTY_META = {
   1: {
@@ -455,6 +651,7 @@ const DIFFICULTY_META = {
 };
 
 const NATIONAL_CATEGORY_RULES = [
+  // NIVEL 1 — FÁCIL (AMARILLO)
   {
     id: 'n1_ash_kanto',
     difficulty: 1,
@@ -477,6 +674,13 @@ const NATIONAL_CATEGORY_RULES = [
     pokemonIds: [133, 134, 135, 136],
   },
   {
+    id: 'n1_eevee_modern',
+    difficulty: 1,
+    gens: [2, 4, 6],
+    title: 'Evoluciones de Eevee posteriores a Kanto',
+    pokemonIds: [196, 197, 470, 700],
+  },
+  {
     id: 'n1_paradox_past',
     difficulty: 1,
     gens: [9],
@@ -491,6 +695,57 @@ const NATIONAL_CATEGORY_RULES = [
     pokemonIds: [793, 794, 797, 798],
   },
   {
+    id: 'n1_starters_fire',
+    difficulty: 1,
+    gens: [1, 2, 3, 4],
+    title: 'Evoluciones finales de iniciales de tipo Fuego (Gen I–IV)',
+    pokemonIds: [6, 157, 257, 392],
+  },
+  {
+    id: 'n1_starters_water',
+    difficulty: 1,
+    gens: [1, 2, 3, 4],
+    title: 'Evoluciones finales de iniciales de tipo Agua (Gen I–IV)',
+    pokemonIds: [9, 160, 260, 395],
+  },
+  {
+    id: 'n1_starters_grass',
+    difficulty: 1,
+    gens: [1, 2, 3, 4],
+    title: 'Evoluciones finales de iniciales de tipo Planta (Gen I–IV)',
+    pokemonIds: [3, 154, 254, 389],
+  },
+  {
+    id: 'n1_starters_modern',
+    difficulty: 1,
+    gens: [6, 7, 9],
+    title: 'Iniciales finales oscuros o fantasmales modernos',
+    pokemonIds: [658, 724, 727, 908],
+  },
+  {
+    id: 'n1_kanto_birds',
+    difficulty: 1,
+    gens: [1, 2],
+    title: 'Aves legendarias de Kanto y Johto',
+    pokemonIds: [144, 145, 146, 250],
+  },
+  {
+    id: 'n1_johto_beasts',
+    difficulty: 1,
+    gens: [2],
+    title: 'Bestias legendarias de Johto y su guardián',
+    pokemonIds: [243, 244, 245, 249],
+  },
+  {
+    id: 'n1_babies',
+    difficulty: 1,
+    gens: [2, 4],
+    title: 'Pokémon bebé que solo se obtienen criando',
+    pokemonIds: [172, 173, 175, 447],
+  },
+
+  // NIVEL 2 — NORMAL (VERDE)
+  {
     id: 'n2_ash_aces',
     difficulty: 2,
     gens: [4, 6, 7],
@@ -500,16 +755,16 @@ const NATIONAL_CATEGORY_RULES = [
   {
     id: 'n2_champions',
     difficulty: 2,
-    gens: [1, 3, 4, 6],
+    gens: [1, 3, 4],
     title: 'Pokémon insignia de Campeones de la Liga',
     pokemonIds: [149, 376, 445, 282],
   },
   {
     id: 'n2_intimidate',
     difficulty: 2,
-    gens: [1, 3],
+    gens: [1, 3, 7],
     title: 'Bajan el ataque al entrar con Intimidación',
-    pokemonIds: [59, 130, 373, 24],
+    pokemonIds: [59, 130, 373, 727],
   },
   {
     id: 'n2_levitate',
@@ -525,6 +780,50 @@ const NATIONAL_CATEGORY_RULES = [
     title: 'Tienen prioridad con la habilidad Bromista',
     pokemonIds: [198, 302, 547, 861],
   },
+  {
+    id: 'n2_dragon_flying',
+    difficulty: 2,
+    gens: [1, 3, 6],
+    title: 'Combinación de tipos Dragón y Volador',
+    pokemonIds: [149, 334, 373, 715],
+  },
+  {
+    id: 'n2_trade_evos',
+    difficulty: 2,
+    gens: [1, 2],
+    title: 'Evolucionan mediante intercambio',
+    pokemonIds: [65, 68, 94, 212],
+  },
+  {
+    id: 'n2_fossils',
+    difficulty: 2,
+    gens: [1, 3, 4],
+    title: 'Revividos a partir de fósiles antiguos',
+    pokemonIds: [138, 142, 348, 409],
+  },
+  {
+    id: 'n2_gigantamax',
+    difficulty: 2,
+    gens: [1, 8],
+    title: 'Pueden adoptar forma Gigamax en Galar',
+    pokemonIds: [6, 94, 823, 849],
+  },
+  {
+    id: 'n2_megas_hoenn',
+    difficulty: 2,
+    gens: [1, 2, 3],
+    title: 'Recibieron Megaevolución en la sexta generación',
+    pokemonIds: [3, 212, 248, 306],
+  },
+  {
+    id: 'n2_weather_setters',
+    difficulty: 2,
+    gens: [2, 3, 8],
+    title: 'Invocan clima o campo al entrar al combate',
+    pokemonIds: [248, 382, 383, 812],
+  },
+
+  // NIVEL 3 — DIFÍCIL (AZUL)
   {
     id: 'n3_pseudo_a',
     difficulty: 3,
@@ -554,6 +853,43 @@ const NATIONAL_CATEGORY_RULES = [
     pokemonIds: [143, 376, 487, 992],
   },
   {
+    id: 'n3_colossal_600',
+    difficulty: 3,
+    gens: [3, 4, 7, 8],
+    title: 'Colosos gigantes: pesan más de 650 kg',
+    pokemonIds: [383, 483, 799, 890],
+  },
+  {
+    id: 'n3_hp_140',
+    difficulty: 3,
+    gens: [1, 2, 3, 7],
+    title: 'Tanques de vitalidad: tienen 150 o más de PS',
+    pokemonIds: [113, 202, 289, 799],
+  },
+  {
+    id: 'n3_box_legends_duo',
+    difficulty: 3,
+    gens: [4, 7],
+    title: 'Legendarios de portada de Sinnoh y Alola',
+    pokemonIds: [483, 484, 791, 792],
+  },
+  {
+    id: 'n3_unova_kalos_legends',
+    difficulty: 3,
+    gens: [5, 6],
+    title: 'Legendarios de portada de Teselia y Kalos',
+    pokemonIds: [643, 644, 716, 717],
+  },
+  {
+    id: 'n3_galar_paldea_legends',
+    difficulty: 3,
+    gens: [8, 9],
+    title: 'Legendarios de portada de Galar y Paldea',
+    pokemonIds: [888, 889, 1007, 1008],
+  },
+
+  // NIVEL 4 — EXPERTO (MORADO)
+  {
     id: 'n4_speed_135',
     difficulty: 4,
     gens: [1, 3, 8, 9],
@@ -566,6 +902,20 @@ const NATIONAL_CATEGORY_RULES = [
     gens: [1, 3, 7, 9],
     title: 'Murallas físicas con 130 o más de Defensa',
     pokemonIds: [95, 376, 748, 1025],
+  },
+  {
+    id: 'n4_def_160',
+    difficulty: 4,
+    gens: [1, 2, 3, 4],
+    title: 'Fortalezas impenetrables con 160 o más de Defensa',
+    pokemonIds: [95, 208, 306, 411],
+  },
+  {
+    id: 'n4_atk_145',
+    difficulty: 4,
+    gens: [3, 4, 5, 7],
+    title: 'Bestias físicas con 145 o más de Ataque',
+    pokemonIds: [383, 409, 612, 798],
   },
   {
     id: 'n4_spa_135',
@@ -581,75 +931,132 @@ const NATIONAL_CATEGORY_RULES = [
     title: 'Legendarios con 670 o más de stats totales',
     pokemonIds: [150, 249, 384, 1007],
   },
+  {
+    id: 'n4_exact_600_mythical',
+    difficulty: 4,
+    gens: [1, 2, 5, 6],
+    title: 'Singulares o formas con stats totales exactos de 600',
+    pokemonIds: [151, 251, 637, 706],
+  },
+  {
+    id: 'n4_spdef_140',
+    difficulty: 4,
+    gens: [2, 6, 7],
+    title: 'Escudos especiales con 140 o más de Def. Esp.',
+    pokemonIds: [249, 250, 706, 748],
+  },
 ];
+
+const VALID_CATEGORY_RULES = NATIONAL_CATEGORY_RULES.filter(
+  (c) => new Set(c.pokemonIds).size === 4
+);
 
 const CURATED_PUZZLES = [
   {
     id: 'nat_01',
     title: 'Especial Anime y Legendarios',
     categories: [
-      NATIONAL_CATEGORY_RULES.find((r) => r.id === 'n1_rocket'),
-      NATIONAL_CATEGORY_RULES.find((r) => r.id === 'n2_ash_aces'),
-      NATIONAL_CATEGORY_RULES.find((r) => r.id === 'n3_ultra_light'),
-      NATIONAL_CATEGORY_RULES.find((r) => r.id === 'n4_stats_670'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n1_rocket'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n2_ash_aces'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n3_ultra_light'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n4_stats_670'),
     ],
   },
   {
     id: 'nat_02',
     title: 'Especial Liga Pokémon y Velocistas',
     categories: [
-      NATIONAL_CATEGORY_RULES.find((r) => r.id === 'n1_paradox_past'),
-      NATIONAL_CATEGORY_RULES.find((r) => r.id === 'n2_champions'),
-      NATIONAL_CATEGORY_RULES.find((r) => r.id === 'n3_heavy_300'),
-      NATIONAL_CATEGORY_RULES.find((r) => r.id === 'n4_speed_135'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n1_paradox_past'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n2_champions'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n3_heavy_300'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n4_speed_135'),
     ],
   },
   {
     id: 'nat_03',
     title: 'Reto Nacional Competitivo',
     categories: [
-      NATIONAL_CATEGORY_RULES.find((r) => r.id === 'n1_ultra_beasts'),
-      NATIONAL_CATEGORY_RULES.find((r) => r.id === 'n2_prankster'),
-      NATIONAL_CATEGORY_RULES.find((r) => r.id === 'n3_pseudo_a'),
-      NATIONAL_CATEGORY_RULES.find((r) => r.id === 'n4_spa_135'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n1_ultra_beasts'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n2_prankster'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n3_pseudo_a'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n4_spa_135'),
+    ],
+  },
+  {
+    id: 'nat_04',
+    title: 'Iniciales y Murallas de Acero',
+    categories: [
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n1_starters_fire'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n2_dragon_flying'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n3_box_legends_duo'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n4_def_160'),
+    ],
+  },
+  {
+    id: 'nat_05',
+    title: 'Evoluciones, Clima y Fuerza Bruta',
+    categories: [
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n1_eevee_modern'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n2_trade_evos'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n3_colossal_600'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n4_atk_145'),
+    ],
+  },
+  {
+    id: 'nat_06',
+    title: 'Aves, Fósiles y Escudos Especiales',
+    categories: [
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n1_kanto_birds'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n2_fossils'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n3_galar_paldea_legends'),
+      VALID_CATEGORY_RULES.find((r) => r.id === 'n4_spdef_140'),
     ],
   },
 ];
 
 function generateRandomConnectionsPuzzle(activeGens) {
   const byLvl = [1, 2, 3, 4].map((lvl) => {
-    const filtered = NATIONAL_CATEGORY_RULES.filter(
+    const filtered = VALID_CATEGORY_RULES.filter(
       (c) => c.difficulty === lvl && c.gens.some((g) => activeGens.includes(g))
     );
     return filtered.length > 0
       ? filtered
-      : NATIONAL_CATEGORY_RULES.filter((c) => c.difficulty === lvl);
+      : VALID_CATEGORY_RULES.filter((c) => c.difficulty === lvl);
   });
 
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 200; i++) {
     const picked = byLvl.map(
       (list) => list[Math.floor(Math.random() * list.length)]
     );
     const allIds = picked.flatMap((c) => c.pokemonIds);
     if (new Set(allIds).size === 16) {
       return {
-        id: `rand_${Date.now()}`,
+        id: `rand_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
         title: 'Tablero Aleatorio',
         categories: picked,
       };
     }
   }
-  return CURATED_PUZZLES[0];
+  return CURATED_PUZZLES[Math.floor(Math.random() * CURATED_PUZZLES.length)];
 }
 
 // ============================================================================
-// 4. RELOJ DIARIO HORA PERÚ (00:00 A 24:00 PET) Y ALMACENAMIENTO
+// 4. UTILIDADES DE RELOJ DIARIO, SEMILLAS ALEATORIAS Y PERSISTENCIA
 // ============================================================================
-const STORAGE_KEY = 'puzzledex_stats_v4';
-const DAILY_CONNECTIONS_KEY = 'puzzledex_daily_conn_v4';
-const DAILY_STATDLE_KEY = 'puzzledex_daily_statdle_v4';
-const DAILY_PYRAMID_KEY = 'puzzledex_daily_pyramid_v4';
-const LOCAL_SESSION_KEY = 'puzzledex_trainer_session_v4';
+const STORAGE_KEY = 'puzzledex_stats_v7';
+const DAILY_CONNECTIONS_KEY = 'puzzledex_daily_conn_v7';
+const DAILY_STATDLE_KEY = 'puzzledex_daily_statdle_v7';
+const DAILY_PYRAMID_KEY = 'puzzledex_daily_pyramid_v7';
+const LOCAL_SESSION_KEY = 'puzzledex_trainer_session_v7';
+
+const PROGRESS_KEYS = {
+  conn_daily: 'puzzledex_prog_conn_daily_v7',
+  conn_unlimited: 'puzzledex_prog_conn_unlimited_v7',
+  statdle_daily: 'puzzledex_prog_statdle_daily_v7',
+  statdle_free: 'puzzledex_prog_statdle_free_v7',
+  pyramid_daily: 'puzzledex_prog_pyramid_daily_v7',
+  pyramid_practice: 'puzzledex_prog_pyramid_practice_v7',
+};
 
 const DEFAULT_PLAYER_STATS = {
   played: 0,
@@ -659,63 +1066,22 @@ const DEFAULT_PLAYER_STATS = {
   bestScore: 0,
 };
 
-function getPeruTimeInfo() {
-  const now = new Date();
-  const peruDate = now.toLocaleDateString('en-CA', {
-    timeZone: 'America/Lima',
-  });
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'America/Lima',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  }).formatToParts(now);
-
-  const h = Number(parts.find((p) => p.type === 'hour')?.value || 0);
-  const m = Number(parts.find((p) => p.type === 'minute')?.value || 0);
-  const s = Number(parts.find((p) => p.type === 'second')?.value || 0);
-
-  const secondsLeft = Math.max(0, 24 * 3600 - (h * 3600 + m * 60 + s));
-  const remH = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
-  const remM = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0');
-  const remS = String(secondsLeft % 60).padStart(2, '0');
-
-  return {
-    todayKey: peruDate,
-    countdown: `${remH}:${remM}:${remS}`,
-  };
-}
-
-function usePeruDailyClock() {
-  const [info, setInfo] = useState(getPeruTimeInfo);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setInfo(getPeruTimeInfo());
-    }, 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  return info;
-}
-
-function getDailyIndex(max, dateKey) {
-  const today = dateKey || getPeruTimeInfo().todayKey;
-  let hash = 0;
-  for (let i = 0; i < today.length; i++) {
-    hash = (hash * 31 + today.charCodeAt(i)) % 100000;
+function shuffleArray(array) {
+  const copy = [...array];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  return hash % max;
+  return copy;
 }
 
 function createSeededRandom(seedStr) {
-  let h = 2166136261;
+  let h = 2166136261 >>> 0;
   for (let i = 0; i < seedStr.length; i++) {
     h ^= seedStr.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
-  return () => {
+  return function () {
     h += 0x6d2b79f5;
     let t = Math.imul(h ^ (h >>> 15), 1 | h);
     t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
@@ -723,13 +1089,46 @@ function createSeededRandom(seedStr) {
   };
 }
 
-function shuffleArray(array) {
-  const arr = [...array];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+function getDailyIndex(modulo, dateKey) {
+  let hash = 0;
+  for (let i = 0; i < dateKey.length; i++) {
+    hash = (hash * 31 + dateKey.charCodeAt(i)) >>> 0;
   }
-  return arr;
+  return hash % Math.max(1, modulo);
+}
+
+function getDailyClockInfo() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  const todayKey = `${year}-${month}-${day}`;
+
+  const nextMidnight = new Date(year, now.getMonth(), now.getDate() + 1, 0, 0, 0);
+  const diffMs = Math.max(0, nextMidnight.getTime() - now.getTime());
+
+  const totalSec = Math.floor(diffMs / 1000);
+  const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+  const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+  const secs = String(totalSec % 60).padStart(2, '0');
+
+  return {
+    todayKey,
+    countdown: `${hrs}:${mins}:${secs}`,
+  };
+}
+
+function useDailyResetClock() {
+  const [clockInfo, setClockInfo] = useState(() => getDailyClockInfo());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setClockInfo(getDailyClockInfo());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return clockInfo;
 }
 
 function loadDailyLock(key, currentDayKey) {
@@ -737,8 +1136,8 @@ function loadDailyLock(key, currentDayKey) {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    const activeDay = currentDayKey || getPeruTimeInfo().todayKey;
-    return parsed?.date === activeDay ? parsed : null;
+    const activeDay = currentDayKey || getDailyClockInfo().todayKey;
+    return parsed && parsed.date === activeDay ? parsed : null;
   } catch {
     return null;
   }
@@ -746,20 +1145,47 @@ function loadDailyLock(key, currentDayKey) {
 
 function saveDailyLock(key, data, currentDayKey) {
   try {
-    const activeDay = currentDayKey || getPeruTimeInfo().todayKey;
+    const activeDay = currentDayKey || getDailyClockInfo().todayKey;
     localStorage.setItem(key, JSON.stringify({ date: activeDay, ...data }));
   } catch {
     // Ignorar errores de almacenamiento
   }
 }
 
+function loadSavedProgress(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveActiveProgress(key, state) {
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+  } catch {
+    // Ignorar errores de cuota
+  }
+}
+
+function clearSavedProgress(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignorar
+  }
+}
+
 function NextDailyCountdown({ countdown }) {
   return (
-    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-xs sm:text-sm font-bold text-slate-200">
+    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/90 text-xs sm:text-sm font-bold text-slate-200 shadow-inner">
       <Clock className="w-4 h-4 text-[#FACC15]" />
       <span>
         Siguiente reto en{' '}
-        <strong className="text-[#FACC15] font-mono">{countdown}</strong> (Hora Perú)
+        <strong className="text-[#FACC15] font-mono tracking-wider">
+          {countdown}
+        </strong>
       </span>
     </div>
   );
@@ -800,7 +1226,9 @@ function PokemonDetailContent({ pokemonId, onClose }) {
           <span className="text-xs font-bold text-sky-400">
             Generación {pokemon.generation}
           </span>
-          <h3 className="text-2xl font-black text-white">{pokemon.name}</h3>
+          <h3 className="text-2xl font-black text-white font-display tracking-tight">
+            {pokemon.name}
+          </h3>
           <div className="flex items-center gap-1.5 mt-1.5">
             {pokemon.types.map((t) => (
               <span
@@ -817,13 +1245,13 @@ function PokemonDetailContent({ pokemonId, onClose }) {
         </div>
         <button
           onClick={onClose}
-          className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
+          className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"
         >
           <X className="w-5 h-5" />
         </button>
       </div>
 
-      <div className="flex justify-center my-3.5 bg-[#060913] rounded-xl p-3 border border-slate-800">
+      <div className="flex justify-center my-4 bg-[#060913] rounded-xl p-3 border border-slate-800">
         <img
           src={pokemon.spriteUrl}
           alt={pokemon.name}
@@ -838,21 +1266,21 @@ function PokemonDetailContent({ pokemonId, onClose }) {
         </div>
       ) : (
         <div className="space-y-2.5 text-sm">
-          <div className="grid grid-cols-2 gap-2">
-            <div className="bg-slate-900 p-3 rounded-lg border border-slate-800">
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
               <span className="text-xs text-slate-400 block">Altura / Peso</span>
               <span className="font-bold text-slate-100">
                 {pokemon.height} m • {pokemon.weight} kg
               </span>
             </div>
-            <div className="bg-slate-900 p-3 rounded-lg border border-slate-800">
+            <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
               <span className="text-xs text-slate-400 block">Grupo Huevo</span>
               <span className="font-bold text-slate-100">
                 {pokemon.eggGroups.join(', ')}
               </span>
             </div>
           </div>
-          <div className="bg-slate-900 p-3 rounded-lg border border-slate-800">
+          <div className="bg-slate-900 p-3 rounded-xl border border-slate-800">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs text-slate-400 font-bold">
                 Estadísticas Base
@@ -872,7 +1300,7 @@ function PokemonDetailContent({ pokemonId, onClose }) {
               ].map(([label, val]) => (
                 <div
                   key={label}
-                  className="bg-slate-950 rounded p-1.5 border border-slate-800"
+                  className="bg-slate-950 rounded-lg p-1.5 border border-slate-800"
                 >
                   <div className="text-[11px] text-slate-400">{label}</div>
                   <div className="font-black text-slate-100 text-sm">{val}</div>
@@ -924,12 +1352,14 @@ function ConnectionsGameView({
   }, [toastMsg]);
 
   const startPuzzle = useCallback(
-    async (puzzle, modeOverride) => {
+    async (puzzle, modeOverride, forceFresh = false) => {
       const mode = modeOverride || gameMode;
+      const progKey =
+        mode === 'daily'
+          ? PROGRESS_KEYS.conn_daily
+          : PROGRESS_KEYS.conn_unlimited;
+
       setLoadingBoard(true);
-      const ids = puzzle.categories.flatMap((c) => c.pokemonIds);
-      await PokemonRepository.fetchBatch(ids);
-      setCurrentPuzzle(puzzle);
       setSelectedIds([]);
       setToastMsg(null);
 
@@ -937,6 +1367,9 @@ function ConnectionsGameView({
         const lock = loadDailyLock(DAILY_CONNECTIONS_KEY, todayKey);
         setDailyLock(lock);
         if (lock) {
+          const ids = puzzle.categories.flatMap((c) => c.pokemonIds);
+          await PokemonRepository.fetchBatch(ids);
+          setCurrentPuzzle(puzzle);
           setSolvedCategories(
             [...puzzle.categories].sort((a, b) => a.difficulty - b.difficulty)
           );
@@ -950,22 +1383,60 @@ function ConnectionsGameView({
         }
       }
 
-      setBoardIds(shuffleArray(ids));
+      if (!forceFresh) {
+        const saved = loadSavedProgress(progKey);
+        const isValidSaved =
+          saved &&
+          saved.gameStatus === 'playing' &&
+          saved.puzzle &&
+          (mode !== 'daily' || saved.date === todayKey);
+
+        if (isValidSaved) {
+          const ids = saved.puzzle.categories.flatMap((c) => c.pokemonIds);
+          await PokemonRepository.fetchBatch(ids);
+          setCurrentPuzzle(saved.puzzle);
+          setBoardIds(saved.boardIds || []);
+          setSolvedCategories(saved.solvedCategories || []);
+          setMistakesRemaining(saved.mistakesRemaining ?? 4);
+          setGuessHistory(saved.guessHistory || []);
+          setGameStatus('playing');
+          setLastScore(0);
+          setLoadingBoard(false);
+          return;
+        }
+      }
+
+      const ids = puzzle.categories.flatMap((c) => c.pokemonIds);
+      await PokemonRepository.fetchBatch(ids);
+      const shuffledIds = shuffleArray(ids);
+
+      setCurrentPuzzle(puzzle);
+      setBoardIds(shuffledIds);
       setSolvedCategories([]);
       setMistakesRemaining(4);
       setGameStatus('playing');
       setGuessHistory([]);
       setLastScore(0);
       setLoadingBoard(false);
+
+      saveActiveProgress(progKey, {
+        date: todayKey,
+        puzzle,
+        boardIds: shuffledIds,
+        solvedCategories: [],
+        mistakesRemaining: 4,
+        guessHistory: [],
+        gameStatus: 'playing',
+      });
     },
     [gameMode, todayKey]
   );
 
-  // Se reinicia automáticamente cuando cambia el día en Perú (todayKey)
   useEffect(() => {
     if (gameMode === 'daily') {
-      const daily = CURATED_PUZZLES[getDailyIndex(CURATED_PUZZLES.length, todayKey)];
-      startPuzzle(daily, 'daily');
+      const daily =
+        CURATED_PUZZLES[getDailyIndex(CURATED_PUZZLES.length, todayKey)];
+      startPuzzle(daily, 'daily', false);
     }
   }, [todayKey, gameMode, startPuzzle]);
 
@@ -983,6 +1454,11 @@ function ConnectionsGameView({
 
   const handleCheckSelection = () => {
     if (selectedIds.length !== 4 || gameStatus !== 'playing') return;
+    const progKey =
+      gameMode === 'daily'
+        ? PROGRESS_KEYS.conn_daily
+        : PROGRESS_KEYS.conn_unlimited;
+
     const attemptColors = selectedIds.map((id) => {
       const cat = currentPuzzle.categories.find((c) =>
         c.pokemonIds.includes(id)
@@ -1001,16 +1477,19 @@ function ConnectionsGameView({
 
     if (matched) {
       const updatedSolved = [...solvedCategories, matched];
-      setSolvedCategories(updatedSolved);
-      setBoardIds((prev) =>
-        prev.filter((id) => !matched.pokemonIds.includes(id))
+      const nextBoardIds = boardIds.filter(
+        (id) => !matched.pokemonIds.includes(id)
       );
+      setSolvedCategories(updatedSolved);
+      setBoardIds(nextBoardIds);
       setSelectedIds([]);
 
       if (updatedSolved.length === 4) {
         const score = 1000 + mistakesRemaining * 150;
         setLastScore(score);
         setGameStatus('won');
+        clearSavedProgress(progKey);
+
         if (gameMode === 'daily') {
           const lockObj = {
             won: true,
@@ -1031,6 +1510,15 @@ function ConnectionsGameView({
         }));
       } else {
         showToast(`¡Buena! ${matched.title}`, 'success');
+        saveActiveProgress(progKey, {
+          date: todayKey,
+          puzzle: currentPuzzle,
+          boardIds: nextBoardIds,
+          solvedCategories: updatedSolved,
+          mistakesRemaining,
+          guessHistory: nextHistory,
+          gameStatus: 'playing',
+        });
       }
       return;
     }
@@ -1053,6 +1541,8 @@ function ConnectionsGameView({
       setBoardIds([]);
       setSelectedIds([]);
       setGameStatus('lost');
+      clearSavedProgress(progKey);
+
       if (gameMode === 'daily') {
         const lockObj = {
           won: false,
@@ -1075,6 +1565,15 @@ function ConnectionsGameView({
           : 'No encajan juntos, prueba otra combinación.',
         'warning'
       );
+      saveActiveProgress(progKey, {
+        date: todayKey,
+        puzzle: currentPuzzle,
+        boardIds,
+        solvedCategories,
+        mistakesRemaining: nextMistakes,
+        guessHistory: nextHistory,
+        gameStatus: 'playing',
+      });
     }
   };
 
@@ -1087,7 +1586,8 @@ function ConnectionsGameView({
               setGameMode('daily');
               startPuzzle(
                 CURATED_PUZZLES[getDailyIndex(CURATED_PUZZLES.length, todayKey)],
-                'daily'
+                'daily',
+                false
               );
             }}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold ${
@@ -1104,7 +1604,8 @@ function ConnectionsGameView({
               setGameMode('unlimited');
               startPuzzle(
                 generateRandomConnectionsPuzzle(selectedGens),
-                'unlimited'
+                'unlimited',
+                false
               );
             }}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold ${
@@ -1123,7 +1624,8 @@ function ConnectionsGameView({
             onClick={() =>
               startPuzzle(
                 generateRandomConnectionsPuzzle(selectedGens),
-                'unlimited'
+                'unlimited',
+                true
               )
             }
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-emerald-300"
@@ -1160,7 +1662,7 @@ function ConnectionsGameView({
                 <span className="text-xs font-black uppercase tracking-wider opacity-85">
                   {meta.label}
                 </span>
-                <h3 className="text-base sm:text-lg font-black uppercase mt-0.5">
+                <h3 className="text-base sm:text-lg font-black uppercase mt-0.5 font-display">
                   {cat.title}
                 </h3>
                 <div className="flex flex-wrap justify-center gap-2 mt-2">
@@ -1254,7 +1756,25 @@ function ConnectionsGameView({
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <button
-              onClick={() => setBoardIds((prev) => shuffleArray(prev))}
+              onClick={() =>
+                setBoardIds((prev) => {
+                  const next = shuffleArray(prev);
+                  const progKey =
+                    gameMode === 'daily'
+                      ? PROGRESS_KEYS.conn_daily
+                      : PROGRESS_KEYS.conn_unlimited;
+                  saveActiveProgress(progKey, {
+                    date: todayKey,
+                    puzzle: currentPuzzle,
+                    boardIds: next,
+                    solvedCategories,
+                    mistakesRemaining,
+                    guessHistory,
+                    gameStatus: 'playing',
+                  });
+                  return next;
+                })
+              }
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-slate-900 border border-slate-700 text-xs sm:text-sm font-bold"
             >
               <Shuffle className="w-4 h-4 text-sky-400" />
@@ -1280,7 +1800,7 @@ function ConnectionsGameView({
       ) : (
         !loadingBoard && (
           <div className="w-full mt-6 p-5 rounded-2xl bg-[#0e1629] border border-slate-700 text-center space-y-3">
-            <h3 className="text-xl sm:text-2xl font-black text-white">
+            <h3 className="text-xl sm:text-2xl font-black text-white font-display">
               {gameStatus === 'won'
                 ? `¡Tablero resuelto! (+${lastScore} pts)`
                 : 'Se acabaron las vidas'}
@@ -1294,7 +1814,8 @@ function ConnectionsGameView({
                   setGameMode('unlimited');
                   startPuzzle(
                     generateRandomConnectionsPuzzle(selectedGens),
-                    'unlimited'
+                    'unlimited',
+                    true
                   );
                 }}
                 className="px-5 py-2.5 rounded-xl bg-[#4ADE80] text-slate-950 font-extrabold text-sm"
@@ -1310,8 +1831,24 @@ function ConnectionsGameView({
 }
 
 // ============================================================================
-// 7. MINIJUEGO 2: STATDLE
+// 7. MINIJUEGO 2: STATDLE (5 INTENTOS, VERDE / AMARILLO / GRIS Y PERSISTENCIA)
 // ============================================================================
+const MAX_STATDLE_ATTEMPTS = 5;
+
+function getTypeCellStyle(guessType, targetPrimary, targetSecondary) {
+  const gNorm = guessType || 'Ninguno';
+  const t1Norm = targetPrimary || 'Ninguno';
+  const t2Norm = targetSecondary || 'Ninguno';
+
+  if (gNorm === t1Norm) {
+    return 'bg-emerald-600/35 border-emerald-400 text-emerald-100';
+  }
+  if (gNorm !== 'Ninguno' && gNorm === t2Norm) {
+    return 'bg-amber-500/35 border-amber-400 text-amber-100';
+  }
+  return 'bg-slate-800/80 border-slate-600 text-slate-300';
+}
+
 function StatdleGameView({ stats, setStats, selectedGens, todayKey, countdown }) {
   const [mode, setMode] = useState('daily');
   const [dailyLock, setDailyLock] = useState(() =>
@@ -1324,9 +1861,15 @@ function StatdleGameView({ stats, setStats, selectedGens, todayKey, countdown })
   const [status, setStatus] = useState('playing');
 
   const initStatdle = useCallback(
-    async (m) => {
+    async (m, forceNewFree = false) => {
+      const progKey =
+        m === 'daily'
+          ? PROGRESS_KEYS.statdle_daily
+          : PROGRESS_KEYS.statdle_free;
+
       setLoading(true);
       await PokemonRepository.loadSpeciesNamesIndex();
+
       if (m === 'daily') {
         const lock = loadDailyLock(DAILY_STATDLE_KEY, todayKey);
         setDailyLock(lock);
@@ -1338,33 +1881,62 @@ function StatdleGameView({ stats, setStats, selectedGens, todayKey, countdown })
           setLoading(false);
           return;
         }
-        const dailyId = (getDailyIndex(1025, todayKey) % 1025) + 1;
-        const t = await PokemonRepository.fetchPokemonById(dailyId);
-        setTarget(t);
-        setGuesses([]);
-        setQuery('');
-        setStatus('playing');
-        setLoading(false);
+      }
+
+      if (!forceNewFree) {
+        const saved = loadSavedProgress(progKey);
+        const isValidSaved =
+          saved &&
+          saved.status === 'playing' &&
+          saved.targetId &&
+          (m !== 'daily' || saved.date === todayKey);
+
+        if (isValidSaved) {
+          const t = await PokemonRepository.fetchPokemonById(saved.targetId);
+          if (t) {
+            setTarget(t);
+            setGuesses(saved.guesses || []);
+            setQuery('');
+            setStatus('playing');
+            setLoading(false);
+            return;
+          }
+        }
+      }
+
+      let targetId;
+      if (m === 'daily') {
+        targetId = (getDailyIndex(1025, todayKey) % 1025) + 1;
       } else {
         const pool = [];
         for (const g of selectedGens) {
           const r = GENERATION_RANGES.find((x) => x.gen === g);
           if (r) for (let i = r.start; i <= r.end; i++) pool.push(i);
         }
-        const id = pool[Math.floor(Math.random() * pool.length)] || 25;
-        const t = await PokemonRepository.fetchPokemonById(id);
-        setTarget(t);
-        setGuesses([]);
-        setQuery('');
-        setStatus('playing');
-        setLoading(false);
+        targetId = pool[Math.floor(Math.random() * pool.length)] || 25;
+      }
+
+      const t = await PokemonRepository.fetchPokemonById(targetId);
+      setTarget(t);
+      setGuesses([]);
+      setQuery('');
+      setStatus('playing');
+      setLoading(false);
+
+      if (t) {
+        saveActiveProgress(progKey, {
+          date: todayKey,
+          targetId: t.id,
+          guesses: [],
+          status: 'playing',
+        });
       }
     },
     [selectedGens, todayKey]
   );
 
   useEffect(() => {
-    initStatdle(mode);
+    initStatdle(mode, false);
   }, [mode, todayKey, initStatdle]);
 
   const suggestions = useMemo(() => {
@@ -1387,6 +1959,11 @@ function StatdleGameView({ stats, setStats, selectedGens, todayKey, countdown })
 
   const handleGuess = async (cand) => {
     if (status !== 'playing' || !target) return;
+    const progKey =
+      mode === 'daily'
+        ? PROGRESS_KEYS.statdle_daily
+        : PROGRESS_KEYS.statdle_free;
+
     const full = await PokemonRepository.fetchPokemonById(cand.id);
     if (!full) return;
     const next = [full, ...guesses];
@@ -1395,6 +1972,7 @@ function StatdleGameView({ stats, setStats, selectedGens, todayKey, countdown })
 
     if (full.id === target.id) {
       setStatus('won');
+      clearSavedProgress(progKey);
       if (mode === 'daily') {
         const lockObj = { won: true, targetId: target.id, guesses: next };
         saveDailyLock(DAILY_STATDLE_KEY, lockObj, todayKey);
@@ -1407,8 +1985,9 @@ function StatdleGameView({ stats, setStats, selectedGens, todayKey, countdown })
         currentStreak: prev.currentStreak + 1,
         maxStreak: Math.max(prev.maxStreak, prev.currentStreak + 1),
       }));
-    } else if (next.length >= 6) {
+    } else if (next.length >= MAX_STATDLE_ATTEMPTS) {
       setStatus('lost');
+      clearSavedProgress(progKey);
       if (mode === 'daily') {
         const lockObj = { won: false, targetId: target.id, guesses: next };
         saveDailyLock(DAILY_STATDLE_KEY, lockObj, todayKey);
@@ -1419,6 +1998,13 @@ function StatdleGameView({ stats, setStats, selectedGens, todayKey, countdown })
         played: prev.played + 1,
         currentStreak: 0,
       }));
+    } else {
+      saveActiveProgress(progKey, {
+        date: todayKey,
+        targetId: target.id,
+        guesses: next,
+        status: 'playing',
+      });
     }
   };
 
@@ -1451,10 +2037,11 @@ function StatdleGameView({ stats, setStats, selectedGens, todayKey, countdown })
         </div>
         {mode === 'free' && (
           <button
-            onClick={() => initStatdle('free')}
-            className="px-3.5 py-2 rounded-lg bg-slate-800 text-xs sm:text-sm font-bold text-emerald-300"
+            onClick={() => initStatdle('free', true)}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-emerald-300"
           >
-            Otro Pokémon
+            <RotateCcw className="w-4 h-4" />
+            <span>Otro Pokémon</span>
           </button>
         )}
       </div>
@@ -1472,7 +2059,7 @@ function StatdleGameView({ stats, setStats, selectedGens, todayKey, countdown })
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={`Escribe un nombre (${guesses.length}/6)...`}
+                placeholder={`Escribe un nombre (${guesses.length}/${MAX_STATDLE_ATTEMPTS})...`}
                 className="w-full px-4 py-3.5 rounded-xl bg-[#0e172a] border-2 border-slate-700 focus:border-[#FACC15] text-sm sm:text-base font-bold text-white focus:outline-none"
               />
               {suggestions.length > 0 && (
@@ -1519,7 +2106,7 @@ function StatdleGameView({ stats, setStats, selectedGens, todayKey, countdown })
                   className="w-20 h-20 object-contain"
                 />
                 <div className="text-left">
-                  <div className="text-xl font-black text-white">
+                  <div className="text-xl font-black text-white font-display">
                     {target.name}
                   </div>
                   <div className="text-xs sm:text-sm text-slate-300">
@@ -1531,90 +2118,130 @@ function StatdleGameView({ stats, setStats, selectedGens, todayKey, countdown })
               {mode === 'daily' && dailyLock && (
                 <NextDailyCountdown countdown={countdown} />
               )}
+              {mode === 'free' && (
+                <div className="pt-1">
+                  <button
+                    onClick={() => initStatdle('free', true)}
+                    className="px-4 py-2 rounded-xl bg-[#4ADE80] text-slate-950 font-extrabold text-xs sm:text-sm"
+                  >
+                    Jugar con otro Pokémon
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
           {guesses.length > 0 && (
             <div className="w-full overflow-x-auto space-y-2.5">
-              {guesses.map((g) => (
-                <div
-                  key={g.id}
-                  className="grid grid-cols-6 gap-2 min-w-[520px] text-center text-xs sm:text-sm font-extrabold"
-                >
-                  <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex flex-col items-center">
-                    <img
-                      src={g.spriteUrl}
-                      alt={g.name}
-                      className="w-9 h-9 object-contain"
-                    />
-                    <span className="text-xs truncate max-w-full mt-0.5">
-                      {g.name}
-                    </span>
-                  </div>
+              <div className="grid grid-cols-6 gap-2 min-w-[520px] text-center text-[11px] font-black uppercase tracking-wider text-slate-400 px-1">
+                <div>Pokémon</div>
+                <div>Generación</div>
+                <div>Tipo 1</div>
+                <div>Tipo 2</div>
+                <div>Peso</div>
+                <div>Stats</div>
+              </div>
+
+              {guesses.map((g) => {
+                const isExactMatch = g.id === target.id;
+                const type1Style = getTypeCellStyle(
+                  g.type1,
+                  target.type1,
+                  target.type2
+                );
+                const type2Style = getTypeCellStyle(
+                  g.type2 || 'Ninguno',
+                  target.type2 || 'Ninguno',
+                  target.type1
+                );
+
+                return (
                   <div
-                    className={`p-2.5 rounded-xl border flex flex-col justify-center ${
-                      g.generation === target.generation
-                        ? 'bg-emerald-600/35 border-emerald-400'
-                        : 'bg-slate-900 border-slate-700'
-                    }`}
+                    key={g.id}
+                    className="grid grid-cols-6 gap-2 min-w-[520px] text-center text-xs sm:text-sm font-extrabold"
                   >
-                    <span>Gen {g.generation}</span>
-                    {g.generation !== target.generation && (
-                      <span className="text-xs text-amber-400">
-                        {target.generation > g.generation
-                          ? '↑ Más reciente'
-                          : '↓ Anterior'}
+                    <div
+                      className={`p-2.5 rounded-xl border flex flex-col items-center ${
+                        isExactMatch
+                          ? 'bg-emerald-600/35 border-emerald-400 text-emerald-100'
+                          : 'bg-slate-800/80 border-slate-600 text-slate-200'
+                      }`}
+                    >
+                      <img
+                        src={g.spriteUrl}
+                        alt={g.name}
+                        className="w-9 h-9 object-contain"
+                      />
+                      <span className="text-xs truncate max-w-full mt-0.5">
+                        {g.name}
                       </span>
-                    )}
+                    </div>
+
+                    <div
+                      className={`p-2.5 rounded-xl border flex flex-col justify-center ${
+                        g.generation === target.generation
+                          ? 'bg-emerald-600/35 border-emerald-400 text-emerald-100'
+                          : 'bg-slate-800/80 border-slate-600 text-slate-300'
+                      }`}
+                    >
+                      <span>Gen {g.generation}</span>
+                      {g.generation !== target.generation && (
+                        <span className="text-xs text-amber-400">
+                          {target.generation > g.generation
+                            ? '↑ Más reciente'
+                            : '↓ Anterior'}
+                        </span>
+                      )}
+                    </div>
+
+                    <div
+                      className={`p-2.5 rounded-xl border flex items-center justify-center ${type1Style}`}
+                    >
+                      {g.type1}
+                    </div>
+
+                    <div
+                      className={`p-2.5 rounded-xl border flex items-center justify-center ${type2Style}`}
+                    >
+                      {g.type2 || 'Ninguno'}
+                    </div>
+
+                    <div
+                      className={`p-2.5 rounded-xl border flex flex-col justify-center ${
+                        g.weight === target.weight
+                          ? 'bg-emerald-600/35 border-emerald-400 text-emerald-100'
+                          : 'bg-slate-800/80 border-slate-600 text-slate-300'
+                      }`}
+                    >
+                      <span>{g.weight} kg</span>
+                      {g.weight !== target.weight && (
+                        <span className="text-xs text-amber-400">
+                          {target.weight > g.weight
+                            ? '↑ Más pesado'
+                            : '↓ Más ligero'}
+                        </span>
+                      )}
+                    </div>
+
+                    <div
+                      className={`p-2.5 rounded-xl border flex flex-col justify-center ${
+                        g.totalStats === target.totalStats
+                          ? 'bg-emerald-600/35 border-emerald-400 text-emerald-100'
+                          : 'bg-slate-800/80 border-slate-600 text-slate-300'
+                      }`}
+                    >
+                      <span>{g.totalStats} pts</span>
+                      {g.totalStats !== target.totalStats && (
+                        <span className="text-xs text-amber-400">
+                          {target.totalStats > g.totalStats
+                            ? '↑ Más alto'
+                            : '↓ Más bajo'}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <div
-                    className={`p-2.5 rounded-xl border flex items-center justify-center ${
-                      g.type1 === target.type1
-                        ? 'bg-emerald-600/35 border-emerald-400'
-                        : 'bg-slate-900 border-slate-700'
-                    }`}
-                  >
-                    {g.type1}
-                  </div>
-                  <div
-                    className={`p-2.5 rounded-xl border flex items-center justify-center ${
-                      (g.type2 || 'Ninguno') === (target.type2 || 'Ninguno')
-                        ? 'bg-emerald-600/35 border-emerald-400'
-                        : 'bg-slate-900 border-slate-700'
-                    }`}
-                  >
-                    {g.type2 || 'Ninguno'}
-                  </div>
-                  <div
-                    className={`p-2.5 rounded-xl border flex flex-col justify-center ${
-                      g.weight === target.weight
-                        ? 'bg-emerald-600/35 border-emerald-400'
-                        : 'bg-slate-900 border-slate-700'
-                    }`}
-                  >
-                    <span>{g.weight} kg</span>
-                    {g.weight !== target.weight && (
-                      <span className="text-xs text-amber-400">
-                        {target.weight > g.weight ? '↑ Más pesado' : '↓ Más ligero'}
-                      </span>
-                    )}
-                  </div>
-                  <div
-                    className={`p-2.5 rounded-xl border flex flex-col justify-center ${
-                      g.totalStats === target.totalStats
-                        ? 'bg-emerald-600/35 border-emerald-400'
-                        : 'bg-slate-900 border-slate-700'
-                    }`}
-                  >
-                    <span>{g.totalStats} pts</span>
-                    {g.totalStats !== target.totalStats && (
-                      <span className="text-xs text-amber-400">
-                        {target.totalStats > g.totalStats ? '↑ Más alto' : '↓ Más bajo'}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </>
@@ -1624,18 +2251,20 @@ function StatdleGameView({ stats, setStats, selectedGens, todayKey, countdown })
 }
 
 // ============================================================================
-// 8. MINIJUEGO 3: PIRÁMIDE DE ESTADÍSTICAS (MAYOR ARRIBA #1 • 1 SOLO INTENTO)
+// 8. MINIJUEGO 3: PIRÁMIDE DE ESTADÍSTICAS (CON PERSISTENCIA DE CASILLAS)
 // ============================================================================
 function PyramidGameView({
   stats,
   setStats,
   selectedGens,
-  onInspectPokemon,
   todayKey,
   countdown,
 }) {
   const [mode, setMode] = useState('daily');
-  const [practiceSeed, setPracticeSeed] = useState(() => Date.now());
+  const [practiceSeed, setPracticeSeed] = useState(() => {
+    const savedFree = loadSavedProgress(PROGRESS_KEYS.pyramid_practice);
+    return savedFree?.seed || Date.now();
+  });
   const [dailyLock, setDailyLock] = useState(() =>
     loadDailyLock(DAILY_PYRAMID_KEY, todayKey)
   );
@@ -1677,6 +2306,11 @@ function PyramidGameView({
   }, [pool]);
 
   useEffect(() => {
+    const progKey =
+      mode === 'daily'
+        ? PROGRESS_KEYS.pyramid_daily
+        : PROGRESS_KEYS.pyramid_practice;
+
     if (mode === 'daily') {
       const lock = loadDailyLock(DAILY_PYRAMID_KEY, todayKey);
       setDailyLock(lock);
@@ -1692,6 +2326,30 @@ function PyramidGameView({
         return;
       }
     }
+
+    const saved = loadSavedProgress(progKey);
+    const validSaved =
+      saved &&
+      !saved.submitted &&
+      Array.isArray(saved.slotIds) &&
+      saved.slotIds.length === 10 &&
+      (mode === 'daily'
+        ? saved.date === todayKey
+        : saved.seed === practiceSeed);
+
+    if (validSaved) {
+      const restoredSlots = saved.slotIds.map((id) =>
+        id ? PokemonRepository.byId[id] || null : null
+      );
+      setSlots(restoredSlots);
+      setSelectedBankPokemon(null);
+      setSelectedSlotIdx(null);
+      setSubmitted(false);
+      setSlotResults(Array(10).fill(null));
+      setCopied(false);
+      return;
+    }
+
     setSlots(Array(10).fill(null));
     setSelectedBankPokemon(null);
     setSelectedSlotIdx(null);
@@ -1699,6 +2357,22 @@ function PyramidGameView({
     setSlotResults(Array(10).fill(null));
     setCopied(false);
   }, [mode, practiceSeed, todayKey]);
+
+  const persistPyramidSlots = useCallback(
+    (nextSlots) => {
+      const progKey =
+        mode === 'daily'
+          ? PROGRESS_KEYS.pyramid_daily
+          : PROGRESS_KEYS.pyramid_practice;
+      saveActiveProgress(progKey, {
+        date: todayKey,
+        seed: practiceSeed,
+        slotIds: nextSlots.map((p) => (p ? p.id : null)),
+        submitted: false,
+      });
+    },
+    [mode, todayKey, practiceSeed]
+  );
 
   const placedIds = useMemo(
     () => new Set(slots.filter(Boolean).map((p) => p.id)),
@@ -1716,6 +2390,7 @@ function PyramidGameView({
       const next = [...slots];
       next[selectedSlotIdx] = pokemon;
       setSlots(next);
+      persistPyramidSlots(next);
       setSelectedSlotIdx(null);
       setSelectedBankPokemon(null);
       return;
@@ -1733,6 +2408,7 @@ function PyramidGameView({
       const next = [...slots];
       next[idx] = selectedBankPokemon;
       setSlots(next);
+      persistPyramidSlots(next);
       setSelectedBankPokemon(null);
       setSelectedSlotIdx(null);
       return;
@@ -1748,6 +2424,7 @@ function PyramidGameView({
       next[idx] = next[selectedSlotIdx];
       next[selectedSlotIdx] = temp;
       setSlots(next);
+      persistPyramidSlots(next);
       setSelectedSlotIdx(null);
       return;
     }
@@ -1763,11 +2440,17 @@ function PyramidGameView({
     const next = [...slots];
     next[idx] = null;
     setSlots(next);
+    persistPyramidSlots(next);
     if (selectedSlotIdx === idx) setSelectedSlotIdx(null);
   };
 
   const handleVerifyOnce = () => {
     if (!allPlaced || submitted) return;
+    const progKey =
+      mode === 'daily'
+        ? PROGRESS_KEYS.pyramid_daily
+        : PROGRESS_KEYS.pyramid_practice;
+
     const results = slots.map(
       (p, idx) => p && expectedOrder[idx] && p.id === expectedOrder[idx].id
     );
@@ -1778,6 +2461,7 @@ function PyramidGameView({
     setSubmitted(true);
     setSelectedBankPokemon(null);
     setSelectedSlotIdx(null);
+    clearSavedProgress(progKey);
 
     if (mode === 'daily') {
       const lockObj = {
@@ -1804,6 +2488,13 @@ function PyramidGameView({
     }));
   };
 
+  const handleStartNewPracticePyramid = () => {
+    clearSavedProgress(PROGRESS_KEYS.pyramid_practice);
+    const newSeed = Date.now();
+    setMode('practice');
+    setPracticeSeed(newSeed);
+  };
+
   const handleShare = async () => {
     const correctCount = slotResults.filter(Boolean).length;
     const rowsEmoji = [
@@ -1815,7 +2506,7 @@ function PyramidGameView({
 
     const text = `PUZZLEDEX — PIRÁMIDE (${
       mode === 'daily' ? todayKey : 'Práctica'
-    })\nAciertos: ${correctCount}/10 (De más fuerte #1 a más débil #10)\n\n${rowsEmoji}`;
+    })\nAciertos: ${correctCount}/10 (De más fuerte [1] a más débil [10])\n\n${rowsEmoji}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -1826,10 +2517,10 @@ function PyramidGameView({
   };
 
   const pyramidRows = [
-    { label: 'CIMA • MÁS FUERTE (#1)', indices: [0] },
-    { label: 'NIVEL 2 (#2 — #3)', indices: [1, 2] },
-    { label: 'NIVEL 3 (#4 — #6)', indices: [3, 4, 5] },
-    { label: 'BASE • MENOR SUMA (#7 — #10)', indices: [6, 7, 8, 9] },
+    { label: 'CIMA • MÁS FUERTE (1)', indices: [0] },
+    { label: 'NIVEL 2 (2 — 3)', indices: [1, 2] },
+    { label: 'NIVEL 3 (4 — 6)', indices: [3, 4, 5] },
+    { label: 'BASE • MENOR SUMA (7 — 10)', indices: [6, 7, 8, 9] },
   ];
 
   const correctCount = slotResults.filter(Boolean).length;
@@ -1850,10 +2541,7 @@ function PyramidGameView({
             <span>Diario (1 intento/día)</span>
           </button>
           <button
-            onClick={() => {
-              setMode('practice');
-              setPracticeSeed(Date.now());
-            }}
+            onClick={() => setMode('practice')}
             className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold ${
               mode === 'practice'
                 ? 'bg-[#4ADE80] text-slate-950'
@@ -1866,23 +2554,33 @@ function PyramidGameView({
         </div>
 
         {!submitted ? (
-          <button
-            onClick={() => {
-              setSlots(Array(10).fill(null));
-              setSelectedBankPokemon(null);
-              setSelectedSlotIdx(null);
-            }}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-200"
-          >
-            <RotateCcw className="w-4 h-4" />
-            <span>Vaciar</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => {
+                const empty = Array(10).fill(null);
+                setSlots(empty);
+                persistPyramidSlots(empty);
+                setSelectedBankPokemon(null);
+                setSelectedSlotIdx(null);
+              }}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-200"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>Vaciar</span>
+            </button>
+            {mode === 'practice' && (
+              <button
+                onClick={handleStartNewPracticePyramid}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-emerald-300"
+              >
+                <Shuffle className="w-4 h-4" />
+                <span>Cambiar 10</span>
+              </button>
+            )}
+          </div>
         ) : (
           <button
-            onClick={() => {
-              setMode('practice');
-              setPracticeSeed(Date.now());
-            }}
+            onClick={handleStartNewPracticePyramid}
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-emerald-300"
           >
             <RotateCcw className="w-4 h-4" />
@@ -1892,14 +2590,16 @@ function PyramidGameView({
       </div>
 
       <div className="text-center mb-5">
-        <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">
+        <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight font-display">
           Pirámide de Estadísticas
         </h2>
         <p className="text-sm sm:text-base text-slate-300 mt-1.5">
           Pon arriba al que tiene{' '}
-          <strong className="text-[#FACC15]">mayor suma de stats (#1)</strong>{' '}
+          <strong className="text-[#FACC15]">
+            mayor suma de stats (puesto 1)
+          </strong>{' '}
           y baja hasta el de{' '}
-          <strong className="text-sky-400">menor suma (#10)</strong>. Solo
+          <strong className="text-sky-400">menor suma (puesto 10)</strong>. Solo
           tienes <strong className="text-rose-400">1 oportunidad</strong> para
           comprobar.
         </p>
@@ -1917,7 +2617,7 @@ function PyramidGameView({
             <Trophy className="w-4 h-4" />
             <span>ACERTASTE {correctCount} DE 10 PUESTOS</span>
           </div>
-          <h3 className="text-lg sm:text-xl font-black text-white">
+          <h3 className="text-lg sm:text-xl font-black text-white font-display">
             {correctCount === 10
               ? '¡Clavaste los 10 puestos! Pirámide perfecta.'
               : 'Mira abajo cómo quedaba el ranking real.'}
@@ -1936,10 +2636,7 @@ function PyramidGameView({
               <span>{copied ? '¡Copiado!' : 'Compartir resultado'}</span>
             </button>
             <button
-              onClick={() => {
-                setMode('practice');
-                setPracticeSeed(Date.now());
-              }}
+              onClick={handleStartNewPracticePyramid}
               className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm"
             >
               Jugar otra
@@ -1948,7 +2645,6 @@ function PyramidGameView({
         </div>
       )}
 
-      {/* Estructura Visual de la Pirámide */}
       <div className="w-full space-y-3.5 bg-[#091020] border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl">
         {pyramidRows.map((row, rIdx) => (
           <div key={rIdx} className="flex flex-col items-center">
@@ -1985,7 +2681,7 @@ function PyramidGameView({
                         idx === 0 ? 'text-[#FACC15]' : 'text-slate-400'
                       }`}
                     >
-                      #{idx + 1}
+                      {idx + 1}
                     </span>
 
                     {occupant && !submitted && (
@@ -2017,7 +2713,7 @@ function PyramidGameView({
                           >
                             {occupant.totalStats} pts{' '}
                             {!isCorrect && expectedPokemon
-                              ? `(Era #${
+                              ? `(Era ${
                                   expectedOrder.findIndex(
                                     (x) => x.id === occupant.id
                                   ) + 1
@@ -2045,7 +2741,6 @@ function PyramidGameView({
         ))}
       </div>
 
-      {/* Banco de los 10 Pokémon disponibles */}
       {!submitted && (
         <div className="w-full mt-5 bg-[#0c1426] border border-slate-800 rounded-2xl p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
@@ -2083,15 +2778,6 @@ function PyramidGameView({
                         : 'bg-[#091020] hover:bg-[#131f3a] border-slate-800'
                     }`}
                   >
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onInspectPokemon(p.id);
-                      }}
-                      className="absolute top-1.5 right-1.5 p-1 rounded-full hover:bg-slate-700 text-slate-400 hover:text-sky-300"
-                    >
-                      <Info className="w-3.5 h-3.5" />
-                    </span>
                     <img
                       src={p.spriteUrl}
                       alt={p.name}
@@ -2116,11 +2802,10 @@ function PyramidGameView({
         </div>
       )}
 
-      {/* Tabla de orden oficial tras verificar */}
       {submitted && (
         <div className="w-full mt-5 bg-[#0c1426] border border-slate-800 rounded-2xl p-4 sm:p-5">
           <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-[#FACC15] mb-3 text-center">
-            Orden Correcto (De Mayor #1 a Menor #10)
+            Orden Correcto (Del puesto 1 al 10)
           </h4>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             {expectedOrder.map((p, idx) => (
@@ -2129,7 +2814,7 @@ function PyramidGameView({
                 className="flex items-center gap-2 p-2.5 rounded-xl bg-[#070d1a] border border-slate-800"
               >
                 <span className="text-xs sm:text-sm font-black text-[#FACC15]">
-                  #{idx + 1}
+                  {idx + 1}
                 </span>
                 <img
                   src={p.spriteUrl}
@@ -2154,7 +2839,7 @@ function PyramidGameView({
 }
 
 // ============================================================================
-// 9. TARJETAS DEL HUB PRINCIPAL (SIN CORTES NI SIGLAS)
+// 9. TARJETAS DEL HUB PRINCIPAL
 // ============================================================================
 const HUB_GAMES = [
   {
@@ -2172,7 +2857,7 @@ const HUB_GAMES = [
         ].map((id, i) => (
           <div
             key={id}
-            className={`h-8 rounded flex items-center justify-center border ${
+            className={`h-8 rounded-lg flex items-center justify-center border ${
               i < 4
                 ? 'bg-[#FACC15]/25 border-[#FACC15]'
                 : i < 8
@@ -2220,7 +2905,7 @@ const HUB_GAMES = [
   {
     id: 'pyramid',
     title: 'Pirámide',
-    subtitle: 'Ordena 10 Pokémon de mayor (#1) a menor (#10) suma de stats.',
+    subtitle: 'Ordena 10 Pokémon de mayor (1) a menor (10) suma de stats.',
     badge: 'NUEVO',
     badgeColor: 'bg-sky-400 text-slate-950',
     playable: true,
@@ -2372,7 +3057,7 @@ const HUB_GAMES = [
 // 10. APLICACIÓN PRINCIPAL (PUZZLEDEX)
 // ============================================================================
 export default function App() {
-  const { todayKey, countdown } = usePeruDailyClock();
+  const { todayKey, countdown } = useDailyResetClock();
   const [activeView, setActiveView] = useState('hub');
   const [trainerName, setTrainerName] = useState(() => {
     try {
@@ -2456,8 +3141,17 @@ export default function App() {
     stats.played > 0 ? Math.round((stats.won / stats.played) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-[#060913] text-slate-100 flex flex-col justify-between font-sans selection:bg-yellow-400 selection:text-slate-950">
+    <div className="min-h-screen bg-[#060913] text-slate-100 flex flex-col justify-between selection:bg-yellow-400 selection:text-slate-950 relative overflow-x-hidden">
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        body {
+          font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        }
+        .font-display {
+          font-family: 'Chakra Petch', sans-serif;
+          letter-spacing: 0.02em;
+        }
         @keyframes shake {
           0%, 100% { transform: translateX(0); }
           25% { transform: translateX(-6px); }
@@ -2471,15 +3165,23 @@ export default function App() {
         .animate-popIn { animation: popIn 0.25s ease-out forwards; }
       `}</style>
 
+      <div
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full opacity-20 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(250,204,21,0.35) 0%, rgba(56,189,248,0.12) 55%, transparent 75%)',
+        }}
+      />
+
       {/* BARRA SUPERIOR */}
-      <header className="w-full border-b border-slate-800/80 bg-[#070c1a]/95 backdrop-blur-md sticky top-0 z-30">
+      <header className="w-full border-b border-slate-800/80 bg-[#070c1a]/90 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-5xl mx-auto px-3 sm:px-6 py-3.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             {activeView !== 'hub' && (
               <button
                 onClick={() => setActiveView('hub')}
                 title="Volver al inicio"
-                className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200"
+                className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition-colors"
               >
                 <Home className="w-5 h-5 text-[#FACC15]" />
               </button>
@@ -2487,17 +3189,15 @@ export default function App() {
 
             <button
               onClick={() => setActiveView('hub')}
-              className="flex items-center gap-3 text-left"
+              className="flex items-center gap-3 text-left group"
             >
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#FACC15] via-amber-500 to-sky-500 p-0.5 shrink-0">
-                <div className="w-full h-full bg-[#060913] rounded-[10px] flex items-center justify-center">
-                  <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-[#FACC15]" />
-                </div>
-              </div>
+              <UltraBallEmblem className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 transition-transform duration-300 group-hover:rotate-12" />
               <div>
-                <h1 className="text-lg sm:text-2xl font-black tracking-tight leading-none flex items-center gap-1.5">
-                  <span className="text-white">PUZZLE</span>
-                  <span className="text-[#FACC15]">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-wide leading-none flex items-center">
+                  <span className="text-white drop-shadow-[0_2px_10px_rgba(255,255,255,0.18)]">
+                    PUZZLE
+                  </span>
+                  <span className="bg-gradient-to-r from-[#FEF08A] via-[#FACC15] to-[#F59E0B] bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(250,204,21,0.35)]">
                     {activeView === 'connections'
                       ? 'CONNECTIONS'
                       : activeView === 'statdle'
@@ -2507,7 +3207,7 @@ export default function App() {
                       : 'DEX'}
                   </span>
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-400 font-medium mt-0.5">
+                <p className="text-xs sm:text-sm text-slate-400 font-medium mt-1">
                   Minijuegos Pokémon Diarios • 1,025 Especies (Gen I–IX)
                 </p>
               </div>
@@ -2520,10 +3220,10 @@ export default function App() {
                 setTempName(trainerName);
                 setShowAccountModal(true);
               }}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs sm:text-sm font-bold ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors ${
                 trainerName
-                  ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200'
-                  : 'bg-[#FACC15]/15 border-[#FACC15]/50 text-[#FACC15]'
+                  ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-200 hover:bg-emerald-900/60'
+                  : 'bg-[#FACC15]/15 border-[#FACC15]/50 text-[#FACC15] hover:bg-[#FACC15]/25'
               }`}
             >
               <User className="w-4 h-4" />
@@ -2535,10 +3235,10 @@ export default function App() {
             <button
               onClick={() => setShowGenFilter((prev) => !prev)}
               title="Filtrar Generaciones (I–IX)"
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs sm:text-sm font-bold ${
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition-colors ${
                 selectedGens.length < 9
                   ? 'bg-amber-500/20 border-amber-400 text-amber-300'
-                  : 'bg-slate-900 border-slate-700/80 text-slate-200'
+                  : 'bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-slate-200'
               }`}
             >
               <Filter className="w-4 h-4 text-[#FACC15]" />
@@ -2554,7 +3254,7 @@ export default function App() {
                 setPokedexDetailId(null);
                 setShowDbModal(true);
               }}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-bold text-sky-300"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-bold text-sky-300 transition-colors"
             >
               <BookOpen className="w-4 h-4" />
               <span className="hidden md:inline">Pokédex</span>
@@ -2562,14 +3262,16 @@ export default function App() {
 
             <button
               onClick={() => setShowStatsModal(true)}
-              className="p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80"
+              title="Estadísticas"
+              className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 transition-colors"
             >
               <BarChart2 className="w-4 h-4 text-emerald-400" />
             </button>
 
             <button
               onClick={() => setShowHelpModal(true)}
-              className="p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80"
+              title="Ayuda"
+              className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 transition-colors"
             >
               <HelpCircle className="w-4 h-4 text-[#FACC15]" />
             </button>
@@ -2596,10 +3298,10 @@ export default function App() {
                   <button
                     key={g.gen}
                     onClick={() => toggleGeneration(g.gen)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
                       selectedGens.includes(g.gen)
                         ? 'bg-[#FACC15] text-slate-950 border-[#FACC15]'
-                        : 'bg-slate-900 text-slate-400 border-slate-700'
+                        : 'bg-slate-900 text-slate-400 border-slate-700 hover:border-slate-500'
                     }`}
                   >
                     {g.name}
@@ -2612,11 +3314,11 @@ export default function App() {
       </header>
 
       {/* CONTENIDO PRINCIPAL */}
-      <main className="flex-1 w-full">
+      <main className="flex-1 w-full relative z-10">
         {activeView === 'hub' && (
           <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-            <div className="text-center mb-9 sm:mb-11">
-              <div className="inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-1.5 rounded-full bg-slate-900 border border-slate-700/80 text-xs sm:text-sm font-bold text-[#FACC15] mb-3.5">
+            <div className="text-center mb-10 sm:mb-12">
+              <div className="inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-2 rounded-full bg-slate-900/90 border border-slate-700/90 text-xs sm:text-sm font-bold text-[#FACC15] mb-4 shadow-lg">
                 <span className="inline-flex items-center gap-1.5">
                   <Calendar className="w-4 h-4" />
                   <span>EDICIÓN DIARIA • {todayKey}</span>
@@ -2626,19 +3328,18 @@ export default function App() {
                   <Clock className="w-4 h-4 text-[#FACC15]" />
                   <span>
                     Reinicio en{' '}
-                    <strong className="text-[#FACC15] font-mono">
+                    <strong className="text-[#FACC15] font-mono tracking-wider">
                       {countdown}
-                    </strong>{' '}
-                    (Hora Perú)
+                    </strong>
                   </span>
                 </span>
               </div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-white">
-                Elige tu reto Pokémon de hoy:
+              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white">
+                Elige tu reto Pokémon de hoy
               </h2>
-              <p className="text-sm sm:text-base text-slate-400 mt-2.5 max-w-2xl mx-auto">
-                Nuevos acertijos todos los días a las 00:00 (hora Perú) con los
-                1,025 Pokémon de las nueve generaciones.
+              <p className="text-sm sm:text-base text-slate-400 mt-3 max-w-2xl mx-auto leading-relaxed">
+                Nuevos acertijos todos los días a medianoche con los 1,025
+                Pokémon de las nueve generaciones.
               </p>
             </div>
 
@@ -2651,13 +3352,13 @@ export default function App() {
                       ? setActiveView(game.id)
                       : setComingSoonGame(game)
                   }
-                  className={`relative group rounded-2xl bg-[#0b1324] border transition-all duration-200 overflow-hidden cursor-pointer flex flex-col justify-between ${
+                  className={`relative group rounded-2xl bg-[#0b1324]/95 border transition-all duration-200 overflow-hidden cursor-pointer flex flex-col justify-between ${
                     game.playable
-                      ? 'border-slate-700/90 hover:border-[#FACC15] hover:-translate-y-1 shadow-[0_10px_30px_rgba(0,0,0,0.45)]'
+                      ? 'border-slate-700/90 hover:border-[#FACC15] hover:-translate-y-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.5)]'
                       : 'border-slate-800/80 hover:border-slate-600 opacity-90'
                   }`}
                 >
-                  <div className="absolute top-3 left-3 z-10">
+                  <div className="absolute top-3.5 left-3.5 z-10">
                     <span
                       className={`px-2.5 py-1 rounded-md text-[11px] font-black tracking-wider uppercase shadow ${game.badgeColor}`}
                     >
@@ -2665,27 +3366,27 @@ export default function App() {
                     </span>
                   </div>
 
-                  <div className="pt-12 pb-5 px-4 flex flex-col items-center justify-center min-h-[175px] bg-gradient-to-b from-[#0f1a30] to-[#0b1324]">
+                  <div className="pt-12 pb-5 px-4 flex flex-col items-center justify-center min-h-[180px] bg-gradient-to-b from-[#101c36] to-[#0b1324]">
                     {game.renderPreview()}
                   </div>
 
                   <div
-                    className={`py-4 px-5 text-center border-t flex-1 flex flex-col justify-center ${
+                    className={`py-4 px-5 text-center border-t flex-1 flex flex-col justify-center transition-colors ${
                       game.playable
                         ? 'bg-[#12223d] group-hover:bg-[#193054] border-slate-700/80'
                         : 'bg-[#0e1729] border-slate-800'
                     }`}
                   >
-                    <div className="flex items-center justify-center gap-1.5 text-lg sm:text-xl font-black tracking-wider text-white uppercase">
+                    <div className="flex items-center justify-center gap-1.5 font-display text-xl sm:text-2xl font-bold tracking-wider text-white uppercase">
                       {game.playable ? (
                         <>
                           <Play className="w-4 h-4 fill-[#FACC15] text-[#FACC15]" />
-                          <span>PLAY</span>
+                          <span>JUGAR</span>
                         </>
                       ) : (
                         <>
                           <Lock className="w-4 h-4 text-slate-400" />
-                          <span className="text-slate-300 text-base">
+                          <span className="text-slate-300 text-lg">
                             PRÓXIMAMENTE
                           </span>
                         </>
@@ -2694,7 +3395,7 @@ export default function App() {
                     <div className="text-base sm:text-lg font-extrabold text-sky-300 mt-1">
                       {game.title}
                     </div>
-                    <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
                       {game.subtitle}
                     </p>
                   </div>
@@ -2730,7 +3431,6 @@ export default function App() {
             stats={stats}
             setStats={setStats}
             selectedGens={selectedGens}
-            onInspectPokemon={setInspectedPokemonId}
             todayKey={todayKey}
             countdown={countdown}
           />
@@ -2768,7 +3468,7 @@ export default function App() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-lg font-black text-white">
+              <h3 className="text-lg font-black text-white font-display">
                 Ficha de Entrenador
               </h3>
               <button
@@ -2816,15 +3516,13 @@ export default function App() {
               <Lock className="w-3.5 h-3.5" />
               <span>En preparación</span>
             </div>
-            <h3 className="text-2xl font-black text-white">
+            <h3 className="text-2xl font-black text-white font-display">
               {comingSoonGame.title}
             </h3>
             <div className="py-4 bg-[#050811] rounded-xl border border-slate-800">
               {comingSoonGame.renderPreview()}
             </div>
-            <p className="text-sm text-slate-300">
-              {comingSoonGame.subtitle}
-            </p>
+            <p className="text-sm text-slate-300">{comingSoonGame.subtitle}</p>
             <div className="flex justify-center gap-2.5 pt-2">
               <button
                 onClick={() => {
@@ -2857,7 +3555,7 @@ export default function App() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-xl font-black text-white">
+              <h3 className="text-xl font-black text-white font-display">
                 Cómo jugar a PuzzleDex
               </h3>
               <button
@@ -2874,13 +3572,14 @@ export default function App() {
             <p className="text-sm text-slate-300 leading-relaxed">
               <strong className="text-[#4ADE80]">Statdle:</strong> Descubre el
               Pokémon del día comparando su generación, tipos, peso y suma de
-              stats en un máximo de 6 intentos.
+              stats en un máximo de 5 intentos. Verde indica acierto exacto y
+              amarillo que el tipo está en la otra casilla.
             </p>
             <p className="text-sm text-slate-300 leading-relaxed">
               <strong className="text-sky-400">Pirámide:</strong> Coloca arriba
-              (#1) al Pokémon con{' '}
+              (puesto 1) al Pokémon con{' '}
               <strong>mayor suma de estadísticas</strong> y ordena los 10 hasta
-              el menor (#10). Tienes 1 solo intento por partida.
+              el menor (puesto 10). Tienes 1 solo intento por partida.
             </p>
           </div>
         </div>
@@ -2897,7 +3596,7 @@ export default function App() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-lg font-black text-white">
+              <h3 className="text-lg font-black text-white font-display">
                 Tu Historial
               </h3>
               <button
@@ -2971,7 +3670,7 @@ export default function App() {
             )}
 
             <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
-              <h3 className="text-lg sm:text-xl font-black text-white">
+              <h3 className="text-lg sm:text-xl font-black text-white font-display">
                 Pokédex Nacional (1,025 Pokémon)
               </h3>
               <button
