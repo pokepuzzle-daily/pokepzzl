@@ -831,6 +831,17 @@ function getDailyCompletionMap(todayKey) {
   };
 }
 
+function getShareSiteUrl() {
+  if (
+    typeof window !== 'undefined' &&
+    window.location?.protocol?.startsWith('http') &&
+    !window.location.hostname.includes('localhost')
+  ) {
+    return `${window.location.origin}${window.location.pathname}`;
+  }
+  return 'https://pokepuzzle-daily.github.io/pokepzzl/';
+}
+
 // ============================================================================
 // utils/soundFx.js
 // ============================================================================
@@ -2240,13 +2251,13 @@ function ConnectionsGame({
     const grid = guessHistory
       .map((row) => row.map((lvl) => DIFFICULTY_META[lvl]?.emoji || '⬜').join(''))
       .join('\n');
-    const text = `PUZZLEDEX — CONNECTIONS (${
+    const text = `POKEPUZZLE (PUZZLEDEX) — CONNECTIONS (${
       gameMode === 'daily' ? todayKey : 'Ilimitado'
     })\n${
       gameStatus === 'won'
         ? `¡Resuelto! (+${lastScore} pts) • Vidas: ${mistakesRemaining}/4`
         : 'Sin vidas restantes'
-    }\n\n${grid}`;
+    }\n\n${grid}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -2695,13 +2706,13 @@ function StatdleGame({
       })
       .join('\n');
 
-    const text = `PUZZLEDEX — STATDLE (${
+    const text = `POKEPUZZLE (PUZZLEDEX) — STATDLE (${
       mode === 'daily' ? todayKey : 'Libre'
     })\n${
       status === 'won'
         ? `Adivinado en ${guesses.length}/${MAX_GUESSES}`
         : `X/${MAX_GUESSES}`
-    }\n\n${rows}`;
+    }\n\n${rows}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -3268,9 +3279,9 @@ function PyramidGame({
       [6, 7, 8, 9].map((i) => (slotResults[i] ? '🟩' : '🟥')).join(''),
     ].join('\n');
 
-    const text = `PUZZLEDEX — PIRÁMIDE (${
+    const text = `POKEPUZZLE (PUZZLEDEX) — PIRÁMIDE (${
       mode === 'daily' ? todayKey : `Práctica • ${activeMetric.label}`
-    })\nAciertos: ${correctCount}/10\n\n${rowsEmoji}`;
+    })\nAciertos: ${correctCount}/10\n\n${rowsEmoji}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -3967,9 +3978,9 @@ function GridGame({
           .join('')
       )
       .join('\n');
-    const text = `PUZZLEDEX — POKÉGRID 3×3 (${
+    const text = `POKEPUZZLE (PUZZLEDEX) — POKÉGRID 3×3 (${
       mode === 'daily' ? todayKey : 'Libre'
-    })\nCompletado: ${filledCount}/9\n\n${emojiRows}`;
+    })\nCompletado: ${filledCount}/9\n\n${emojiRows}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -4449,7 +4460,7 @@ function ImpostorGame({
   const handleShare = async () => {
     const emojis = dailyResults.map((ok) => (ok ? '🟩' : '🟥')).join('');
     const total = dailyResults.filter(Boolean).length;
-    const text = `PUZZLEDEX — IMPOSTOR (${todayKey})\nAciertos: ${total}/${DAILY_ROUNDS}\n\n${emojis}`;
+    const text = `POKEPUZZLE (PUZZLEDEX) — IMPOSTOR (${todayKey})\nAciertos: ${total}/${DAILY_ROUNDS}\n\n${emojis}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -4971,9 +4982,9 @@ function SquadGame({
 
   const handleShare = async () => {
     const names = team.map((p) => p.name).join(' • ');
-    const text = `PUZZLEDEX — EQUIPO DE 6 (${
+    const text = `POKEPUZZLE (PUZZLEDEX) — EQUIPO DE 6 (${
       mode === 'daily' ? todayKey : 'Libre'
-    })\n6/6 Condiciones cumplidas ✅\nMi equipo: ${names}`;
+    })\n6/6 Condiciones cumplidas ✅\nMi equipo: ${names}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -5483,6 +5494,7 @@ export default function App() {
   const [dbSort, setDbSort] = useState('id');
   const [dbLimit, setDbLimit] = useState(120);
   const [dexIndexReady, setDexIndexReady] = useState(false);
+  const [hubCopied, setHubCopied] = useState(false);
   const dexLoadStartedRef = useRef(false);
 
   const dailyCompletion = useMemo(
@@ -5498,7 +5510,8 @@ export default function App() {
   const totalBoardCombos = useMemo(() => getTotalPossibleBoardsEstimate(), []);
 
   useEffect(() => {
-    document.title = 'PuzzleDex — 6 Minijuegos Pokémon Diarios en Español';
+    document.title =
+      'PokePuzzle (PuzzleDex) — 6 Juegos Pokémon Diarios Gratis en Español';
   }, []);
 
   useEffect(() => {
@@ -5534,6 +5547,35 @@ export default function App() {
   };
 
   const refreshDailyProgress = () => setDailyProgressTick((n) => n + 1);
+
+  const handleShareHub = async () => {
+    soundFx.click();
+    const statusIcons = HUB_GAMES.map((g) =>
+      dailyCompletion[g.id] ? '✅' : '⬜'
+    ).join('');
+    const text = `POKEPUZZLE (PUZZLEDEX) — RETO DIARIO ${todayKey}\nProgreso: ${completedTodayCount}/6 completados\n${statusIcons}\n\n🎮 Juega gratis los 6 minijuegos Pokémon hoy:\n${getShareSiteUrl()}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: 'PokePuzzle (PuzzleDex) — Reto Pokémon Diario',
+          text,
+          url: getShareSiteUrl(),
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setHubCopied(true);
+      setTimeout(() => setHubCopied(false), 2500);
+    } catch {
+      try {
+        await navigator.clipboard.writeText(text);
+        setHubCopied(true);
+        setTimeout(() => setHubCopied(false), 2500);
+      } catch {
+        // Ignorar
+      }
+    }
+  };
 
   const filteredPokedex = useMemo(() => {
     const q = dbSearch.trim().toLowerCase().replace('#', '');
@@ -5838,16 +5880,26 @@ export default function App() {
                 de tableros.
               </p>
 
-              {/* Barra de Progreso Diario */}
+              {/* Barra de Progreso Diario + Compartir */}
               <div className="max-w-md mx-auto mt-5 bg-[#0a1224] border border-slate-800 rounded-2xl p-3">
-                <div className="flex items-center justify-between text-xs font-bold mb-1.5">
+                <div className="flex items-center justify-between gap-2 text-xs font-bold mb-1.5">
                   <span className="text-slate-300 inline-flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#FACC15]" />
                     Progreso diario{trainerName ? ` de ${trainerName}` : ''}
                   </span>
-                  <span className="text-emerald-400 font-black">
-                    {completedTodayCount} / 6 completados
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-emerald-400 font-black">
+                      {completedTodayCount} / 6
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleShareHub}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FACC15]/15 hover:bg-[#FACC15]/25 border border-[#FACC15]/40 text-[#FACC15] text-[11px] font-black transition-colors"
+                    >
+                      <Share2 className="w-3 h-3" />
+                      <span>{hubCopied ? '¡Copiado!' : 'Compartir'}</span>
+                    </button>
+                  </div>
                 </div>
                 <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
                   <div
@@ -5905,6 +5957,32 @@ export default function App() {
                 );
               })}
             </div>
+
+            {/* Sección informativa discreta para jugadores y SEO */}
+            <section className="mt-12 rounded-2xl bg-[#0a1224]/80 border border-slate-800/80 p-5 sm:p-6 text-left space-y-3">
+              <h3 className="text-base sm:text-lg font-black text-white">
+                Sobre PokePuzzle (PuzzleDex) — Tu reto Poke Diario en español
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                <strong className="text-slate-200">PokePuzzle</strong> es una
+                colección gratuita de{' '}
+                <strong className="text-slate-200">
+                  6 juegos Pokémon puzzle diarios en español
+                </strong>{' '}
+                renovados cada día a medianoche (hora Perú) con las 1,025
+                especies de Kanto a Paldea (Generaciones I a IX). Pon a prueba
+                tu conocimiento en{' '}
+                <strong className="text-slate-300">Connections Pokémon</strong>{' '}
+                (88 categorías verificadas),{' '}
+                <strong className="text-slate-300">Statdle / Pokedle</strong>{' '}
+                con pista de silueta,{' '}
+                <strong className="text-slate-300">Pirámide de stats</strong>,{' '}
+                <strong className="text-slate-300">PokéGrid 3×3</strong>,{' '}
+                <strong className="text-slate-300">Impostor</strong> y{' '}
+                <strong className="text-slate-300">Arma tu Equipo de 6</strong>,
+                y comparte tus resultados con amigos sin necesidad de registro.
+              </p>
+            </section>
           </div>
         )}
 
