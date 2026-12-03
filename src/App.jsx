@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   ArrowRight,
+  Award,
   BarChart2,
   BookOpen,
   Calendar,
@@ -12,6 +13,7 @@ import {
   Eye,
   EyeOff,
   Filter,
+  Flame,
   Globe,
   HelpCircle,
   Home,
@@ -22,12 +24,15 @@ import {
   MessageCircle,
   Play,
   RotateCcw,
+  ScrollText,
   Search,
   Share2,
+  Shield,
   ShieldAlert,
   ShieldCheck,
   Shuffle,
   Sparkles,
+  Swords,
   Trophy,
   User,
   Volume2,
@@ -249,6 +254,171 @@ function localizeCategoryTitle(rule, lang) {
   }
   return rule.title;
 }
+
+// ============================================================================
+// utils/badges.js
+// ============================================================================
+const BADGES_STORAGE_KEY = 'puzzledex_badges_v1';
+
+const GYM_BADGES = [
+  {
+    id: 'boulder',
+    icon: '🪨',
+    color: 'from-stone-400 to-stone-600',
+    nameEs: 'Medalla Roca',
+    nameEn: 'Boulder Badge',
+    descEs: 'Completa tu primer reto en PuzzleDex.',
+    descEn: 'Complete your first challenge in PuzzleDex.',
+  },
+  {
+    id: 'cascade',
+    icon: '💧',
+    color: 'from-sky-400 to-blue-600',
+    nameEs: 'Medalla Cascada',
+    nameEn: 'Cascade Badge',
+    descEs: 'Alcanza una racha de 3 victorias seguidas.',
+    descEn: 'Reach a winning streak of 3 games.',
+  },
+  {
+    id: 'thunder',
+    icon: '⚡',
+    color: 'from-yellow-300 to-amber-500',
+    nameEs: 'Medalla Trueno',
+    nameEn: 'Thunder Badge',
+    descEs: 'Completa los 7/7 retos diarios en un mismo día.',
+    descEn: 'Complete all 7/7 daily challenges in a single day.',
+  },
+  {
+    id: 'rainbow',
+    icon: '🌈',
+    color: 'from-emerald-400 via-yellow-300 to-rose-400',
+    nameEs: 'Medalla Arcoíris',
+    nameEn: 'Rainbow Badge',
+    descEs: 'Resuelve Connections sin perder ninguna vida (4/4).',
+    descEn: 'Solve Connections without losing a single life (4/4).',
+  },
+  {
+    id: 'marsh',
+    icon: '🔮',
+    color: 'from-purple-400 to-fuchsia-600',
+    nameEs: 'Medalla Pantano',
+    nameEn: 'Marsh Badge',
+    descEs: 'Adivina el Pokémon de Statdle en 3 intentos o menos.',
+    descEn: 'Guess the Statdle Pokémon in 3 tries or fewer.',
+  },
+  {
+    id: 'volcano',
+    icon: '🌋',
+    color: 'from-orange-400 to-rose-600',
+    nameEs: 'Medalla Volcán',
+    nameEn: 'Volcano Badge',
+    descEs: 'Consigue 10/10 perfecto en Pirámide.',
+    descEn: 'Score a flawless 10/10 in Stat Pyramid.',
+  },
+  {
+    id: 'earth',
+    icon: '🌿',
+    color: 'from-lime-400 to-emerald-600',
+    nameEs: 'Medalla Tierra',
+    nameEn: 'Earth Badge',
+    descEs: 'Completa las 9/9 casillas en PokéGrid 3×3.',
+    descEn: 'Complete all 9/9 squares in PokéGrid 3×3.',
+  },
+  {
+    id: 'champion',
+    icon: '🏆',
+    color: 'from-amber-300 via-yellow-400 to-sky-400',
+    nameEs: 'Medalla Campeón',
+    nameEn: 'Champion Badge',
+    descEs: 'Logra 10/10 en Higher / Lower o una racha de 10+.',
+    descEn: 'Score 10/10 in Higher / Lower or a 10+ endless streak.',
+  },
+];
+
+function loadUnlockedBadges() {
+  try {
+    const raw = localStorage.getItem(BADGES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveUnlockedBadges(ids) {
+  try {
+    localStorage.setItem(BADGES_STORAGE_KEY, JSON.stringify([...new Set(ids)]));
+  } catch {
+    // Ignorar
+  }
+}
+
+// ============================================================================
+// data/changelog.js
+// ============================================================================
+const APP_VERSION = 'v1.2';
+
+const PATCH_NOTES = [
+  {
+    version: 'v1.2',
+    date: '2026-12-03',
+    badgeEs: 'ACTUAL',
+    badgeEn: 'LATEST',
+    titleEs: 'Higher / Lower, Medallas de Gimnasio y Control de Parches',
+    titleEn: 'Higher / Lower, Gym Badges & Patch Notes',
+    itemsEs: [
+      'Nuevo 7.º minijuego: Higher / Lower (¿Quién tiene más?) en modo Diario (10 duelos) y Racha Infinita.',
+      'Sistema de 8 Medallas de Gimnasio coleccionables en tu Ficha de Entrenador con notificaciones al desbloquearlas.',
+      'Nuevo botón de Control de Parches en la esquina inferior derecha y etiqueta de versión v1.2 bajo el título.',
+      'Título oficial unificado como PuzzleDex en pestañas, compartir y SEO, más modal de Privacidad / Aviso Legal.',
+    ],
+    itemsEn: [
+      'New 7th minigame: Higher / Lower (Daily 10-duel run + Endless Streak mode).',
+      '8 collectible Gym Badges in your Trainer Card with instant unlock notifications.',
+      'New Patch Notes button in the bottom-right corner and v1.2 version badge under the title.',
+      'Unified PuzzleDex branding in browser tabs & shares, plus Privacy / Fan-Made Legal Notice modal.',
+    ],
+  },
+  {
+    version: 'v1.1',
+    date: '2026-12-02',
+    badgeEs: 'GLOBAL',
+    badgeEn: 'GLOBAL',
+    titleEs: 'Idioma ES / EN, Horario Global UTC y Blindaje Anti-Spoiler',
+    titleEn: 'Bilingual ES / EN, Global UTC Reset & Anti-Spoiler Polish',
+    itemsEs: [
+      'Selector de idioma Español / Inglés (ES / EN) con autodetección del navegador y las 88 categorías traducidas.',
+      'Reloj diario sincronizado globalmente a las 00:00 UTC.',
+      'Botones de compartir directo a WhatsApp, X (Twitter), Copiar y menú nativo del celular con enlace automático.',
+      'Mejoras anti-spoiler en Pirámide, Connections, Impostor y Equipo de 6, además de nuevo logo Pokéball.',
+    ],
+    itemsEn: [
+      'Full Spanish / English (ES / EN) switcher with auto-detection and all 88 categories translated.',
+      'Global daily reset synchronized to 00:00 UTC worldwide.',
+      'One-tap Share bar for WhatsApp, X (Twitter), Copy, and native mobile sharing with auto-link.',
+      'Anti-spoiler improvements in Pyramid, Connections, Impostor, and Squad of 6, plus new golden Pokéball logo.',
+    ],
+  },
+  {
+    version: 'v1.0',
+    date: '2026-12-01',
+    badgeEs: 'LANZAMIENTO',
+    badgeEn: 'LAUNCH',
+    titleEs: '6 Minijuegos Diarios y 88 Categorías Verificadas',
+    titleEn: '6 Daily Minigames & 88 Verified Categories',
+    itemsEs: [
+      'Desbloqueados PokéGrid 3×3, Impostor y Arma tu Equipo de 6 junto a Connections, Statdle y Pirámide.',
+      'Expansión a 88 categorías verificadas y más de 234,000 combinaciones posibles de tableros.',
+      'Pokédex Nacional con las 1,025 especies (Gen I–IX), pista de silueta en Statdle y arrastrar y soltar en Pirámide.',
+    ],
+    itemsEn: [
+      'Unlocked PokéGrid 3×3, Impostor, and Squad of 6 alongside Connections, Statdle, and Stat Pyramid.',
+      'Expanded to 88 verified categories and over 234,000 possible Connections board combinations.',
+      'National Pokédex with all 1,025 species (Gen I–IX), silhouette hints in Statdle, and drag-and-drop in Pyramid.',
+    ],
+  },
+];
 
 // ============================================================================
 // data/pokemonConstants.js
@@ -933,6 +1103,7 @@ const DAILY_PYRAMID_KEY = 'puzzledex_daily_pyramid_v5';
 const DAILY_GRID_KEY = 'puzzledex_daily_grid_v5';
 const DAILY_IMPOSTOR_KEY = 'puzzledex_daily_impostor_v5';
 const DAILY_SQUAD_KEY = 'puzzledex_daily_squad_v5';
+const DAILY_HIGHER_LOWER_KEY = 'puzzledex_daily_hl_v5';
 const LOCAL_SESSION_KEY = 'puzzledex_trainer_session_v4';
 
 const DEFAULT_PLAYER_STATS = {
@@ -1041,6 +1212,7 @@ function getDailyCompletionMap(todayKey) {
     grid: loadDailyLock(DAILY_GRID_KEY, todayKey),
     impostor: loadDailyLock(DAILY_IMPOSTOR_KEY, todayKey),
     squad: loadDailyLock(DAILY_SQUAD_KEY, todayKey),
+    higherlower: loadDailyLock(DAILY_HIGHER_LOWER_KEY, todayKey),
   };
 }
 
@@ -2077,7 +2249,7 @@ function ShareResultButtons({ text, lang = 'es', compact = false }) {
   const handleNative = async () => {
     try {
       await navigator.share({
-        title: 'PokePuzzle (PuzzleDex)',
+        title: 'PuzzleDex',
         text,
       });
     } catch {
@@ -2334,6 +2506,7 @@ function ConnectionsGame({
   todayKey,
   countdown,
   onDailyUpdate,
+  onUnlockBadge,
   lang = 'es',
 }) {
   const isEn = lang === 'en';
@@ -2508,6 +2681,8 @@ function ConnectionsGame({
         setLastScore(score);
         setGameStatus('won');
         soundFx.win();
+        onUnlockBadge?.('boulder');
+        if (mistakesRemaining === 4) onUnlockBadge?.('rainbow');
         if (gameMode === 'daily') {
           const lockObj = {
             won: true,
@@ -2591,14 +2766,14 @@ function ConnectionsGame({
       .map((row) => row.map((lvl) => DIFFICULTY_META[lvl]?.emoji || '⬜').join(''))
       .join('\n');
     return isEn
-      ? `POKEPUZZLE (PUZZLEDEX) — CONNECTIONS (${
+      ? `PUZZLEDEX — CONNECTIONS (${
           gameMode === 'daily' ? todayKey : 'Unlimited'
         })\n${
           gameStatus === 'won'
             ? `Solved! (+${lastScore} pts) • Lives: ${mistakesRemaining}/4`
             : 'Out of lives'
         }\n\n${grid}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
-      : `POKEPUZZLE (PUZZLEDEX) — CONNECTIONS (${
+      : `PUZZLEDEX — CONNECTIONS (${
           gameMode === 'daily' ? todayKey : 'Ilimitado'
         })\n${
           gameStatus === 'won'
@@ -2911,6 +3086,7 @@ function StatdleGame({
   todayKey,
   countdown,
   onDailyUpdate,
+  onUnlockBadge,
   lang = 'es',
 }) {
   const isEn = lang === 'en';
@@ -2993,6 +3169,8 @@ function StatdleGame({
     if (full.id === target.id) {
       setStatus('won');
       soundFx.win();
+      onUnlockBadge?.('boulder');
+      if (next.length <= 3) onUnlockBadge?.('marsh');
       if (mode === 'daily') {
         const lockObj = { won: true, targetId: target.id, guesses: next };
         saveDailyLock(DAILY_STATDLE_KEY, lockObj, todayKey);
@@ -3055,14 +3233,14 @@ function StatdleGame({
       .join('\n');
 
     return isEn
-      ? `POKEPUZZLE (PUZZLEDEX) — STATDLE (${
+      ? `PUZZLEDEX — STATDLE (${
           mode === 'daily' ? todayKey : 'Free'
         })\n${
           status === 'won'
             ? `Solved in ${guesses.length}/${MAX_GUESSES}`
             : `X/${MAX_GUESSES}`
         }\n\n${rows}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
-      : `POKEPUZZLE (PUZZLEDEX) — STATDLE (${
+      : `PUZZLEDEX — STATDLE (${
           mode === 'daily' ? todayKey : 'Libre'
         })\n${
           status === 'won'
@@ -3457,6 +3635,7 @@ function PyramidGame({
   todayKey,
   countdown,
   onDailyUpdate,
+  onUnlockBadge,
   lang = 'es',
 }) {
   const isEn = lang === 'en';
@@ -3639,9 +3818,12 @@ function PyramidGame({
     setSubmitted(true);
     setSelectedBankPokemon(null);
     setSelectedSlotIdx(null);
-    if (isPerfect) soundFx.win();
-    else if (correctCount >= 6) soundFx.success();
+    if (isPerfect) {
+      soundFx.win();
+      onUnlockBadge?.('volcano');
+    } else if (correctCount >= 6) soundFx.success();
     else soundFx.error();
+    onUnlockBadge?.('boulder');
 
     if (mode === 'daily') {
       const lockObj = {
@@ -3679,10 +3861,10 @@ function PyramidGame({
     ].join('\n');
 
     return isEn
-      ? `POKEPUZZLE (PUZZLEDEX) — PYRAMID (${
+      ? `PUZZLEDEX — PYRAMID (${
           mode === 'daily' ? todayKey : `Practice • ${metricLabel}`
         })\nScore: ${cCount}/10\n\n${rowsEmoji}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
-      : `POKEPUZZLE (PUZZLEDEX) — PIRÁMIDE (${
+      : `PUZZLEDEX — PIRÁMIDE (${
           mode === 'daily' ? todayKey : `Práctica • ${metricLabel}`
         })\nAciertos: ${cCount}/10\n\n${rowsEmoji}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
   })();
@@ -4272,6 +4454,7 @@ function GridGame({
   todayKey,
   countdown,
   onDailyUpdate,
+  onUnlockBadge,
   lang = 'es',
 }) {
   const isEn = lang === 'en';
@@ -4338,8 +4521,11 @@ function GridGame({
       const won = filledCount === 9;
       setFinished(true);
       setActiveCellIdx(null);
-      if (won) soundFx.win();
-      else soundFx.error();
+      if (won) {
+        soundFx.win();
+        onUnlockBadge?.('earth');
+      } else soundFx.error();
+      onUnlockBadge?.('boulder');
 
       if (mode === 'daily') {
         const lockObj = {
@@ -4435,10 +4621,10 @@ function GridGame({
       )
       .join('\n');
     return isEn
-      ? `POKEPUZZLE (PUZZLEDEX) — POKÉGRID 3×3 (${
+      ? `PUZZLEDEX — POKÉGRID 3×3 (${
           mode === 'daily' ? todayKey : 'Unlimited'
         })\nScore: ${fCount}/9\n\n${emojiRows}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
-      : `POKEPUZZLE (PUZZLEDEX) — POKÉGRID 3×3 (${
+      : `PUZZLEDEX — POKÉGRID 3×3 (${
           mode === 'daily' ? todayKey : 'Libre'
         })\nCompletado: ${fCount}/9\n\n${emojiRows}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
   })();
@@ -4825,6 +5011,7 @@ function ImpostorGame({
   todayKey,
   countdown,
   onDailyUpdate,
+  onUnlockBadge,
   lang = 'es',
 }) {
   const isEn = lang === 'en';
@@ -4888,6 +5075,7 @@ function ImpostorGame({
         const correctTotal = nextResults.filter(Boolean).length;
         const won = correctTotal >= 4;
         if (correctTotal === DAILY_ROUNDS) soundFx.win();
+        onUnlockBadge?.('boulder');
         const lockObj = {
           won,
           correctTotal,
@@ -4924,8 +5112,8 @@ function ImpostorGame({
     const emojis = dailyResults.map((ok) => (ok ? '🟩' : '🟥')).join('');
     const total = dailyResults.filter(Boolean).length;
     return isEn
-      ? `POKEPUZZLE (PUZZLEDEX) — IMPOSTOR (${todayKey})\nScore: ${total}/${DAILY_ROUNDS}\n\n${emojis}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
-      : `POKEPUZZLE (PUZZLEDEX) — IMPOSTOR (${todayKey})\nAciertos: ${total}/${DAILY_ROUNDS}\n\n${emojis}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
+      ? `PUZZLEDEX — IMPOSTOR (${todayKey})\nScore: ${total}/${DAILY_ROUNDS}\n\n${emojis}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
+      : `PUZZLEDEX — IMPOSTOR (${todayKey})\nAciertos: ${total}/${DAILY_ROUNDS}\n\n${emojis}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
   })();
 
   const dailyScoreCount = dailyResults.filter(Boolean).length;
@@ -5517,6 +5705,7 @@ function SquadGame({
   todayKey,
   countdown,
   onDailyUpdate,
+  onUnlockBadge,
   lang = 'es',
 }) {
   const isEn = lang === 'en';
@@ -5600,6 +5789,7 @@ function SquadGame({
     if (!allSatisfied || submitted) return;
     setSubmitted(true);
     soundFx.win();
+    onUnlockBadge?.('boulder');
 
     if (mode === 'daily') {
       const lockObj = {
@@ -5624,10 +5814,10 @@ function SquadGame({
   const shareText = (() => {
     const names = team.map((p) => localizePokemonName(p, lang)).join(' • ');
     return isEn
-      ? `POKEPUZZLE (PUZZLEDEX) — SQUAD OF 6 (${
+      ? `PUZZLEDEX — SQUAD OF 6 (${
           mode === 'daily' ? todayKey : 'Unlimited'
         })\n6/6 Rules completed ✅\nMy team: ${names}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
-      : `POKEPUZZLE (PUZZLEDEX) — EQUIPO DE 6 (${
+      : `PUZZLEDEX — EQUIPO DE 6 (${
           mode === 'daily' ? todayKey : 'Libre'
         })\n6/6 Condiciones cumplidas ✅\nMi equipo: ${names}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
   })();
@@ -5881,6 +6071,479 @@ function SquadGame({
 }
 
 // ============================================================================
+// components/HigherLowerGame.jsx
+// ============================================================================
+const HL_METRICS = [
+  { id: 'spe', labelEs: 'Velocidad', labelEn: 'Speed', unitEs: 'VEL', unitEn: 'SPE', get: (p) => p.stats.spe },
+  { id: 'atk', labelEs: 'Ataque', labelEn: 'Attack', unitEs: 'ATQ', unitEn: 'ATK', get: (p) => p.stats.atk },
+  { id: 'def', labelEs: 'Defensa', labelEn: 'Defense', unitEs: 'DEF', unitEn: 'DEF', get: (p) => p.stats.def },
+  { id: 'spa', labelEs: 'At. Especial', labelEn: 'Sp. Atk', unitEs: 'AT.E', unitEn: 'SPA', get: (p) => p.stats.spa },
+  { id: 'hp', labelEs: 'PS (Vida)', labelEn: 'HP', unitEs: 'PS', unitEn: 'HP', get: (p) => p.stats.hp },
+  { id: 'total', labelEs: 'Suma Total de Stats', labelEn: 'Base Stat Total', unitEs: 'pts', unitEn: 'BST', get: (p) => p.totalStats },
+  { id: 'weight', labelEs: 'Peso', labelEn: 'Weight', unitEs: 'kg', unitEn: 'kg', get: (p) => p.weight },
+  { id: 'height', labelEs: 'Altura', labelEn: 'Height', unitEs: 'm', unitEn: 'm', get: (p) => p.height },
+];
+
+const DAILY_HL_ROUNDS = 10;
+
+function pickDuel(pool, randFn) {
+  const metric = HL_METRICS[Math.floor(randFn() * HL_METRICS.length)];
+  for (let i = 0; i < 60; i++) {
+    const a = pool[Math.floor(randFn() * pool.length)];
+    const b = pool[Math.floor(randFn() * pool.length)];
+    if (!a || !b || a.id === b.id) continue;
+    const va = metric.get(a);
+    const vb = metric.get(b);
+    if (va !== vb) {
+      return { left: a, right: b, metric };
+    }
+  }
+  return { left: pool[0], right: pool[1], metric: HL_METRICS[5] };
+}
+
+function generateDailyDuels(todayKey) {
+  const pool = PokemonRepository.getAllLoaded();
+  const rand = createSeededRandom(`puzzledex-hl-daily-${todayKey}`);
+  const duels = [];
+  for (let i = 0; i < DAILY_HL_ROUNDS; i++) {
+    duels.push(pickDuel(pool, rand));
+  }
+  return duels;
+}
+
+function HigherLowerGame({
+  setStats,
+  selectedGens,
+  todayKey,
+  countdown,
+  onDailyUpdate,
+  onUnlockBadge,
+  lang = 'es',
+}) {
+  const isEn = lang === 'en';
+  const [mode, setMode] = useState('daily');
+  const [dailyLock, setDailyLock] = useState(() =>
+    loadDailyLock(DAILY_HIGHER_LOWER_KEY, todayKey)
+  );
+  const [roundIdx, setRoundIdx] = useState(0);
+  const [dailyResults, setDailyResults] = useState([]);
+  const [pickedSide, setPickedSide] = useState(null);
+  const [endlessDuel, setEndlessDuel] = useState(null);
+  const [endlessStreak, setEndlessStreak] = useState(0);
+  const [endlessLost, setEndlessLost] = useState(false);
+
+  const filteredPool = useMemo(() => {
+    const all = PokemonRepository.getAllLoaded();
+    const inGen = all.filter((p) => selectedGens.includes(p.generation));
+    return inGen.length >= 20 ? inGen : all;
+  }, [selectedGens]);
+
+  const dailyDuels = useMemo(() => generateDailyDuels(todayKey), [todayKey]);
+
+  useEffect(() => {
+    if (mode === 'daily') {
+      const lock = loadDailyLock(DAILY_HIGHER_LOWER_KEY, todayKey);
+      setDailyLock(lock);
+      if (lock && Array.isArray(lock.results)) {
+        setDailyResults(lock.results);
+        setRoundIdx(DAILY_HL_ROUNDS);
+        setPickedSide(null);
+        return;
+      }
+      setDailyResults([]);
+      setRoundIdx(0);
+      setPickedSide(null);
+    } else {
+      setPickedSide(null);
+      setEndlessStreak(0);
+      setEndlessLost(false);
+      setEndlessDuel(pickDuel(filteredPool, Math.random));
+    }
+  }, [mode, todayKey, filteredPool]);
+
+  const dailyFinished = mode === 'daily' && roundIdx >= DAILY_HL_ROUNDS;
+  const activeDuel =
+    mode === 'daily' ? dailyDuels[roundIdx] || null : endlessDuel;
+
+  const handleChoose = (side) => {
+    if (pickedSide !== null || !activeDuel) return;
+    setPickedSide(side);
+
+    const leftVal = activeDuel.metric.get(activeDuel.left);
+    const rightVal = activeDuel.metric.get(activeDuel.right);
+    const winnerSide = leftVal > rightVal ? 'left' : 'right';
+    const isCorrect = side === winnerSide;
+
+    if (isCorrect) soundFx.success();
+    else soundFx.error();
+
+    if (mode === 'daily') {
+      const nextResults = [...dailyResults, isCorrect];
+      setDailyResults(nextResults);
+      if (nextResults.length === DAILY_HL_ROUNDS) {
+        const correctTotal = nextResults.filter(Boolean).length;
+        const won = correctTotal >= 7;
+        if (correctTotal === DAILY_HL_ROUNDS) {
+          soundFx.win();
+          onUnlockBadge?.('champion');
+        }
+        onUnlockBadge?.('boulder');
+        const lockObj = {
+          won,
+          correctTotal,
+          results: nextResults,
+        };
+        saveDailyLock(DAILY_HIGHER_LOWER_KEY, lockObj, todayKey);
+        setDailyLock({ date: todayKey, ...lockObj });
+        onDailyUpdate?.();
+
+        const score = correctTotal * 120 + (correctTotal === 10 ? 400 : 0);
+        setStats((prev) => ({
+          ...prev,
+          played: prev.played + 1,
+          won: prev.won + (won ? 1 : 0),
+          currentStreak: won ? prev.currentStreak + 1 : 0,
+          maxStreak: Math.max(prev.maxStreak, won ? prev.currentStreak + 1 : 0),
+          bestScore: Math.max(prev.bestScore, score),
+        }));
+      }
+    } else {
+      if (isCorrect) {
+        const nextStreak = endlessStreak + 1;
+        setEndlessStreak(nextStreak);
+        if (nextStreak >= 10) onUnlockBadge?.('champion');
+        setStats((prev) => ({
+          ...prev,
+          bestScore: Math.max(prev.bestScore, nextStreak * 150),
+        }));
+      } else {
+        setEndlessLost(true);
+        setStats((prev) => ({
+          ...prev,
+          played: prev.played + 1,
+        }));
+      }
+    }
+  };
+
+  const handleNext = () => {
+    soundFx.click();
+    setPickedSide(null);
+    if (mode === 'daily') {
+      setRoundIdx((r) => r + 1);
+    } else if (endlessLost) {
+      setEndlessStreak(0);
+      setEndlessLost(false);
+      setEndlessDuel(pickDuel(filteredPool, Math.random));
+    } else {
+      setEndlessDuel(pickDuel(filteredPool, Math.random));
+    }
+  };
+
+  const dailyScore = dailyResults.filter(Boolean).length;
+
+  const shareText = (() => {
+    if (mode === 'daily') {
+      const emojis = dailyResults.map((ok) => (ok ? '🟩' : '🟥')).join('');
+      return isEn
+        ? `PUZZLEDEX — HIGHER / LOWER (${todayKey})\nScore: ${dailyScore}/${DAILY_HL_ROUNDS}\n\n${emojis}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
+        : `PUZZLEDEX — HIGHER / LOWER (${todayKey})\nAciertos: ${dailyScore}/${DAILY_HL_ROUNDS}\n\n${emojis}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
+    }
+    return isEn
+      ? `PUZZLEDEX — HIGHER / LOWER (Endless)\n🔥 Streak: ${endlessStreak} in a row!\n\n🎮 Can you beat my streak?\n${getShareSiteUrl()}`
+      : `PUZZLEDEX — HIGHER / LOWER (Infinito)\n🔥 ¡Racha de ${endlessStreak} aciertos seguidos!\n\n🎮 ¿Puedes superar mi racha?\n${getShareSiteUrl()}`;
+  })();
+
+  const metricLabel = activeDuel
+    ? isEn
+      ? activeDuel.metric.labelEn
+      : activeDuel.metric.labelEs
+    : '';
+  const metricUnit = activeDuel
+    ? isEn
+      ? activeDuel.metric.unitEn
+      : activeDuel.metric.unitEs
+    : '';
+
+  return (
+    <div className="w-full max-w-3xl mx-auto px-3 sm:px-5 py-6 flex flex-col items-center">
+      <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-5 bg-[#0c1426] p-2 rounded-xl border border-slate-800">
+        <div className="flex items-center gap-1.5">
+          <button
+            onClick={() => {
+              soundFx.click();
+              setMode('daily');
+            }}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold ${
+              mode === 'daily'
+                ? 'bg-[#FACC15] text-slate-950'
+                : 'text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            <Calendar className="w-4 h-4" />
+            <span>{isEn ? 'Daily (10 duels)' : 'Diario (10 duelos)'}</span>
+          </button>
+          <button
+            onClick={() => {
+              soundFx.click();
+              setMode('endless');
+            }}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold ${
+              mode === 'endless'
+                ? 'bg-[#4ADE80] text-slate-950'
+                : 'text-slate-300 hover:bg-slate-800'
+            }`}
+          >
+            <InfinityIcon className="w-4 h-4" />
+            <span>{isEn ? 'Endless Streak' : 'Racha Infinita'}</span>
+          </button>
+        </div>
+
+        {mode === 'endless' && (
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-xs sm:text-sm font-black text-[#FACC15]">
+            <Flame className="w-4 h-4 text-orange-400" />
+            <span>
+              {isEn ? 'Streak:' : 'Racha:'} {endlessStreak}
+            </span>
+          </div>
+        )}
+      </div>
+
+      <div className="text-center mb-4">
+        <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">
+          {isEn ? 'Higher / Lower' : 'Higher / Lower • ¿Quién tiene más?'}
+        </h2>
+        <p className="text-xs sm:text-sm text-slate-300 mt-1">
+          {isEn
+            ? 'Pick which of the two Pokémon has the higher stat shown.'
+            : 'Elige cuál de los dos Pokémon tiene un valor más alto en la estadística indicada.'}
+        </p>
+      </div>
+
+      {mode === 'daily' && (
+        <div className="flex items-center gap-1.5 mb-5">
+          {Array.from({ length: DAILY_HL_ROUNDS }).map((_, i) => {
+            const res = dailyResults[i];
+            const isCurrent = i === roundIdx && !dailyFinished;
+            return (
+              <div
+                key={i}
+                className={`w-6 sm:w-8 h-2.5 rounded-full transition-all ${
+                  res === true
+                    ? 'bg-emerald-400'
+                    : res === false
+                    ? 'bg-rose-500'
+                    : isCurrent
+                    ? 'bg-[#FACC15]'
+                    : 'bg-slate-800'
+                }`}
+              />
+            );
+          })}
+        </div>
+      )}
+
+      {dailyFinished ? (
+        <div className="w-full p-6 rounded-2xl bg-[#0e1629] border border-slate-700 text-center space-y-4 animate-popIn">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs sm:text-sm font-black text-[#FACC15]">
+            <Trophy className="w-4 h-4" />
+            <span>
+              {isEn
+                ? `YOU SCORED ${dailyScore} / ${DAILY_HL_ROUNDS}`
+                : `ACERTASTE ${dailyScore} DE ${DAILY_HL_ROUNDS} DUELOS`}
+            </span>
+          </div>
+          <h3 className="text-xl sm:text-2xl font-black text-white">
+            {dailyScore === 10
+              ? isEn
+                ? '10/10 Flawless Champion!'
+                : '¡10/10 Campeón Absoluto!'
+              : dailyScore >= 7
+              ? isEn
+                ? 'Great Pokémon instincts!'
+                : '¡Gran instinto de entrenador!'
+              : isEn
+              ? 'Tough matchups today!'
+              : '¡Duelos complicados hoy!'}
+          </h3>
+          {dailyLock && (
+            <div>
+              <NextDailyCountdown countdown={countdown} lang={lang} />
+            </div>
+          )}
+          <div className="flex flex-col items-center gap-3 pt-1">
+            <ShareResultButtons text={shareText} lang={lang} />
+            <button
+              onClick={() => {
+                soundFx.click();
+                setMode('endless');
+              }}
+              className="px-4 py-2.5 rounded-xl bg-[#4ADE80] hover:bg-emerald-300 text-slate-950 font-extrabold text-sm"
+            >
+              {isEn ? 'Play Endless Streak' : 'Jugar Racha Infinita'}
+            </button>
+          </div>
+        </div>
+      ) : (
+        activeDuel && (
+          <div className="w-full space-y-4">
+            {/* Banner de la Estadística Comparada */}
+            <div className="w-full rounded-2xl bg-[#0c1528] border border-slate-700/90 p-4 text-center shadow-lg">
+              <div className="text-[11px] font-black uppercase tracking-widest text-sky-400">
+                {mode === 'daily'
+                  ? `${isEn ? 'DUEL' : 'DUELO'} ${roundIdx + 1} / ${DAILY_HL_ROUNDS}`
+                  : isEn
+                  ? 'ENDLESS DUEL'
+                  : 'DUELO INFINITO'}
+              </div>
+              <div className="text-lg sm:text-2xl font-black text-white mt-0.5">
+                {isEn ? `Who has higher ` : `¿Quién tiene mayor `}
+                <span className="text-[#FACC15]">{metricLabel}</span>?
+              </div>
+            </div>
+
+            {/* Tarjetas VS */}
+            <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+              <div className="hidden sm:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-[#060913] border-2 border-[#FACC15] items-center justify-center shadow-xl">
+                <Swords className="w-5 h-5 text-[#FACC15]" />
+              </div>
+
+              {['left', 'right'].map((side) => {
+                const p = side === 'left' ? activeDuel.left : activeDuel.right;
+                const val = activeDuel.metric.get(p);
+                const otherVal = activeDuel.metric.get(
+                  side === 'left' ? activeDuel.right : activeDuel.left
+                );
+                const isWinner = val > otherVal;
+                const isPicked = pickedSide === side;
+                const revealed = pickedSide !== null;
+                const pName = localizePokemonName(p, lang);
+
+                let style =
+                  'bg-[#0f172a] hover:bg-[#162340] border-slate-800 hover:border-[#FACC15] hover:-translate-y-1 cursor-pointer';
+                if (revealed) {
+                  if (isWinner) {
+                    style =
+                      'bg-emerald-950/60 border-emerald-400 shadow-[0_0_24px_rgba(52,211,153,0.28)]';
+                  } else if (isPicked) {
+                    style = 'bg-rose-950/60 border-rose-500';
+                  } else {
+                    style = 'bg-slate-900/70 border-slate-800 opacity-75';
+                  }
+                }
+
+                return (
+                  <button
+                    key={`${p.id}-${side}`}
+                    type="button"
+                    disabled={revealed}
+                    onClick={() => handleChoose(side)}
+                    className={`rounded-3xl border-2 p-6 flex flex-col items-center justify-between text-center transition-all ${style}`}
+                  >
+                    <span className="px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-300">
+                      Gen {p.generation} •{' '}
+                      {p.types.map((t) => localizeType(t, lang)).join(' / ')}
+                    </span>
+
+                    <img
+                      src={p.spriteUrl}
+                      alt={pName}
+                      className="w-32 h-32 sm:w-36 sm:h-36 object-contain my-3 drop-shadow-[0_10px_20px_rgba(0,0,0,0.55)]"
+                    />
+
+                    <div>
+                      <div className="text-xl sm:text-2xl font-black text-white uppercase">
+                        {pName}
+                      </div>
+
+                      {revealed ? (
+                        <div
+                          className={`mt-2 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-base sm:text-lg font-black animate-popIn ${
+                            isWinner
+                              ? 'bg-emerald-500 text-slate-950'
+                              : 'bg-slate-800 text-slate-300'
+                          }`}
+                        >
+                          <span>
+                            {val} {metricUnit}
+                          </span>
+                          {isWinner && <span>👑</span>}
+                        </div>
+                      ) : (
+                        <div className="mt-2 text-xs font-bold uppercase tracking-wider text-[#FACC15]">
+                          {isEn ? 'Tap to choose' : 'Toca para elegir'}
+                        </div>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Resultado de la ronda */}
+            {pickedSide !== null && (
+              <div className="p-4 rounded-2xl bg-[#0e1629] border border-slate-700 flex flex-col items-center gap-3 animate-popIn text-center">
+                {endlessLost ? (
+                  <>
+                    <div className="text-lg font-black text-rose-400">
+                      {isEn
+                        ? `Streak ended at ${endlessStreak}!`
+                        : `¡Racha terminada en ${endlessStreak}!`}
+                    </div>
+                    <ShareResultButtons text={shareText} lang={lang} />
+                    <button
+                      onClick={handleNext}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#4ADE80] hover:bg-emerald-300 text-slate-950 font-black text-sm"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                      <span>{isEn ? 'Try Again' : 'Intentar de nuevo'}</span>
+                    </button>
+                  </>
+                ) : (
+                  <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div className="text-sm sm:text-base font-black">
+                      {(pickedSide === 'left' &&
+                        activeDuel.metric.get(activeDuel.left) >
+                          activeDuel.metric.get(activeDuel.right)) ||
+                      (pickedSide === 'right' &&
+                        activeDuel.metric.get(activeDuel.right) >
+                          activeDuel.metric.get(activeDuel.left)) ? (
+                        <span className="text-emerald-400">
+                          {isEn ? 'Correct! Nice call.' : '¡Correcto! Muy bien.'}
+                        </span>
+                      ) : (
+                        <span className="text-rose-400">
+                          {isEn ? 'Missed that one!' : '¡Fallaste este duelo!'}
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      onClick={handleNext}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-black text-sm shrink-0"
+                    >
+                      <span>
+                        {mode === 'daily' && roundIdx + 1 === DAILY_HL_ROUNDS
+                          ? isEn
+                            ? 'View Summary'
+                            : 'Ver Resumen'
+                          : isEn
+                          ? 'Next Duel'
+                          : 'Siguiente Duelo'}
+                      </span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
 // App.jsx
 // ============================================================================
 const HUB_GAMES = [
@@ -6026,8 +6689,8 @@ const HUB_GAMES = [
       'Completa la cuadrícula 3×3 cruzando tipos, generaciones, rasgos y stats.',
     subtitleEn:
       'Fill the 3×3 grid crossing types, generations, traits, and base stats.',
-    badgeEs: 'NUEVO',
-    badgeEn: 'NEW',
+    badgeEs: 'DIARIO',
+    badgeEn: 'DAILY',
     badgeColor: 'bg-indigo-400 text-slate-950',
     accentBorder: 'hover:border-indigo-400',
     renderPreview: () => (
@@ -6065,8 +6728,8 @@ const HUB_GAMES = [
       'Detecta en 5 rondas cuál de los 5 Pokémon NO cumple la regla del grupo.',
     subtitleEn:
       'Spot across 5 rounds which 1 of 5 Pokémon breaks the group rule.',
-    badgeEs: 'NUEVO',
-    badgeEn: 'NEW',
+    badgeEs: 'DIARIO',
+    badgeEn: 'DAILY',
     badgeColor: 'bg-rose-400 text-slate-950',
     accentBorder: 'hover:border-rose-400',
     renderPreview: (lang) => (
@@ -6121,8 +6784,8 @@ const HUB_GAMES = [
       'Construye un equipo de 6 Pokémon cumpliendo 6 condiciones simultáneas.',
     subtitleEn:
       'Build a 6-Pokémon team satisfying 6 simultaneous rules & budgets.',
-    badgeEs: 'NUEVO',
-    badgeEn: 'NEW',
+    badgeEs: 'DIARIO',
+    badgeEn: 'DAILY',
     badgeColor: 'bg-purple-400 text-slate-950',
     accentBorder: 'hover:border-purple-400',
     renderPreview: () => (
@@ -6142,6 +6805,42 @@ const HUB_GAMES = [
       </div>
     ),
   },
+  {
+    id: 'higherlower',
+    titleEs: 'Higher / Lower',
+    titleEn: 'Higher / Lower',
+    shortEs: 'Higher/Lower',
+    shortEn: 'Higher/Lower',
+    subtitleEs:
+      'Duelos cara a cara: elige qué Pokémon tiene más Velocidad, Ataque, Peso o Stats.',
+    subtitleEn:
+      'Head-to-head duels: pick which Pokémon has higher Speed, Attack, Weight or BST.',
+    badgeEs: 'NUEVO v1.2',
+    badgeEn: 'NEW v1.2',
+    badgeColor: 'bg-orange-400 text-slate-950',
+    accentBorder: 'hover:border-orange-400',
+    renderPreview: () => (
+      <div className="flex items-center justify-center gap-2 w-44 mx-auto">
+        <div className="w-16 h-16 rounded-xl bg-slate-900 border border-emerald-500/60 flex items-center justify-center">
+          <img
+            src={getOfficialArtworkUrl(384)}
+            alt=""
+            className="w-12 h-12 object-contain"
+          />
+        </div>
+        <span className="text-xs font-black text-[#FACC15] bg-slate-900 border border-[#FACC15]/50 px-2 py-1 rounded-full">
+          VS
+        </span>
+        <div className="w-16 h-16 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center">
+          <img
+            src={getOfficialArtworkUrl(150)}
+            alt=""
+            className="w-12 h-12 object-contain"
+          />
+        </div>
+      </div>
+    ),
+  },
 ];
 
 export default function App() {
@@ -6151,6 +6850,8 @@ export default function App() {
   const [activeView, setActiveView] = useState('hub');
   const [soundOn, setSoundOn] = useState(isSoundEnabled);
   const [dailyProgressTick, setDailyProgressTick] = useState(0);
+  const [unlockedBadges, setUnlockedBadges] = useState(loadUnlockedBadges);
+  const [badgeToast, setBadgeToast] = useState(null);
   const [trainerName, setTrainerName] = useState(() => {
     try {
       return localStorage.getItem(LOCAL_SESSION_KEY) || '';
@@ -6175,6 +6876,8 @@ export default function App() {
   const [showStatsModal, setShowStatsModal] = useState(false);
   const [showDbModal, setShowDbModal] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
+  const [showChangelogModal, setShowChangelogModal] = useState(false);
+  const [showLegalModal, setShowLegalModal] = useState(false);
   const [inspectedPokemonId, setInspectedPokemonId] = useState(null);
   const [pokedexDetailId, setPokedexDetailId] = useState(null);
   const [dbSearch, setDbSearch] = useState('');
@@ -6185,6 +6888,8 @@ export default function App() {
   const [dexIndexReady, setDexIndexReady] = useState(false);
   const [hubCopied, setHubCopied] = useState(false);
   const dexLoadStartedRef = useRef(false);
+
+  const totalGamesCount = HUB_GAMES.length;
 
   const dailyCompletion = useMemo(
     () => getDailyCompletionMap(todayKey),
@@ -6198,11 +6903,39 @@ export default function App() {
 
   const totalBoardCombos = useMemo(() => getTotalPossibleBoardsEstimate(), []);
 
+  const unlockBadge = useCallback((badgeId) => {
+    setUnlockedBadges((prev) => {
+      if (prev.includes(badgeId)) return prev;
+      const next = [...prev, badgeId];
+      saveUnlockedBadges(next);
+      const meta = GYM_BADGES.find((b) => b.id === badgeId);
+      if (meta) {
+        setBadgeToast({ meta, ts: Date.now() });
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!badgeToast) return;
+    const t = setTimeout(() => setBadgeToast(null), 4200);
+    return () => clearTimeout(t);
+  }, [badgeToast]);
+
+  // Medallas automáticas por racha y progreso diario
+  useEffect(() => {
+    if (stats.currentStreak >= 3) unlockBadge('cascade');
+  }, [stats.currentStreak, unlockBadge]);
+
+  useEffect(() => {
+    if (completedTodayCount === totalGamesCount) unlockBadge('thunder');
+  }, [completedTodayCount, totalGamesCount, unlockBadge]);
+
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title = isEn
-      ? 'PokePuzzle (PuzzleDex) — 6 Free Daily Pokémon Puzzle Games'
-      : 'PokePuzzle (PuzzleDex) — 6 Juegos Pokémon Diarios Gratis en Español';
+      ? 'PuzzleDex — 7 Free Daily Pokémon Puzzle Games'
+      : 'PuzzleDex — 7 Juegos Pokémon Diarios Gratis en Español';
   }, [lang, isEn]);
 
   useEffect(() => {
@@ -6252,14 +6985,14 @@ export default function App() {
       dailyCompletion[g.id] ? '✅' : '⬜'
     ).join('');
     const text = isEn
-      ? `POKEPUZZLE (PUZZLEDEX) — DAILY ${todayKey}\nProgress: ${completedTodayCount}/6 completed\n${statusIcons}\n\n🎮 Play all 6 daily Pokémon puzzles free:\n${getShareSiteUrl()}`
-      : `POKEPUZZLE (PUZZLEDEX) — RETO DIARIO ${todayKey}\nProgreso: ${completedTodayCount}/6 completados\n${statusIcons}\n\n🎮 Juega gratis los 6 minijuegos Pokémon hoy:\n${getShareSiteUrl()}`;
+      ? `PUZZLEDEX — DAILY ${todayKey}\nProgress: ${completedTodayCount}/${totalGamesCount} • 🏅 Badges: ${unlockedBadges.length}/${GYM_BADGES.length}\n${statusIcons}\n\n🎮 Play all ${totalGamesCount} daily Pokémon puzzles free:\n${getShareSiteUrl()}`
+      : `PUZZLEDEX — RETO DIARIO ${todayKey}\nProgreso: ${completedTodayCount}/${totalGamesCount} • 🏅 Medallas: ${unlockedBadges.length}/${GYM_BADGES.length}\n${statusIcons}\n\n🎮 Juega gratis los ${totalGamesCount} minijuegos Pokémon hoy:\n${getShareSiteUrl()}`;
     try {
       if (navigator.share) {
         await navigator.share({
           title: isEn
-            ? 'PokePuzzle (PuzzleDex) — Daily Pokémon Games'
-            : 'PokePuzzle (PuzzleDex) — Reto Pokémon Diario',
+            ? 'PuzzleDex — Daily Pokémon Games'
+            : 'PuzzleDex — Reto Pokémon Diario',
           text,
           url: getShareSiteUrl(),
         });
@@ -6336,6 +7069,8 @@ export default function App() {
       ? isEn
         ? 'SQUAD'
         : 'EQUIPO'
+      : activeView === 'higherlower'
+      ? 'VS'
       : 'DEX';
 
   return (
@@ -6361,6 +7096,21 @@ export default function App() {
             radial-gradient(circle at 50% 100%, rgba(168, 85, 247, 0.06), transparent 45%);
         }
       `}</style>
+
+      {/* TOAST DE MEDALLA DESBLOQUEADA */}
+      {badgeToast && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-2xl bg-[#0e1a33] border-2 border-[#FACC15] shadow-[0_12px_35px_rgba(250,204,21,0.3)] flex items-center gap-3 animate-popIn">
+          <span className="text-2xl">{badgeToast.meta.icon}</span>
+          <div>
+            <div className="text-[10px] font-black uppercase tracking-wider text-[#FACC15]">
+              {isEn ? 'Gym Badge Unlocked!' : '¡Medalla Desbloqueada!'}
+            </div>
+            <div className="text-sm font-black text-white">
+              {isEn ? badgeToast.meta.nameEn : badgeToast.meta.nameEs}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* BARRA SUPERIOR */}
       <header className="w-full border-b border-slate-800/80 bg-[#070c1a]/90 backdrop-blur-md sticky top-0 z-30">
@@ -6392,11 +7142,16 @@ export default function App() {
                   <span className="text-white">PUZZLE</span>
                   <span className="text-[#FACC15]">{activeTitleSuffix}</span>
                 </h1>
-                <p className="text-[11px] sm:text-xs text-slate-400 font-medium mt-1">
-                  {isEn
-                    ? '6 Daily Pokémon Games • 1,025 Species (Gen I–IX)'
-                    : '6 Minijuegos Diarios • 1,025 Especies (Gen I–IX)'}
-                </p>
+                <div className="flex items-center gap-1.5 mt-1">
+                  <span className="px-1.5 py-0.5 rounded bg-[#FACC15]/15 border border-[#FACC15]/40 text-[#FACC15] text-[10px] font-black leading-none">
+                    {APP_VERSION}
+                  </span>
+                  <p className="text-[11px] sm:text-xs text-slate-400 font-medium leading-none">
+                    {isEn
+                      ? '7 Daily Games • 1,025 Species'
+                      : '7 Minijuegos Diarios • 1,025 Especies'}
+                  </p>
+                </div>
               </div>
             </button>
           </div>
@@ -6430,8 +7185,11 @@ export default function App() {
               }`}
             >
               <User className="w-4 h-4" />
-              <span className="max-w-[95px] truncate hidden sm:inline">
+              <span className="max-w-[90px] truncate hidden sm:inline">
                 {trainerName || (isEn ? 'Trainer' : 'Entrenador')}
+              </span>
+              <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-950/60 text-[#FACC15] font-black">
+                🏅{unlockedBadges.length}
               </span>
             </button>
 
@@ -6606,7 +7364,6 @@ export default function App() {
         {activeView === 'hub' && (
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-11">
             <div className="text-center mb-9 sm:mb-11">
-              {/* Badge Diario Global UTC */}
               <div className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-4 py-2 rounded-full bg-slate-900/90 border border-slate-700/80 text-xs sm:text-sm font-bold text-[#FACC15] mb-4 leading-normal shadow-lg">
                 <span className="inline-flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 shrink-0" />
@@ -6635,7 +7392,7 @@ export default function App() {
               <p className="text-sm sm:text-base text-slate-400 mt-3 max-w-2xl mx-auto leading-relaxed">
                 {isEn ? (
                   <>
-                    6 unlocked daily puzzle games featuring all{' '}
+                    7 unlocked daily puzzle games featuring all{' '}
                     <strong className="text-slate-200">1,025 species</strong>{' '}
                     across 9 generations,{' '}
                     <strong className="text-[#FACC15]">
@@ -6650,7 +7407,7 @@ export default function App() {
                   </>
                 ) : (
                   <>
-                    6 minijuegos diarios desbloqueados con las{' '}
+                    7 minijuegos diarios desbloqueados con las{' '}
                     <strong className="text-slate-200">1,025 especies</strong> de
                     las 9 generaciones,{' '}
                     <strong className="text-[#FACC15]">
@@ -6665,9 +7422,9 @@ export default function App() {
                 )}
               </p>
 
-              {/* Barra de Progreso Diario + Compartir */}
-              <div className="max-w-md mx-auto mt-5 bg-[#0a1224] border border-slate-800 rounded-2xl p-3">
-                <div className="flex items-center justify-between gap-2 text-xs font-bold mb-1.5">
+              {/* Barra de Progreso Diario + Medallas + Compartir */}
+              <div className="max-w-lg mx-auto mt-5 bg-[#0a1224] border border-slate-800 rounded-2xl p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-1.5">
                   <span className="text-slate-300 inline-flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#FACC15]" />
                     {isEn
@@ -6676,8 +7433,22 @@ export default function App() {
                   </span>
                   <div className="flex items-center gap-2">
                     <span className="text-emerald-400 font-black">
-                      {completedTodayCount} / 6
+                      {completedTodayCount} / {totalGamesCount}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundFx.click();
+                        setTempName(trainerName);
+                        setShowAccountModal(true);
+                      }}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-amber-300 text-[11px] font-black transition-colors"
+                    >
+                      <Award className="w-3 h-3" />
+                      <span>
+                        {unlockedBadges.length}/{GYM_BADGES.length}
+                      </span>
+                    </button>
                     <button
                       type="button"
                       onClick={handleShareHub}
@@ -6699,13 +7470,15 @@ export default function App() {
                 <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden border border-slate-800">
                   <div
                     className="h-full bg-gradient-to-r from-[#FACC15] via-emerald-400 to-sky-400 transition-all duration-500"
-                    style={{ width: `${(completedTodayCount / 6) * 100}%` }}
+                    style={{
+                      width: `${(completedTodayCount / totalGamesCount) * 100}%`,
+                    }}
                   />
                 </div>
               </div>
             </div>
 
-            {/* Grid de 6 Minijuegos */}
+            {/* Grid de 7 Minijuegos */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {HUB_GAMES.map((game) => {
                 const doneToday = Boolean(dailyCompletion[game.id]);
@@ -6765,56 +7538,53 @@ export default function App() {
             <section className="mt-12 rounded-2xl bg-[#0a1224]/80 border border-slate-800/80 p-5 sm:p-6 text-left space-y-3">
               <h3 className="text-base sm:text-lg font-black text-white">
                 {isEn
-                  ? 'About PokePuzzle (PuzzleDex) — Daily Pokémon Puzzle Games'
-                  : 'Sobre PokePuzzle (PuzzleDex) — Tu reto Poke Diario en español'}
+                  ? 'About PuzzleDex (PokePuzzle) — Daily Pokémon Puzzle Games'
+                  : 'Sobre PuzzleDex (PokePuzzle) — Tu reto Pokémon diario en español'}
               </h3>
               <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
                 {isEn ? (
                   <>
-                    <strong className="text-slate-200">PokePuzzle</strong> is a
+                    <strong className="text-slate-200">PuzzleDex</strong> is a
                     free collection of{' '}
                     <strong className="text-slate-200">
-                      6 daily Pokémon puzzle games
+                      7 daily Pokémon puzzle games
                     </strong>{' '}
                     resetting globally every day at 00:00 UTC with all 1,025
-                    species from Kanto to Paldea (Generations I–IX). Test your
-                    knowledge in{' '}
+                    species from Kanto to Paldea (Generations I–IX). Play{' '}
                     <strong className="text-slate-300">
                       Pokémon Connections
                     </strong>{' '}
                     (88 verified categories),{' '}
-                    <strong className="text-slate-300">Statdle / Pokedle</strong>{' '}
-                    with silhouette hints,{' '}
-                    <strong className="text-slate-300">Stat Pyramid</strong>,{' '}
+                    <strong className="text-slate-300">Statdle / Pokedle</strong>
+                    , <strong className="text-slate-300">Stat Pyramid</strong>,{' '}
                     <strong className="text-slate-300">PokéGrid 3×3</strong>,{' '}
-                    <strong className="text-slate-300">Impostor</strong>, and{' '}
-                    <strong className="text-slate-300">Squad of 6</strong>, and
-                    share your daily grids with friends.
+                    <strong className="text-slate-300">Impostor</strong>,{' '}
+                    <strong className="text-slate-300">Squad of 6</strong>, and{' '}
+                    <strong className="text-slate-300">Higher / Lower</strong>,
+                    collect 8 Gym Badges, and share your results with friends.
                   </>
                 ) : (
                   <>
-                    <strong className="text-slate-200">PokePuzzle</strong> es
-                    una colección gratuita de{' '}
+                    <strong className="text-slate-200">PuzzleDex</strong>{' '}
+                    (PokePuzzle) es una colección gratuita de{' '}
                     <strong className="text-slate-200">
-                      6 juegos Pokémon puzzle diarios en español
+                      7 juegos Pokémon puzzle diarios en español
                     </strong>{' '}
                     renovados globalmente cada día a las 00:00 UTC con las 1,025
-                    especies de Kanto a Paldea (Generaciones I a IX). Pon a
-                    prueba tu conocimiento en{' '}
+                    especies de Kanto a Paldea (Generaciones I a IX). Disfruta
+                    de{' '}
                     <strong className="text-slate-300">
                       Connections Pokémon
                     </strong>{' '}
                     (88 categorías verificadas),{' '}
-                    <strong className="text-slate-300">Statdle / Pokedle</strong>{' '}
-                    con pista de silueta,{' '}
-                    <strong className="text-slate-300">Pirámide de stats</strong>
-                    , <strong className="text-slate-300">PokéGrid 3×3</strong>,{' '}
-                    <strong className="text-slate-300">Impostor</strong> y{' '}
-                    <strong className="text-slate-300">
-                      Arma tu Equipo de 6
-                    </strong>
-                    , y comparte tus resultados con amigos sin necesidad de
-                    registro.
+                    <strong className="text-slate-300">Statdle / Pokedle</strong>
+                    , <strong className="text-slate-300">Pirámide</strong>,{' '}
+                    <strong className="text-slate-300">PokéGrid 3×3</strong>,{' '}
+                    <strong className="text-slate-300">Impostor</strong>,{' '}
+                    <strong className="text-slate-300">Equipo de 6</strong> y{' '}
+                    <strong className="text-slate-300">Higher / Lower</strong>,
+                    colecciona las 8 Medallas de Gimnasio y comparte tus
+                    resultados sin registro.
                   </>
                 )}
               </p>
@@ -6830,6 +7600,7 @@ export default function App() {
             todayKey={todayKey}
             countdown={countdown}
             onDailyUpdate={refreshDailyProgress}
+            onUnlockBadge={unlockBadge}
             lang={lang}
           />
         )}
@@ -6841,6 +7612,7 @@ export default function App() {
             todayKey={todayKey}
             countdown={countdown}
             onDailyUpdate={refreshDailyProgress}
+            onUnlockBadge={unlockBadge}
             lang={lang}
           />
         )}
@@ -6853,6 +7625,7 @@ export default function App() {
             todayKey={todayKey}
             countdown={countdown}
             onDailyUpdate={refreshDailyProgress}
+            onUnlockBadge={unlockBadge}
             lang={lang}
           />
         )}
@@ -6863,6 +7636,7 @@ export default function App() {
             todayKey={todayKey}
             countdown={countdown}
             onDailyUpdate={refreshDailyProgress}
+            onUnlockBadge={unlockBadge}
             lang={lang}
           />
         )}
@@ -6874,6 +7648,7 @@ export default function App() {
             todayKey={todayKey}
             countdown={countdown}
             onDailyUpdate={refreshDailyProgress}
+            onUnlockBadge={unlockBadge}
             lang={lang}
           />
         )}
@@ -6884,19 +7659,63 @@ export default function App() {
             todayKey={todayKey}
             countdown={countdown}
             onDailyUpdate={refreshDailyProgress}
+            onUnlockBadge={unlockBadge}
+            lang={lang}
+          />
+        )}
+
+        {activeView === 'higherlower' && (
+          <HigherLowerGame
+            setStats={setStats}
+            selectedGens={selectedGens}
+            todayKey={todayKey}
+            countdown={countdown}
+            onDailyUpdate={refreshDailyProgress}
+            onUnlockBadge={unlockBadge}
             lang={lang}
           />
         )}
       </main>
 
       {/* PIE DE PÁGINA */}
-      <footer className="w-full border-t border-slate-900 bg-[#04070f] py-4 px-4 text-center text-xs text-slate-500">
-        <p>
-          {isEn
-            ? 'POKEPUZZLE (PUZZLEDEX) • 6 Daily Global Pokémon Puzzle Games (Gen I–IX) • Powered by PokéAPI.'
-            : 'POKEPUZZLE (PUZZLEDEX) • 6 Minijuegos Pokémon Diarios Globales (Gen I–IX) • Datos potenciados por PokéAPI.'}
-        </p>
+      <footer className="w-full border-t border-slate-900 bg-[#04070f] py-4 px-4 pb-16 sm:pb-5 text-center text-xs text-slate-500">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          <span>
+            PUZZLEDEX {APP_VERSION} •{' '}
+            {isEn
+              ? '7 Daily Global Pokémon Games (Gen I–IX)'
+              : '7 Minijuegos Pokémon Diarios Globales (Gen I–IX)'}
+          </span>
+          <span className="text-slate-700">•</span>
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.click();
+              setShowLegalModal(true);
+            }}
+            className="text-slate-400 hover:text-sky-300 underline underline-offset-2"
+          >
+            {isEn ? 'Privacy & Legal Notice' : 'Privacidad y Aviso Legal'}
+          </button>
+        </div>
       </footer>
+
+      {/* BOTÓN FLOTANTE EN LA ESQUINA: CONTROL DE PARCHES */}
+      <button
+        type="button"
+        onClick={() => {
+          soundFx.click();
+          setShowChangelogModal(true);
+        }}
+        title={isEn ? 'Patch Notes / Changelog' : 'Control de Parches'}
+        className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0d1629]/95 hover:bg-[#152342] border border-slate-700 hover:border-[#FACC15] text-xs font-extrabold text-slate-200 shadow-[0_8px_28px_rgba(0,0,0,0.6)] backdrop-blur-md transition-all"
+      >
+        <ScrollText className="w-3.5 h-3.5 text-[#FACC15]" />
+        <span>{isEn ? 'Patches' : 'Parches'}</span>
+        <span className="px-1.5 py-0.5 rounded-full bg-[#FACC15] text-slate-950 text-[10px] font-black leading-none">
+          {APP_VERSION}
+        </span>
+      </button>
 
       {/* MODAL INSPECCIÓN RÁPIDA */}
       {inspectedPokemonId && (
@@ -6912,19 +7731,138 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL PERFIL ENTRENADOR */}
+      {/* MODAL CONTROL DE PARCHES (CHANGELOG) */}
+      {showChangelogModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          onClick={() => setShowChangelogModal(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-[#0d1526] border border-slate-700 p-5 sm:p-6 text-slate-200 shadow-2xl space-y-4 animate-popIn max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <ScrollText className="w-5 h-5 text-[#FACC15]" />
+                <h3 className="text-lg sm:text-xl font-black text-white">
+                  {isEn
+                    ? 'PuzzleDex — Patch Notes'
+                    : 'Control de Parches • PuzzleDex'}
+                </h3>
+              </div>
+              <button
+                onClick={() => setShowChangelogModal(false)}
+                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {PATCH_NOTES.map((patch, idx) => (
+                <div
+                  key={patch.version}
+                  className={`rounded-xl p-4 border ${
+                    idx === 0
+                      ? 'bg-[#111e38] border-[#FACC15]/50'
+                      : 'bg-[#081020] border-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-xs font-black ${
+                          idx === 0
+                            ? 'bg-[#FACC15] text-slate-950'
+                            : 'bg-slate-800 text-sky-300'
+                        }`}
+                      >
+                        {patch.version}
+                      </span>
+                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-slate-900 text-emerald-300 border border-slate-700">
+                        {isEn ? patch.badgeEn : patch.badgeEs}
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-mono text-slate-400">
+                      {patch.date}
+                    </span>
+                  </div>
+                  <h4 className="text-sm sm:text-base font-black text-white mb-2">
+                    {isEn ? patch.titleEn : patch.titleEs}
+                  </h4>
+                  <ul className="space-y-1.5 text-xs sm:text-sm text-slate-300 list-disc pl-4">
+                    {(isEn ? patch.itemsEn : patch.itemsEs).map((item, i) => (
+                      <li key={i} className="leading-relaxed">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL PRIVACIDAD Y AVISO LEGAL */}
+      {showLegalModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          onClick={() => setShowLegalModal(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-[#0d1526] border border-slate-700 p-6 text-slate-300 shadow-2xl space-y-3.5 animate-popIn text-xs sm:text-sm leading-relaxed"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <Shield className="w-5 h-5 text-sky-400" />
+                <h3 className="text-lg font-black text-white">
+                  {isEn ? 'Privacy & Legal Notice' : 'Privacidad y Aviso Legal'}
+                </h3>
+              </div>
+              <button
+                onClick={() => setShowLegalModal(false)}
+                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p>
+              <strong className="text-white">
+                {isEn ? 'Fan-Made Disclaimer:' : 'Proyecto hecho por fans:'}
+              </strong>{' '}
+              {isEn
+                ? 'PuzzleDex is an independent, free fan-made trivia and puzzle web app. Pokémon, Pokémon character names, and official artwork are trademarks of Nintendo, Creatures Inc., and GAME FREAK inc. This site is not affiliated with or endorsed by them.'
+                : 'PuzzleDex es una aplicación web independiente y gratuita creada por fans. Pokémon, los nombres de las especies y las ilustraciones oficiales son marcas registradas de Nintendo, Creatures Inc. y GAME FREAK inc. Este sitio no está afiliado ni respaldado por ellos.'}
+            </p>
+            <p>
+              <strong className="text-white">
+                {isEn ? 'Privacy & Local Storage:' : 'Privacidad y datos locales:'}
+              </strong>{' '}
+              {isEn
+                ? 'We do not collect personal data or require accounts. Your trainer nickname, daily locks, stats, gym badges, and language preference are stored locally in your own browser (localStorage). Species data and sprites are fetched from the public PokéAPI.'
+                : 'No recopilamos datos personales ni pedimos registro. Tu apodo de entrenador, progreso diario, estadísticas, medallas e idioma se guardan únicamente en el almacenamiento local de tu propio navegador (localStorage). Los datos y sprites se consultan desde la API pública PokéAPI.'}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL PERFIL ENTRENADOR + 8 MEDALLAS DE GIMNASIO */}
       {showAccountModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
           onClick={() => setShowAccountModal(false)}
         >
           <div
-            className="w-full max-w-sm rounded-2xl bg-[#0d1526] border border-slate-700 p-5 text-slate-200 shadow-2xl space-y-4 animate-popIn"
+            className="w-full max-w-md rounded-2xl bg-[#0d1526] border border-slate-700 p-5 text-slate-200 shadow-2xl space-y-4 animate-popIn max-h-[88vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-lg font-black text-white">
-                {isEn ? 'Trainer Card' : 'Ficha de Entrenador'}
+                {isEn
+                  ? 'Trainer Card & Gym Badges'
+                  : 'Ficha de Entrenador y Medallas'}
               </h3>
               <button
                 onClick={() => setShowAccountModal(false)}
@@ -6933,29 +7871,78 @@ export default function App() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <input
-              type="text"
-              value={tempName}
-              onChange={(e) => setTempName(e.target.value)}
-              placeholder={
-                isEn ? 'Enter your nickname...' : 'Escribe tu apodo...'
-              }
-              className="w-full px-4 py-2.5 rounded-xl bg-[#050811] border border-slate-700 text-sm sm:text-base text-white focus:outline-none focus:border-[#FACC15]"
-            />
-            <button
-              onClick={() => {
-                const clean = tempName.trim();
-                setTrainerName(clean);
-                try {
-                  localStorage.setItem(LOCAL_SESSION_KEY, clean);
-                } catch {}
-                soundFx.success();
-                setShowAccountModal(false);
-              }}
-              className="w-full py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-black text-sm"
-            >
-              {isEn ? 'Save Name' : 'Guardar Nombre'}
-            </button>
+
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={tempName}
+                onChange={(e) => setTempName(e.target.value)}
+                placeholder={
+                  isEn ? 'Enter your nickname...' : 'Escribe tu apodo...'
+                }
+                className="flex-1 px-4 py-2.5 rounded-xl bg-[#050811] border border-slate-700 text-sm text-white focus:outline-none focus:border-[#FACC15]"
+              />
+              <button
+                onClick={() => {
+                  const clean = tempName.trim();
+                  setTrainerName(clean);
+                  try {
+                    localStorage.setItem(LOCAL_SESSION_KEY, clean);
+                  } catch {}
+                  soundFx.success();
+                }}
+                className="px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-black text-xs sm:text-sm shrink-0"
+              >
+                {isEn ? 'Save' : 'Guardar'}
+              </button>
+            </div>
+
+            {/* Vitrina de 8 Medallas */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-black uppercase tracking-wider text-[#FACC15] flex items-center gap-1.5">
+                  <Award className="w-4 h-4" />
+                  {isEn ? 'Gym Badges' : 'Medallas de Gimnasio'}
+                </span>
+                <span className="text-xs font-bold text-slate-400">
+                  {unlockedBadges.length} / {GYM_BADGES.length}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {GYM_BADGES.map((b) => {
+                  const hasIt = unlockedBadges.includes(b.id);
+                  return (
+                    <div
+                      key={b.id}
+                      className={`p-2.5 rounded-xl border flex items-start gap-2.5 transition-all ${
+                        hasIt
+                          ? 'bg-[#101c36] border-[#FACC15]/50 shadow-md'
+                          : 'bg-[#070d1a] border-slate-800/80 opacity-55'
+                      }`}
+                    >
+                      <div
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center text-lg shrink-0 ${
+                          hasIt
+                            ? `bg-gradient-to-br ${b.color}`
+                            : 'bg-slate-900 grayscale'
+                        }`}
+                      >
+                        {b.icon}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-black text-white truncate">
+                          {isEn ? b.nameEn : b.nameEs}
+                        </div>
+                        <div className="text-[10px] text-slate-400 leading-snug mt-0.5">
+                          {isEn ? b.descEn : b.descEs}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -6973,8 +7960,8 @@ export default function App() {
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-xl font-black text-white">
                 {isEn
-                  ? 'How to Play PokePuzzle'
-                  : 'Cómo jugar a PokePuzzle'}
+                  ? 'How to Play PuzzleDex'
+                  : 'Cómo jugar a PuzzleDex'}
               </h3>
               <button
                 onClick={() => setShowHelpModal(false)}
@@ -7015,6 +8002,11 @@ export default function App() {
                   <strong className="text-purple-300">6. Squad of 6:</strong>{' '}
                   Build a 6-Pokémon team satisfying all 6 simultaneous rules.
                 </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-orange-300">7. Higher / Lower:</strong>{' '}
+                  Pick which of the two Pokémon has the higher Speed, Attack,
+                  Defense, HP, BST, Weight, or Height.
+                </p>
               </>
             ) : (
               <>
@@ -7049,6 +8041,11 @@ export default function App() {
                   <strong className="text-purple-300">6. Equipo de 6:</strong>{' '}
                   Forma un equipo de 6 Pokémon que cumpla las 6 condiciones a la
                   vez.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-orange-300">7. Higher / Lower:</strong>{' '}
+                  Duelos cara a cara eligiendo qué Pokémon tiene mayor
+                  Velocidad, Ataque, Defensa, PS, Peso, Altura o Stats Totales.
                 </p>
               </>
             )}
@@ -7113,12 +8110,16 @@ export default function App() {
               </div>
             </div>
             <div className="text-xs text-slate-400 text-center">
-              {isEn ? 'Completed today:' : 'Retos diarios completados hoy:'}{' '}
+              {isEn ? 'Completed today:' : 'Retos diarios hoy:'}{' '}
               <strong className="text-emerald-400">
-                {completedTodayCount}/6
+                {completedTodayCount}/{totalGamesCount}
+              </strong>{' '}
+              • {isEn ? 'Badges:' : 'Medallas:'}{' '}
+              <strong className="text-[#FACC15]">
+                {unlockedBadges.length}/{GYM_BADGES.length}
               </strong>{' '}
               • {isEn ? 'Max streak:' : 'Mejor racha:'}{' '}
-              <strong className="text-[#FACC15]">{stats.maxStreak}</strong>
+              <strong className="text-sky-400">{stats.maxStreak}</strong>
             </div>
           </div>
         </div>
