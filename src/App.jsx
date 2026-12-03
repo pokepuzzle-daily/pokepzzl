@@ -397,7 +397,8 @@ function saveUnlockedBadges(ids) {
 // Si conectas una base de datos gratuita de Firebase Realtime Database, pega su
 // URL aquí (ej: 'https://tu-proyecto-default-rtdb.firebaseio.com') y el ranking
 // se sincronizará en tiempo real entre todos los jugadores del mundo.
-const LEADERBOARD_FIREBASE_URL = '';
+const LEADERBOARD_FIREBASE_URL =
+  'https://puzzledex-global-default-rtdb.firebaseio.com';
 
 const LEDGER_STORAGE_KEY = 'puzzledex_points_ledger_v1';
 const PLAYER_UID_KEY = 'puzzledex_player_uid_v1';
@@ -498,18 +499,20 @@ export async function pushPlayerScoreOnline({
   badgesCount,
 }) {
   if (!LEADERBOARD_FIREBASE_URL) return false;
+  if (totalPoints <= 0 && !name) return false;
   try {
     const base = LEADERBOARD_FIREBASE_URL.replace(/\/$/, '');
+    const cleanName = String(name || 'Entrenador').trim().slice(0, 24);
     await fetch(`${base}/leaderboard/${encodeURIComponent(uid)}.json`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        uid,
-        name: name || 'Entrenador',
-        totalPoints,
-        todayPoints,
-        todayKey,
-        badges: badgesCount,
+        uid: String(uid).slice(0, 40),
+        name: cleanName || 'Entrenador',
+        totalPoints: Math.max(0, Math.floor(Number(totalPoints) || 0)),
+        todayPoints: Math.max(0, Math.min(7, Math.floor(Number(todayPoints) || 0))),
+        todayKey: String(todayKey || '').slice(0, 16),
+        badges: Math.max(0, Math.min(8, Math.floor(Number(badgesCount) || 0))),
         updatedAt: Date.now(),
       }),
     });
@@ -7650,7 +7653,7 @@ export default function App() {
   useEffect(() => {
     pushPlayerScoreOnline({
       uid: playerUid,
-      name: trainerName || (isEn ? 'Trainer' : 'Entrenador'),
+      name: trainerName,
       totalPoints: pointsSummary.totalPoints,
       todayPoints: pointsSummary.todayPoints,
       todayKey,
@@ -7663,7 +7666,6 @@ export default function App() {
     pointsSummary.todayPoints,
     todayKey,
     unlockedBadges.length,
-    isEn,
   ]);
 
   useEffect(() => {
