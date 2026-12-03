@@ -31,6 +31,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Shuffle,
+  Skull,
   Sparkles,
   Swords,
   Trophy,
@@ -245,6 +246,39 @@ const CATEGORY_TITLES_EN = {
   p_letter_s: 'Names start with the letter "S"',
   p_letter_c: 'Names start with the letter "C"',
   p_letter_a: 'Names start with the letter "A"',
+  y_mono_fire: 'Pure Fire-type Pokémon',
+  y_mono_psychic: 'Pure Psychic-type Pokémon',
+  y_mono_fighting: 'Pure Fighting-type Pokémon',
+  y_mono_normal: 'Pure Normal-type Pokémon',
+  y_mono_dragon: 'Pure Dragon-type Pokémon',
+  y_mono_dark: 'Pure Dark-type Pokémon',
+  y_mono_grass: 'Pure Grass-type Pokémon',
+  y_paldea_legends: 'Paldea Legendaries & Mythicals (Gen IX)',
+  g_has_mega: 'Have an official Mega Evolution',
+  g_has_gmax: 'Have an official Gigantamax form in Galar',
+  g_regional_form: 'Have a Regional Form (Alola, Galar, Hisui, or Paldea)',
+  g_grass_poison: 'Share the Grass / Poison dual typing',
+  g_dragon_ground_psychic: 'Combine Dragon with Ground or Psychic',
+  g_ghost_poison_steel: 'Combine Ghost with Poison or Steel',
+  g_infiltrator: 'Bypass barriers with the Infiltrator ability',
+  g_mold_breaker: 'Ignore opposing abilities with Mold Breaker',
+  b_egg_dragon: 'Belong to the Dragon Egg Group',
+  b_egg_monster: 'Belong to the Monster Egg Group',
+  b_egg_water1: 'Belong to the Water 1 Egg Group',
+  b_egg_bug: 'Belong to the Bug Egg Group',
+  b_egg_flying: 'Belong to the Flying Egg Group',
+  b_egg_fairy: 'Belong to the Fairy Egg Group',
+  b_double_weak_grass: '4× weak to Grass-type moves',
+  b_double_weak_rock: '4× weak to Rock-type moves',
+  p_exact_bst_600: 'Have exactly 600 Base Stat Total',
+  p_exact_bst_580: 'Legendaries with exactly 580 Base Stat Total',
+  p_exact_bst_534: 'Fire Starters with exactly 534 Base Stat Total',
+  p_exact_bst_530: 'Have exactly 530 Base Stat Total',
+  p_exact_hp_100: 'Tied at exactly 100 base HP',
+  p_exact_atk_100: 'Tied at exactly 100 base Attack',
+  p_letter_t: 'Names start with the letter "T"',
+  p_letter_p: 'Names start with the letter "P"',
+  p_letter_r: 'Names start with the letter "R"',
 };
 
 function localizeCategoryTitle(rule, lang) {
@@ -330,8 +364,8 @@ const GYM_BADGES = [
     color: 'from-amber-300 via-yellow-400 to-sky-400',
     nameEs: 'Medalla Campeón',
     nameEn: 'Champion Badge',
-    descEs: 'Logra 10/10 en Higher / Lower o una racha de 10+.',
-    descEn: 'Score 10/10 in Higher / Lower or a 10+ endless streak.',
+    descEs: 'Logra 15/15 sin fallos en Higher / Lower o racha de 15+.',
+    descEn: 'Go 15/15 flawless in Higher / Lower or reach a 15+ streak.',
   },
 ];
 
@@ -355,29 +389,230 @@ function saveUnlockedBadges(ids) {
 }
 
 // ============================================================================
+// utils/leaderboard.js
+// ============================================================================
+// ============================================================================
+// TABLA DE CLASIFICACIÓN GLOBAL (1 punto = 1 juego diario completado • máx 7/día)
+// ============================================================================
+// Si conectas una base de datos gratuita de Firebase Realtime Database, pega su
+// URL aquí (ej: 'https://tu-proyecto-default-rtdb.firebaseio.com') y el ranking
+// se sincronizará en tiempo real entre todos los jugadores del mundo.
+const LEADERBOARD_FIREBASE_URL = '';
+
+const LEDGER_STORAGE_KEY = 'puzzledex_points_ledger_v1';
+const PLAYER_UID_KEY = 'puzzledex_player_uid_v1';
+
+const VALID_DAILY_GAME_IDS = new Set([
+  'connections',
+  'statdle',
+  'pyramid',
+  'grid',
+  'impostor',
+  'squad',
+  'higherlower',
+]);
+
+// Rivales de la Liga Global de Temporada (se combinan con tus puntos reales
+// cuando no hay backend externo configurado, y se reemplazan por jugadores reales
+// automáticamente si configuras LEADERBOARD_FIREBASE_URL).
+const SEASON_RIVALS = [
+  { uid: 'r_cynthia', name: 'Cynthia_Sinnoh', totalPoints: 63, todayPoints: 7, badges: 8 },
+  { uid: 'r_red', name: 'Red_Kanto', totalPoints: 56, todayPoints: 6, badges: 7 },
+  { uid: 'r_leon', name: 'Leon_Galar', totalPoints: 47, todayPoints: 5, badges: 6 },
+  { uid: 'r_steven', name: 'Steven_Hoenn', totalPoints: 38, todayPoints: 6, badges: 6 },
+  { uid: 'r_nemona', name: 'Nemona_Paldea', totalPoints: 29, todayPoints: 4, badges: 5 },
+  { uid: 'r_blue', name: 'Blue_Oak', totalPoints: 21, todayPoints: 5, badges: 4 },
+  { uid: 'r_n', name: 'N_Harmonia', totalPoints: 14, todayPoints: 3, badges: 3 },
+  { uid: 'r_dawn', name: 'Dawn_Twinleaf', totalPoints: 8, todayPoints: 2, badges: 2 },
+  { uid: 'r_ash', name: 'Ash_PuebloPaleta', totalPoints: 4, todayPoints: 2, badges: 1 },
+  { uid: 'r_joey', name: 'Joven_Chano', totalPoints: 1, todayPoints: 1, badges: 1 },
+];
+
+function getOrCreatePlayerUid() {
+  try {
+    let uid = localStorage.getItem(PLAYER_UID_KEY);
+    if (!uid) {
+      uid = `tr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem(PLAYER_UID_KEY, uid);
+    }
+    return uid;
+  } catch {
+    return 'tr_local';
+  }
+}
+
+function loadPointsLedger() {
+  try {
+    const raw = localStorage.getItem(LEDGER_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function syncLedgerWithDailyCompletion(todayKey, dailyCompletionMap) {
+  const ledger = loadPointsLedger();
+  const existing = new Set(Array.isArray(ledger[todayKey]) ? ledger[todayKey] : []);
+
+  for (const [gameId, lockData] of Object.entries(dailyCompletionMap || {})) {
+    if (lockData && VALID_DAILY_GAME_IDS.has(gameId)) {
+      existing.add(gameId);
+    }
+  }
+
+  // Máximo estricto de 7 puntos por día UTC (1 por cada juego diario)
+  ledger[todayKey] = [...existing].slice(0, 7);
+
+  try {
+    localStorage.setItem(LEDGER_STORAGE_KEY, JSON.stringify(ledger));
+  } catch {
+    // Ignorar
+  }
+  return ledger;
+}
+
+function computePlayerPointsSummary(ledger, todayKey) {
+  let totalPoints = 0;
+  let daysPlayed = 0;
+  for (const [, games] of Object.entries(ledger || {})) {
+    if (Array.isArray(games) && games.length > 0) {
+      totalPoints += Math.min(7, games.length);
+      daysPlayed += 1;
+    }
+  }
+  const todayPoints = Math.min(
+    7,
+    Array.isArray(ledger?.[todayKey]) ? ledger[todayKey].length : 0
+  );
+  return { totalPoints, todayPoints, daysPlayed };
+}
+
+export async function pushPlayerScoreOnline({
+  uid,
+  name,
+  totalPoints,
+  todayPoints,
+  todayKey,
+  badgesCount,
+}) {
+  if (!LEADERBOARD_FIREBASE_URL) return false;
+  try {
+    const base = LEADERBOARD_FIREBASE_URL.replace(/\/$/, '');
+    await fetch(`${base}/leaderboard/${encodeURIComponent(uid)}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        uid,
+        name: name || 'Entrenador',
+        totalPoints,
+        todayPoints,
+        todayKey,
+        badges: badgesCount,
+        updatedAt: Date.now(),
+      }),
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchGlobalLeaderboard({
+  currentUid,
+  currentName,
+  totalPoints,
+  todayPoints,
+  todayKey,
+  badgesCount,
+}) {
+  const me = {
+    uid: currentUid,
+    name: currentName || 'Tú / You',
+    totalPoints,
+    todayPoints,
+    badges: badgesCount,
+    isMe: true,
+  };
+
+  if (LEADERBOARD_FIREBASE_URL) {
+    try {
+      const base = LEADERBOARD_FIREBASE_URL.replace(/\/$/, '');
+      const res = await fetch(`${base}/leaderboard.json`);
+      if (res.ok) {
+        const data = await res.json();
+        const rows = Object.values(data || {}).map((row) => ({
+          uid: row.uid,
+          name: row.name || 'Entrenador',
+          totalPoints: Number(row.totalPoints) || 0,
+          todayPoints:
+            row.todayKey === todayKey
+              ? Math.min(7, Number(row.todayPoints) || 0)
+              : 0,
+          badges: Number(row.badges) || 0,
+          isMe: row.uid === currentUid,
+        }));
+        if (!rows.some((r) => r.isMe)) rows.push(me);
+        return { isOnline: true, rows };
+      }
+    } catch {
+      // Respaldo local
+    }
+  }
+
+  return {
+    isOnline: false,
+    rows: [...SEASON_RIVALS.map((r) => ({ ...r, isMe: false })), me],
+  };
+}
+
+// ============================================================================
 // data/changelog.js
 // ============================================================================
-const APP_VERSION = 'v1.2';
+const APP_VERSION = 'v1.3';
 
 const PATCH_NOTES = [
   {
-    version: 'v1.2',
+    version: 'v1.3',
     date: '2026-12-03',
     badgeEs: 'ACTUAL',
     badgeEn: 'LATEST',
+    titleEs: 'Ranking Global, 121 Categorías, Higher/Lower 15 Rondas e Impostor x10',
+    titleEn: 'Global Leaderboard, 121 Categories, 15-Round Higher/Lower & 10-Round Impostor',
+    itemsEs: [
+      'Higher / Lower ahora es muerte súbita en modo Diario (pierdes al primer fallo) y sube de 10 a 15 rondas.',
+      'Impostor Diario sube de 5 a 10 rondas con dificultad progresiva.',
+      'Connections e Impostor ampliados a 121 categorías verificadas (más de 837,000 combinaciones de cuartetos).',
+      'PokéGrid 3×3 ampliado a 55 categorías (Megaevolución, Gigamax, Forma Regional, Fósiles, Paradojas, Grupos Huevo, Altura y más stats).',
+      'Nueva Tabla de Clasificación Global: 1 punto por cada minijuego diario completado (máximo 7 puntos al día).',
+    ],
+    itemsEn: [
+      'Daily Higher / Lower is now sudden death (one mistake ends the run) and expanded from 10 to 15 rounds.',
+      'Daily Impostor expanded from 5 to 10 rounds with progressive difficulty.',
+      'Connections & Impostor expanded to 121 verified categories (over 837,000 category combinations).',
+      'PokéGrid 3×3 expanded to 55 criteria (Mega Evolution, Gigantamax, Regional Forms, Fossils, Paradox, Egg Groups, Height, and more stats).',
+      'New Global Leaderboard: earn 1 point per daily minigame completed (strict 7 points/day cap).',
+    ],
+  },
+  {
+    version: 'v1.2',
+    date: '2026-12-03',
+    badgeEs: 'ANTERIOR',
+    badgeEn: 'PREVIOUS',
     titleEs: 'Higher / Lower, Medallas de Gimnasio y Control de Parches',
     titleEn: 'Higher / Lower, Gym Badges & Patch Notes',
     itemsEs: [
-      'Nuevo 7.º minijuego: Higher / Lower (¿Quién tiene más?) en modo Diario (10 duelos) y Racha Infinita.',
-      'Sistema de 8 Medallas de Gimnasio coleccionables en tu Ficha de Entrenador con notificaciones al desbloquearlas.',
-      'Nuevo botón de Control de Parches en la esquina inferior derecha y etiqueta de versión v1.2 bajo el título.',
-      'Título oficial unificado como PuzzleDex en pestañas, compartir y SEO, más modal de Privacidad / Aviso Legal.',
+      'Nuevo 7.º minijuego: Higher / Lower (¿Quién tiene más?) en modo Diario y Racha Infinita.',
+      'Sistema de 8 Medallas de Gimnasio coleccionables en tu Ficha de Entrenador.',
+      'Botón flotante de Control de Parches y etiqueta de versión bajo el título.',
+      'Título oficial unificado como PuzzleDex y modal de Privacidad / Aviso Legal.',
     ],
     itemsEn: [
-      'New 7th minigame: Higher / Lower (Daily 10-duel run + Endless Streak mode).',
-      '8 collectible Gym Badges in your Trainer Card with instant unlock notifications.',
-      'New Patch Notes button in the bottom-right corner and v1.2 version badge under the title.',
-      'Unified PuzzleDex branding in browser tabs & shares, plus Privacy / Fan-Made Legal Notice modal.',
+      'New 7th minigame: Higher / Lower (Daily + Endless Streak mode).',
+      '8 collectible Gym Badges in your Trainer Card with instant unlock alerts.',
+      'Floating Patch Notes button and version badge under the title.',
+      'Unified PuzzleDex branding plus Privacy & Legal Notice modal.',
     ],
   },
   {
@@ -388,16 +623,16 @@ const PATCH_NOTES = [
     titleEs: 'Idioma ES / EN, Horario Global UTC y Blindaje Anti-Spoiler',
     titleEn: 'Bilingual ES / EN, Global UTC Reset & Anti-Spoiler Polish',
     itemsEs: [
-      'Selector de idioma Español / Inglés (ES / EN) con autodetección del navegador y las 88 categorías traducidas.',
+      'Selector de idioma Español / Inglés (ES / EN) con autodetección y categorías traducidas.',
       'Reloj diario sincronizado globalmente a las 00:00 UTC.',
-      'Botones de compartir directo a WhatsApp, X (Twitter), Copiar y menú nativo del celular con enlace automático.',
-      'Mejoras anti-spoiler en Pirámide, Connections, Impostor y Equipo de 6, además de nuevo logo Pokéball.',
+      'Botones de compartir directo a WhatsApp, X (Twitter), Copiar y menú nativo del celular.',
+      'Mejoras anti-spoiler en Pirámide, Connections, Impostor y Equipo de 6.',
     ],
     itemsEn: [
-      'Full Spanish / English (ES / EN) switcher with auto-detection and all 88 categories translated.',
+      'Full Spanish / English (ES / EN) switcher with auto-detection.',
       'Global daily reset synchronized to 00:00 UTC worldwide.',
-      'One-tap Share bar for WhatsApp, X (Twitter), Copy, and native mobile sharing with auto-link.',
-      'Anti-spoiler improvements in Pyramid, Connections, Impostor, and Squad of 6, plus new golden Pokéball logo.',
+      'One-tap Share bar for WhatsApp, X (Twitter), Copy, and mobile sharing.',
+      'Anti-spoiler improvements across Pyramid, Connections, Impostor, and Squad of 6.',
     ],
   },
   {
@@ -405,16 +640,14 @@ const PATCH_NOTES = [
     date: '2026-12-01',
     badgeEs: 'LANZAMIENTO',
     badgeEn: 'LAUNCH',
-    titleEs: '6 Minijuegos Diarios y 88 Categorías Verificadas',
-    titleEn: '6 Daily Minigames & 88 Verified Categories',
+    titleEs: '6 Minijuegos Diarios y Pokédex de 1,025 Especies',
+    titleEn: '6 Daily Minigames & 1,025-Species Pokédex',
     itemsEs: [
-      'Desbloqueados PokéGrid 3×3, Impostor y Arma tu Equipo de 6 junto a Connections, Statdle y Pirámide.',
-      'Expansión a 88 categorías verificadas y más de 234,000 combinaciones posibles de tableros.',
+      'Desbloqueados PokéGrid 3×3, Impostor y Equipo de 6 junto a Connections, Statdle y Pirámide.',
       'Pokédex Nacional con las 1,025 especies (Gen I–IX), pista de silueta en Statdle y arrastrar y soltar en Pirámide.',
     ],
     itemsEn: [
       'Unlocked PokéGrid 3×3, Impostor, and Squad of 6 alongside Connections, Statdle, and Stat Pyramid.',
-      'Expanded to 88 verified categories and over 234,000 possible Connections board combinations.',
       'National Pokédex with all 1,025 species (Gen I–IX), silhouette hints in Statdle, and drag-and-drop in Pyramid.',
     ],
   },
@@ -578,6 +811,29 @@ const LEGENDARY_OR_MYTHICAL_IDS = new Set([
 ]);
 
 const EEVEELUTION_IDS = new Set([133, 134, 135, 136, 196, 197, 470, 471, 700]);
+
+const MEGA_IDS = new Set([
+  3, 6, 9, 15, 18, 65, 80, 94, 115, 127, 130, 142, 150, 181, 208, 212, 214,
+  229, 248, 254, 257, 260, 282, 302, 303, 306, 308, 310, 319, 323, 334, 354,
+  359, 362, 373, 376, 380, 381, 384, 428, 445, 448, 460, 475, 531, 719,
+]);
+
+const GMAX_IDS = new Set([
+  3, 6, 9, 12, 25, 52, 68, 94, 99, 131, 133, 143, 569, 809, 812, 815, 818,
+  823, 826, 834, 839, 841, 842, 844, 849, 851, 858, 861, 869, 879, 884, 892,
+]);
+
+const REGIONAL_FORM_IDS = new Set([
+  19, 20, 26, 27, 28, 37, 38, 50, 51, 52, 53, 58, 59, 74, 75, 76, 77, 78,
+  79, 80, 83, 88, 89, 100, 101, 103, 105, 110, 122, 128, 144, 145, 146, 157,
+  194, 199, 211, 215, 222, 263, 264, 503, 549, 554, 555, 562, 570, 571, 618,
+  628, 705, 706, 713, 724,
+]);
+
+const SINGLE_STAGE_IDS = new Set([
+  127, 128, 131, 132, 142, 213, 214, 227, 302, 324, 359, 442, 479, 701, 707,
+  778, 977,
+]);
 
 // ============================================================================
 // data/pokemonSeed.js
@@ -1538,6 +1794,70 @@ const NATIONAL_CATEGORY_RULES = [
     pool: [7, 9, 54, 120, 129, 134, 160, 186, 245, 321, 350, 382, 393, 503, 818, 964, 977],
     impostorPool: [130, 131, 260, 658],
   },
+  {
+    id: 'y_mono_fire',
+    difficulty: 1,
+    theme: 'mono_type',
+    title: 'Pokémon de tipo Fuego puro',
+    pool: [4, 38, 59, 136, 157, 244, 324, 815],
+    impostorPool: [6, 257, 392, 911],
+  },
+  {
+    id: 'y_mono_psychic',
+    difficulty: 1,
+    theme: 'mono_type',
+    title: 'Pokémon de tipo Psíquico puro',
+    pool: [65, 150, 151, 196, 202],
+    impostorPool: [249, 282, 376, 475],
+  },
+  {
+    id: 'y_mono_fighting',
+    difficulty: 1,
+    theme: 'mono_type',
+    title: 'Pokémon de tipo Lucha puro',
+    pool: [68, 106, 107, 447, 889],
+    impostorPool: [214, 257, 448, 701],
+  },
+  {
+    id: 'y_mono_normal',
+    difficulty: 1,
+    theme: 'mono_type',
+    title: 'Pokémon de tipo Normal puro',
+    pool: [52, 113, 128, 132, 133, 143, 242, 289, 446, 493, 1024],
+    impostorPool: [18, 39, 398, 901],
+  },
+  {
+    id: 'y_mono_dragon',
+    difficulty: 1,
+    theme: 'mono_type',
+    title: 'Pokémon de tipo Dragón puro',
+    pool: [610, 612, 706, 895],
+    impostorPool: [149, 373, 445, 887],
+  },
+  {
+    id: 'y_mono_dark',
+    difficulty: 1,
+    theme: 'mono_type',
+    title: 'Pokémon de tipo Siniestro puro',
+    pool: [197, 359, 491, 571],
+    impostorPool: [198, 229, 248, 658],
+  },
+  {
+    id: 'y_mono_grass',
+    difficulty: 1,
+    theme: 'mono_type',
+    title: 'Pokémon de tipo Planta puro',
+    pool: [154, 254, 470, 497, 812, 1017],
+    impostorPool: [3, 389, 598, 908],
+  },
+  {
+    id: 'y_paldea_legends',
+    difficulty: 1,
+    theme: 'legends_gen9',
+    title: 'Legendarios y singulares de Paldea (Gen IX)',
+    pool: [1001, 1002, 1003, 1004, 1007, 1008, 1017, 1024, 1025],
+    impostorPool: [984, 987, 998, 1005],
+  },
 
   // -------------------- NIVEL 2 (VERDE • NORMAL) --------------------
   {
@@ -1715,6 +2035,70 @@ const NATIONAL_CATEGORY_RULES = [
     title: 'Gastan el doble de PP del rival con Presión',
     pool: [142, 144, 145, 146, 150, 243, 244, 245, 249, 250, 359, 442, 461, 483, 484, 487, 823, 890],
     impostorPool: [382, 383, 384, 493],
+  },
+  {
+    id: 'g_has_mega',
+    difficulty: 2,
+    theme: 'gimmick_mega',
+    title: 'Poseen una Megaevolución oficial',
+    pool: [3, 6, 9, 15, 18, 65, 80, 94, 127, 130, 142, 150, 181, 208, 212, 214, 229, 248, 254, 257, 260, 282, 302, 306, 334, 359, 373, 376, 380, 381, 384, 445, 448, 460, 475],
+    impostorPool: [149, 330, 635, 887],
+  },
+  {
+    id: 'g_has_gmax',
+    difficulty: 2,
+    theme: 'gimmick_gmax',
+    title: 'Poseen una forma Gigamax oficial en Galar',
+    pool: [3, 6, 9, 12, 25, 52, 68, 94, 131, 133, 143, 812, 815, 818, 823, 849, 858, 861],
+    impostorPool: [149, 248, 445, 887],
+  },
+  {
+    id: 'g_regional_form',
+    difficulty: 2,
+    theme: 'regional_form',
+    title: 'Tienen una Forma Regional (Alola, Galar, Hisui o Paldea)',
+    pool: [26, 38, 52, 74, 76, 80, 101, 103, 110, 128, 144, 145, 146, 157, 503, 571, 706, 724],
+    impostorPool: [25, 59, 130, 248],
+  },
+  {
+    id: 'g_grass_poison',
+    difficulty: 2,
+    theme: 'dual_type',
+    title: 'Comparten el doble tipo Planta / Veneno',
+    pool: [1, 3, 407, 591],
+    impostorPool: [103, 286, 598, 908],
+  },
+  {
+    id: 'g_dragon_ground_psychic',
+    difficulty: 2,
+    theme: 'dual_type',
+    title: 'Combinan Dragón con Tierra o Psíquico',
+    pool: [330, 380, 381, 445],
+    impostorPool: [149, 373, 635, 887],
+  },
+  {
+    id: 'g_ghost_poison_steel',
+    difficulty: 2,
+    theme: 'dual_type',
+    title: 'Combinan Fantasma con Veneno o Acero',
+    pool: [92, 94, 681, 1000, 1025],
+    impostorPool: [302, 442, 778, 937],
+  },
+  {
+    id: 'g_infiltrator',
+    difficulty: 2,
+    theme: 'ability_infiltrator',
+    title: 'Atraviesan barreras con la habilidad Allanamiento',
+    pool: [169, 291, 442, 547, 609, 715, 887],
+    impostorPool: [94, 479, 635, 778],
+  },
+  {
+    id: 'g_mold_breaker',
+    difficulty: 2,
+    theme: 'ability_mold',
+    title: 'Ignoran habilidades rivales con Rompemoldes',
+    pool: [127, 409, 530, 610, 612, 701, 959],
+    impostorPool: [214, 248, 445, 625],
   },
 
   // -------------------- NIVEL 3 (AZUL • DIFÍCIL) --------------------
@@ -1894,6 +2278,70 @@ const NATIONAL_CATEGORY_RULES = [
     pool: [92, 110, 330, 380, 381, 479, 635],
     impostorPool: [149, 373, 384, 823],
   },
+  {
+    id: 'b_egg_dragon',
+    difficulty: 3,
+    theme: 'egg_group',
+    title: 'Pertenecen al Grupo Huevo Dragón',
+    pool: [4, 6, 24, 129, 130, 149, 230, 254, 330, 334, 350, 373, 445, 610, 612, 635, 697, 706, 715, 784, 887, 998],
+    impostorPool: [142, 248, 384, 483],
+  },
+  {
+    id: 'b_egg_monster',
+    difficulty: 3,
+    theme: 'egg_group',
+    title: 'Pertenecen al Grupo Huevo Monstruo',
+    pool: [1, 3, 4, 6, 7, 9, 34, 80, 131, 143, 154, 160, 181, 248, 254, 260, 306, 389, 409, 411, 445, 460, 610, 612, 697, 699, 998],
+    impostorPool: [130, 149, 373, 635],
+  },
+  {
+    id: 'b_egg_water1',
+    difficulty: 3,
+    theme: 'egg_group',
+    title: 'Pertenecen al Grupo Huevo Agua 1',
+    pool: [7, 9, 54, 80, 131, 138, 140, 149, 160, 184, 186, 230, 260, 279, 350, 393, 395, 490, 658, 730, 748, 818, 914, 980],
+    impostorPool: [129, 130, 134, 321],
+  },
+  {
+    id: 'b_egg_bug',
+    difficulty: 3,
+    theme: 'egg_group',
+    title: 'Pertenecen al Grupo Huevo Bicho',
+    pool: [12, 15, 123, 127, 212, 213, 214, 291, 330, 472, 596, 637, 768],
+    impostorPool: [292, 794, 795, 445],
+  },
+  {
+    id: 'b_egg_flying',
+    difficulty: 3,
+    theme: 'egg_group',
+    title: 'Pertenecen al Grupo Huevo Volador',
+    pool: [18, 142, 169, 198, 227, 279, 334, 398, 468, 663, 701, 715, 724, 823, 914],
+    impostorPool: [6, 130, 149, 373],
+  },
+  {
+    id: 'b_egg_fairy',
+    difficulty: 3,
+    theme: 'egg_group',
+    title: 'Pertenecen al Grupo Huevo Hada',
+    pool: [25, 26, 36, 39, 113, 184, 242, 286, 407, 468, 490, 547, 858, 861, 959],
+    impostorPool: [282, 700, 778, 785],
+  },
+  {
+    id: 'b_double_weak_grass',
+    difficulty: 3,
+    theme: 'weakness_4x',
+    title: 'Sufren daño ×4 contra ataques de tipo Planta',
+    pool: [74, 76, 95, 138, 140, 260],
+    impostorPool: [208, 248, 306, 980],
+  },
+  {
+    id: 'b_double_weak_rock',
+    difficulty: 3,
+    theme: 'weakness_4x',
+    title: 'Sufren daño ×4 contra ataques de tipo Roca',
+    pool: [6, 12, 144, 146, 250, 291, 637, 663],
+    impostorPool: [130, 145, 149, 384],
+  },
 
   // -------------------- NIVEL 4 (MORADO • EXPERTO) --------------------
   {
@@ -2071,6 +2519,78 @@ const NATIONAL_CATEGORY_RULES = [
     title: 'Sus nombres empiezan por la letra "A"',
     pool: [24, 59, 65, 142, 144, 181, 184, 306, 334, 359, 460, 493, 591, 610, 681, 699, 881, 883, 936, 979],
     impostorPool: [149, 248, 376, 445],
+  },
+  {
+    id: 'p_exact_bst_600',
+    difficulty: 4,
+    theme: 'bst_exact',
+    title: 'Tienen exactamente 600 de stats totales',
+    pool: [149, 151, 248, 251, 373, 376, 380, 381, 385, 445, 485, 490, 491, 494, 635, 645, 706, 784, 887, 998, 1025],
+    impostorPool: [150, 249, 384, 1005],
+  },
+  {
+    id: 'p_exact_bst_580',
+    difficulty: 4,
+    theme: 'bst_exact',
+    title: 'Legendarios con exactamente 580 de stats totales',
+    pool: [144, 145, 146, 243, 244, 245, 377, 378, 379, 894, 895],
+    impostorPool: [150, 249, 380, 785],
+  },
+  {
+    id: 'p_exact_bst_534',
+    difficulty: 4,
+    theme: 'bst_exact',
+    title: 'Iniciales de Fuego con exactamente 534 de stats totales',
+    pool: [6, 157, 392, 655],
+    impostorPool: [257, 500, 727, 815],
+  },
+  {
+    id: 'p_exact_bst_530',
+    difficulty: 4,
+    theme: 'bst_exact',
+    title: 'Tienen exactamente 530 de stats totales',
+    pool: [9, 160, 254, 257, 395, 652, 658, 724, 727, 730, 812, 815, 818, 908, 911, 914],
+    impostorPool: [3, 6, 260, 503],
+  },
+  {
+    id: 'p_exact_hp_100',
+    difficulty: 4,
+    theme: 'stat_hp',
+    title: 'Empatan con exactamente 100 de PS base',
+    pool: [151, 184, 245, 248, 251, 260, 382, 383, 385, 483, 490, 494, 643, 644, 812, 934, 964, 983, 1007, 1008],
+    impostorPool: [150, 249, 384, 445],
+  },
+  {
+    id: 'p_exact_atk_100',
+    difficulty: 4,
+    theme: 'stat_atk',
+    title: 'Empatan con exactamente 100 de Ataque base',
+    pool: [128, 146, 151, 251, 330, 377, 382, 385, 487, 490, 494, 503, 706, 894, 895, 934, 977],
+    impostorPool: [149, 248, 383, 445],
+  },
+  {
+    id: 'p_letter_t',
+    difficulty: 4,
+    theme: 'name_letter',
+    title: 'Sus nombres empiezan por la letra "T"',
+    pool: [128, 157, 175, 248, 324, 389, 468, 663, 697, 748, 785, 786, 787, 788, 849, 959, 1003, 1024],
+    impostorPool: [6, 149, 376, 445],
+  },
+  {
+    id: 'p_letter_p',
+    difficulty: 4,
+    theme: 'name_letter',
+    title: 'Sus nombres empiezan por la letra "P"',
+    pool: [18, 25, 54, 127, 172, 186, 279, 393, 484, 730, 795, 964, 1025],
+    impostorPool: [1, 7, 150, 658],
+  },
+  {
+    id: 'p_letter_r',
+    difficulty: 4,
+    theme: 'name_letter',
+    title: 'Sus nombres empiezan por la letra "R"',
+    pool: [26, 243, 377, 378, 379, 384, 407, 409, 447, 479, 643, 812, 894, 895],
+    impostorPool: [25, 149, 248, 445],
   },
 ];
 
@@ -4374,6 +4894,196 @@ const GRID_CRITERIA = [
     badgeClass: 'bg-teal-950/70 text-teal-200 border-teal-500/40',
     check: (p) => p.weight <= 30,
   },
+  {
+    id: 'trait_pseudo',
+    group: 'rarity',
+    labelEs: 'Pseudolegend.',
+    labelEn: 'Pseudo-Legend',
+    sublabelEs: '600 Stats',
+    sublabelEn: '600 BST',
+    badgeClass: 'bg-blue-950/70 text-blue-200 border-blue-500/40',
+    check: (p) => PSEUDO_LEGENDARY_IDS.has(p.id),
+  },
+  {
+    id: 'trait_fossil',
+    group: 'origin',
+    labelEs: 'Fósil',
+    labelEn: 'Fossil',
+    sublabelEs: 'Prehistórico',
+    sublabelEn: 'Prehistoric',
+    badgeClass: 'bg-amber-950/70 text-amber-200 border-amber-600/40',
+    check: (p) => FOSSIL_IDS.has(p.id),
+  },
+  {
+    id: 'trait_paradox',
+    group: 'origin',
+    labelEs: 'Paradoja',
+    labelEn: 'Paradox',
+    sublabelEs: 'Pasado/Futuro',
+    sublabelEn: 'Past/Future',
+    badgeClass: 'bg-fuchsia-950/70 text-fuchsia-200 border-fuchsia-500/40',
+    check: (p) => PARADOX_IDS.has(p.id),
+  },
+  {
+    id: 'trait_mega',
+    group: 'gimmick',
+    labelEs: 'Tiene Mega',
+    labelEn: 'Has Mega',
+    sublabelEs: 'Megaevolución',
+    sublabelEn: 'Mega Evo',
+    badgeClass: 'bg-pink-950/70 text-pink-200 border-pink-500/40',
+    check: (p) => MEGA_IDS.has(p.id),
+  },
+  {
+    id: 'trait_gmax',
+    group: 'gimmick',
+    labelEs: 'Gigamax',
+    labelEn: 'Gigantamax',
+    sublabelEs: 'Forma Galar',
+    sublabelEn: 'G-Max Form',
+    badgeClass: 'bg-red-950/70 text-red-200 border-red-500/40',
+    check: (p) => GMAX_IDS.has(p.id),
+  },
+  {
+    id: 'trait_regional',
+    group: 'gimmick',
+    labelEs: 'Forma Regional',
+    labelEn: 'Regional Form',
+    sublabelEs: 'Alola/Galar+',
+    sublabelEn: 'Alola/Galar+',
+    badgeClass: 'bg-violet-950/70 text-violet-200 border-violet-500/40',
+    check: (p) => REGIONAL_FORM_IDS.has(p.id),
+  },
+  {
+    id: 'trait_single_stage',
+    group: 'evo_stage',
+    labelEs: 'Sin Evolución',
+    labelEn: 'Single Stage',
+    sublabelEs: 'Etapa única',
+    sublabelEn: 'No Evo Line',
+    badgeClass: 'bg-slate-800 text-amber-200 border-amber-500/40',
+    check: (p) => SINGLE_STAGE_IDS.has(p.id),
+  },
+  {
+    id: 'trait_hp_100',
+    group: 'hp',
+    labelEs: 'PS ≥ 100',
+    labelEn: 'HP ≥ 100',
+    sublabelEs: 'Tanque',
+    sublabelEn: 'High HP',
+    badgeClass: 'bg-emerald-950/70 text-emerald-200 border-emerald-500/40',
+    check: (p) => p.stats.hp >= 100,
+  },
+  {
+    id: 'trait_def_100',
+    group: 'def',
+    labelEs: 'DEF ≥ 100',
+    labelEn: 'DEF ≥ 100',
+    sublabelEs: 'Muralla',
+    sublabelEn: 'Bulky',
+    badgeClass: 'bg-orange-950/70 text-orange-200 border-orange-500/40',
+    check: (p) => p.stats.def >= 100,
+  },
+  {
+    id: 'trait_spa_110',
+    group: 'spa',
+    labelEs: 'AT.E ≥ 110',
+    labelEn: 'SPA ≥ 110',
+    sublabelEs: 'Especial',
+    sublabelEn: 'Sp. Attacker',
+    badgeClass: 'bg-sky-950/70 text-sky-200 border-sky-500/40',
+    check: (p) => p.stats.spa >= 110,
+  },
+  {
+    id: 'trait_spd_100',
+    group: 'spd',
+    labelEs: 'DF.E ≥ 100',
+    labelEn: 'SPD ≥ 100',
+    sublabelEs: 'Escudo Esp.',
+    sublabelEn: 'Sp. Wall',
+    badgeClass: 'bg-indigo-950/70 text-indigo-200 border-indigo-400/40',
+    check: (p) => p.stats.spd >= 100,
+  },
+  {
+    id: 'trait_spe_slow',
+    group: 'spe',
+    labelEs: 'VEL ≤ 60',
+    labelEn: 'SPE ≤ 60',
+    sublabelEs: 'Lento',
+    sublabelEn: 'Slow',
+    badgeClass: 'bg-slate-800 text-slate-300 border-slate-500/40',
+    check: (p) => p.stats.spe <= 60,
+  },
+  {
+    id: 'trait_bst_low',
+    group: 'bst',
+    labelEs: 'Stats ≤ 490',
+    labelEn: 'BST ≤ 490',
+    sublabelEs: 'Suma Baja',
+    sublabelEn: 'Lower BST',
+    badgeClass: 'bg-zinc-800 text-zinc-200 border-zinc-500/40',
+    check: (p) => p.totalStats <= 490,
+  },
+  {
+    id: 'trait_tall_2m',
+    group: 'height',
+    labelEs: 'Altura ≥ 2.0 m',
+    labelEn: 'Height ≥ 2.0 m',
+    sublabelEs: 'Gigante',
+    sublabelEn: 'Tall',
+    badgeClass: 'bg-amber-950/70 text-amber-200 border-amber-500/40',
+    check: (p) => p.height >= 2.0,
+  },
+  {
+    id: 'trait_short_08m',
+    group: 'height',
+    labelEs: 'Altura ≤ 0.8 m',
+    labelEn: 'Height ≤ 0.8 m',
+    sublabelEs: 'Pequeño',
+    sublabelEn: 'Small',
+    badgeClass: 'bg-lime-950/70 text-lime-200 border-lime-500/40',
+    check: (p) => p.height <= 0.8,
+  },
+  {
+    id: 'egg_dragon',
+    group: 'egg',
+    labelEs: 'Huevo Dragón',
+    labelEn: 'Dragon Egg',
+    sublabelEs: 'Grupo Huevo',
+    sublabelEn: 'Egg Group',
+    badgeClass: 'bg-blue-950/70 text-blue-300 border-blue-500/40',
+    check: (p) => p.eggGroups.includes('Dragón'),
+  },
+  {
+    id: 'egg_monster',
+    group: 'egg',
+    labelEs: 'Huevo Monstruo',
+    labelEn: 'Monster Egg',
+    sublabelEs: 'Grupo Huevo',
+    sublabelEn: 'Egg Group',
+    badgeClass: 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40',
+    check: (p) => p.eggGroups.includes('Monstruo'),
+  },
+  {
+    id: 'egg_field',
+    group: 'egg',
+    labelEs: 'Huevo Campo',
+    labelEn: 'Field Egg',
+    sublabelEs: 'Grupo Huevo',
+    sublabelEn: 'Egg Group',
+    badgeClass: 'bg-amber-950/70 text-amber-300 border-amber-500/40',
+    check: (p) => p.eggGroups.includes('Campo'),
+  },
+  {
+    id: 'egg_water1',
+    group: 'egg',
+    labelEs: 'Huevo Agua 1',
+    labelEn: 'Water 1 Egg',
+    sublabelEs: 'Grupo Huevo',
+    sublabelEn: 'Egg Group',
+    badgeClass: 'bg-sky-950/70 text-sky-300 border-sky-500/40',
+    check: (p) => p.eggGroups.includes('Agua 1'),
+  },
 ];
 
 function generateSolvableGrid(seedStr = null) {
@@ -4391,6 +5101,9 @@ function generateSolvableGrid(seedStr = null) {
       if (c.group === 'gen' && rowGroups.has('gen')) return false;
       if (c.group === 'type_count' && rowGroups.has('type_count')) return false;
       if (c.group === 'weight' && rowGroups.has('weight')) return false;
+      if (c.group === 'height' && rowGroups.has('height')) return false;
+      if (c.group === 'bst' && rowGroups.has('bst')) return false;
+      if (c.group === 'spe' && rowGroups.has('spe')) return false;
       return true;
     });
 
@@ -4949,7 +5662,7 @@ function GridGame({
 // ============================================================================
 // components/ImpostorGame.jsx
 // ============================================================================
-const DAILY_ROUNDS = 5;
+const DAILY_ROUNDS = 10;
 
 function buildImpostorRound(rule, randFn) {
   const crewIds = shuffleArray(rule.pool, randFn).slice(0, 4);
@@ -4974,8 +5687,8 @@ function buildImpostorRound(rule, randFn) {
 }
 
 function generateDailyRounds(todayKey) {
-  const rand = createSeededRandom(`puzzledex-impostor-daily-${todayKey}`);
-  const tiers = [1, 2, 2, 3, 4];
+  const rand = createSeededRandom(`puzzledex-impostor-daily-10-${todayKey}`);
+  const tiers = [1, 1, 2, 2, 2, 3, 3, 3, 4, 4];
   const usedRuleIds = new Set();
   const rounds = [];
 
@@ -5073,7 +5786,7 @@ function ImpostorGame({
       setDailyResults(nextResults);
       if (nextResults.length === DAILY_ROUNDS) {
         const correctTotal = nextResults.filter(Boolean).length;
-        const won = correctTotal >= 4;
+        const won = correctTotal >= 7;
         if (correctTotal === DAILY_ROUNDS) soundFx.win();
         onUnlockBadge?.('boulder');
         const lockObj = {
@@ -5085,7 +5798,7 @@ function ImpostorGame({
         setDailyLock({ date: todayKey, ...lockObj });
         onDailyUpdate?.();
 
-        const score = correctTotal * 220 + (correctTotal === 5 ? 300 : 0);
+        const score = correctTotal * 150 + (correctTotal === 10 ? 500 : 0);
         setStats((prev) => ({
           ...prev,
           played: prev.played + 1,
@@ -5134,7 +5847,7 @@ function ImpostorGame({
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>{isEn ? 'Daily (5 rounds)' : 'Diario (5 rondas)'}</span>
+            <span>{isEn ? 'Daily (10 rounds)' : 'Diario (10 rondas)'}</span>
           </button>
           <button
             onClick={() => {
@@ -5210,14 +5923,14 @@ function ImpostorGame({
       </div>
 
       {mode === 'daily' && (
-        <div className="flex items-center gap-2 mb-5">
+        <div className="flex flex-wrap justify-center items-center gap-1.5 mb-5">
           {Array.from({ length: DAILY_ROUNDS }).map((_, i) => {
             const res = dailyResults[i];
             const isCurrent = i === roundIdx && !dailyFinished;
             return (
               <div
                 key={i}
-                className={`w-10 h-2.5 rounded-full transition-all ${
+                className={`w-6 sm:w-8 h-2.5 rounded-full transition-all ${
                   res === true
                     ? 'bg-emerald-400'
                     : res === false
@@ -5243,11 +5956,11 @@ function ImpostorGame({
             </span>
           </div>
           <h3 className="text-xl sm:text-2xl font-black text-white">
-            {dailyScoreCount === 5
+            {dailyScoreCount === DAILY_ROUNDS
               ? isEn
-                ? 'Flawless Pokémon Detective!'
-                : '¡Detective Pokémon impecable!'
-              : dailyScoreCount >= 3
+                ? '10/10 Flawless Pokémon Detective!'
+                : '¡10/10 Detective Pokémon impecable!'
+              : dailyScoreCount >= 7
               ? isEn
                 ? 'Sharp Trainer Eye!'
                 : '¡Buen ojo de entrenador!'
@@ -6084,7 +6797,7 @@ const HL_METRICS = [
   { id: 'height', labelEs: 'Altura', labelEn: 'Height', unitEs: 'm', unitEn: 'm', get: (p) => p.height },
 ];
 
-const DAILY_HL_ROUNDS = 10;
+const DAILY_HL_ROUNDS = 15;
 
 function pickDuel(pool, randFn) {
   const metric = HL_METRICS[Math.floor(randFn() * HL_METRICS.length)];
@@ -6103,7 +6816,7 @@ function pickDuel(pool, randFn) {
 
 function generateDailyDuels(todayKey) {
   const pool = PokemonRepository.getAllLoaded();
-  const rand = createSeededRandom(`puzzledex-hl-daily-${todayKey}`);
+  const rand = createSeededRandom(`puzzledex-hl-daily-15-${todayKey}`);
   const duels = [];
   for (let i = 0; i < DAILY_HL_ROUNDS; i++) {
     duels.push(pickDuel(pool, rand));
@@ -6127,6 +6840,8 @@ function HigherLowerGame({
   );
   const [roundIdx, setRoundIdx] = useState(0);
   const [dailyResults, setDailyResults] = useState([]);
+  const [dailyEnded, setDailyEnded] = useState(false);
+  const [dailyFailedOnLast, setDailyFailedOnLast] = useState(false);
   const [pickedSide, setPickedSide] = useState(null);
   const [endlessDuel, setEndlessDuel] = useState(null);
   const [endlessStreak, setEndlessStreak] = useState(0);
@@ -6146,12 +6861,15 @@ function HigherLowerGame({
       setDailyLock(lock);
       if (lock && Array.isArray(lock.results)) {
         setDailyResults(lock.results);
-        setRoundIdx(DAILY_HL_ROUNDS);
+        setDailyEnded(true);
+        setDailyFailedOnLast(!lock.won);
         setPickedSide(null);
         return;
       }
       setDailyResults([]);
       setRoundIdx(0);
+      setDailyEnded(false);
+      setDailyFailedOnLast(false);
       setPickedSide(null);
     } else {
       setPickedSide(null);
@@ -6161,9 +6879,35 @@ function HigherLowerGame({
     }
   }, [mode, todayKey, filteredPool]);
 
-  const dailyFinished = mode === 'daily' && roundIdx >= DAILY_HL_ROUNDS;
   const activeDuel =
     mode === 'daily' ? dailyDuels[roundIdx] || null : endlessDuel;
+
+  const finalizeDailyRun = (resultsArr, won) => {
+    const correctTotal = resultsArr.filter(Boolean).length;
+    if (won) {
+      soundFx.win();
+      onUnlockBadge?.('champion');
+    }
+    onUnlockBadge?.('boulder');
+    const lockObj = {
+      won,
+      correctTotal,
+      results: resultsArr,
+    };
+    saveDailyLock(DAILY_HIGHER_LOWER_KEY, lockObj, todayKey);
+    setDailyLock({ date: todayKey, ...lockObj });
+    onDailyUpdate?.();
+
+    const score = correctTotal * 120 + (won ? 500 : 0);
+    setStats((prev) => ({
+      ...prev,
+      played: prev.played + 1,
+      won: prev.won + (won ? 1 : 0),
+      currentStreak: won ? prev.currentStreak + 1 : 0,
+      maxStreak: Math.max(prev.maxStreak, won ? prev.currentStreak + 1 : 0),
+      bestScore: Math.max(prev.bestScore, score),
+    }));
+  };
 
   const handleChoose = (side) => {
     if (pickedSide !== null || !activeDuel) return;
@@ -6180,38 +6924,20 @@ function HigherLowerGame({
     if (mode === 'daily') {
       const nextResults = [...dailyResults, isCorrect];
       setDailyResults(nextResults);
-      if (nextResults.length === DAILY_HL_ROUNDS) {
-        const correctTotal = nextResults.filter(Boolean).length;
-        const won = correctTotal >= 7;
-        if (correctTotal === DAILY_HL_ROUNDS) {
-          soundFx.win();
-          onUnlockBadge?.('champion');
-        }
-        onUnlockBadge?.('boulder');
-        const lockObj = {
-          won,
-          correctTotal,
-          results: nextResults,
-        };
-        saveDailyLock(DAILY_HIGHER_LOWER_KEY, lockObj, todayKey);
-        setDailyLock({ date: todayKey, ...lockObj });
-        onDailyUpdate?.();
 
-        const score = correctTotal * 120 + (correctTotal === 10 ? 400 : 0);
-        setStats((prev) => ({
-          ...prev,
-          played: prev.played + 1,
-          won: prev.won + (won ? 1 : 0),
-          currentStreak: won ? prev.currentStreak + 1 : 0,
-          maxStreak: Math.max(prev.maxStreak, won ? prev.currentStreak + 1 : 0),
-          bestScore: Math.max(prev.bestScore, score),
-        }));
+      // Muerte súbita: al primer fallo se termina el reto diario inmediatamente
+      if (!isCorrect) {
+        setDailyFailedOnLast(true);
+        finalizeDailyRun(nextResults, false);
+      } else if (nextResults.length === DAILY_HL_ROUNDS) {
+        setDailyFailedOnLast(false);
+        finalizeDailyRun(nextResults, true);
       }
     } else {
       if (isCorrect) {
         const nextStreak = endlessStreak + 1;
         setEndlessStreak(nextStreak);
-        if (nextStreak >= 10) onUnlockBadge?.('champion');
+        if (nextStreak >= 15) onUnlockBadge?.('champion');
         setStats((prev) => ({
           ...prev,
           bestScore: Math.max(prev.bestScore, nextStreak * 150),
@@ -6230,7 +6956,11 @@ function HigherLowerGame({
     soundFx.click();
     setPickedSide(null);
     if (mode === 'daily') {
-      setRoundIdx((r) => r + 1);
+      if (dailyFailedOnLast || dailyResults.length >= DAILY_HL_ROUNDS) {
+        setDailyEnded(true);
+      } else {
+        setRoundIdx((r) => r + 1);
+      }
     } else if (endlessLost) {
       setEndlessStreak(0);
       setEndlessLost(false);
@@ -6241,13 +6971,14 @@ function HigherLowerGame({
   };
 
   const dailyScore = dailyResults.filter(Boolean).length;
+  const dailyWon = dailyScore === DAILY_HL_ROUNDS && !dailyFailedOnLast;
 
   const shareText = (() => {
     if (mode === 'daily') {
-      const emojis = dailyResults.map((ok) => (ok ? '🟩' : '🟥')).join('');
+      const emojis = dailyResults.map((ok) => (ok ? '🟩' : '💀')).join('');
       return isEn
-        ? `PUZZLEDEX — HIGHER / LOWER (${todayKey})\nScore: ${dailyScore}/${DAILY_HL_ROUNDS}\n\n${emojis}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
-        : `PUZZLEDEX — HIGHER / LOWER (${todayKey})\nAciertos: ${dailyScore}/${DAILY_HL_ROUNDS}\n\n${emojis}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
+        ? `PUZZLEDEX — HIGHER / LOWER (${todayKey})\nSudden Death: ${dailyScore}/${DAILY_HL_ROUNDS}\n\n${emojis}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
+        : `PUZZLEDEX — HIGHER / LOWER (${todayKey})\nMuerte Súbita: ${dailyScore}/${DAILY_HL_ROUNDS}\n\n${emojis}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
     }
     return isEn
       ? `PUZZLEDEX — HIGHER / LOWER (Endless)\n🔥 Streak: ${endlessStreak} in a row!\n\n🎮 Can you beat my streak?\n${getShareSiteUrl()}`
@@ -6281,7 +7012,7 @@ function HigherLowerGame({
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>{isEn ? 'Daily (10 duels)' : 'Diario (10 duelos)'}</span>
+            <span>{isEn ? 'Daily (15 duels)' : 'Diario (15 duelos)'}</span>
           </button>
           <button
             onClick={() => {
@@ -6299,14 +7030,21 @@ function HigherLowerGame({
           </button>
         </div>
 
-        {mode === 'endless' && (
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-400/50 text-xs sm:text-sm font-black text-[#FACC15]">
-            <Flame className="w-4 h-4 text-orange-400" />
-            <span>
-              {isEn ? 'Streak:' : 'Racha:'} {endlessStreak}
-            </span>
-          </div>
-        )}
+        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-950/60 border border-rose-500/40 text-xs font-black text-rose-300">
+          {mode === 'daily' ? (
+            <>
+              <Skull className="w-3.5 h-3.5" />
+              <span>{isEn ? '1 Mistake = Game Over' : '1 fallo = Derrota'}</span>
+            </>
+          ) : (
+            <>
+              <Flame className="w-4 h-4 text-orange-400" />
+              <span className="text-[#FACC15]">
+                {isEn ? 'Streak:' : 'Racha:'} {endlessStreak}
+              </span>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="text-center mb-4">
@@ -6315,20 +7053,20 @@ function HigherLowerGame({
         </h2>
         <p className="text-xs sm:text-sm text-slate-300 mt-1">
           {isEn
-            ? 'Pick which of the two Pokémon has the higher stat shown.'
-            : 'Elige cuál de los dos Pokémon tiene un valor más alto en la estadística indicada.'}
+            ? 'Survive all 15 duels without a single mistake! One wrong pick ends the run.'
+            : '¡Supera los 15 duelos sin equivocarte! Al primer fallo pierdes la partida.'}
         </p>
       </div>
 
       {mode === 'daily' && (
-        <div className="flex items-center gap-1.5 mb-5">
+        <div className="flex flex-wrap justify-center items-center gap-1.5 mb-5">
           {Array.from({ length: DAILY_HL_ROUNDS }).map((_, i) => {
             const res = dailyResults[i];
-            const isCurrent = i === roundIdx && !dailyFinished;
+            const isCurrent = i === roundIdx && !dailyEnded && !dailyFailedOnLast;
             return (
               <div
                 key={i}
-                className={`w-6 sm:w-8 h-2.5 rounded-full transition-all ${
+                className={`w-5 sm:w-6 h-2.5 rounded-full transition-all ${
                   res === true
                     ? 'bg-emerald-400'
                     : res === false
@@ -6343,28 +7081,24 @@ function HigherLowerGame({
         </div>
       )}
 
-      {dailyFinished ? (
+      {mode === 'daily' && dailyEnded ? (
         <div className="w-full p-6 rounded-2xl bg-[#0e1629] border border-slate-700 text-center space-y-4 animate-popIn">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs sm:text-sm font-black text-[#FACC15]">
             <Trophy className="w-4 h-4" />
             <span>
               {isEn
-                ? `YOU SCORED ${dailyScore} / ${DAILY_HL_ROUNDS}`
-                : `ACERTASTE ${dailyScore} DE ${DAILY_HL_ROUNDS} DUELOS`}
+                ? `SURVIVED ${dailyScore} / ${DAILY_HL_ROUNDS} DUELS`
+                : `SUPERASTE ${dailyScore} DE ${DAILY_HL_ROUNDS} DUELOS`}
             </span>
           </div>
           <h3 className="text-xl sm:text-2xl font-black text-white">
-            {dailyScore === 10
+            {dailyWon
               ? isEn
-                ? '10/10 Flawless Champion!'
-                : '¡10/10 Campeón Absoluto!'
-              : dailyScore >= 7
-              ? isEn
-                ? 'Great Pokémon instincts!'
-                : '¡Gran instinto de entrenador!'
+                ? '15/15 Flawless Champion!'
+                : '¡15/15 Campeón Invicto!'
               : isEn
-              ? 'Tough matchups today!'
-              : '¡Duelos complicados hoy!'}
+              ? `Eliminated on duel #${dailyScore + 1}!`
+              : `¡Eliminado en el duelo #${dailyScore + 1}!`}
           </h3>
           {dailyLock && (
             <div>
@@ -6387,7 +7121,6 @@ function HigherLowerGame({
       ) : (
         activeDuel && (
           <div className="w-full space-y-4">
-            {/* Banner de la Estadística Comparada */}
             <div className="w-full rounded-2xl bg-[#0c1528] border border-slate-700/90 p-4 text-center shadow-lg">
               <div className="text-[11px] font-black uppercase tracking-widest text-sky-400">
                 {mode === 'daily'
@@ -6397,12 +7130,11 @@ function HigherLowerGame({
                   : 'DUELO INFINITO'}
               </div>
               <div className="text-lg sm:text-2xl font-black text-white mt-0.5">
-                {isEn ? `Who has higher ` : `¿Quién tiene mayor `}
+                {isEn ? 'Who has higher ' : '¿Quién tiene mayor '}
                 <span className="text-[#FACC15]">{metricLabel}</span>?
               </div>
             </div>
 
-            {/* Tarjetas VS */}
             <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
               <div className="hidden sm:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-[#060913] border-2 border-[#FACC15] items-center justify-center shadow-xl">
                 <Swords className="w-5 h-5 text-[#FACC15]" />
@@ -6480,7 +7212,6 @@ function HigherLowerGame({
               })}
             </div>
 
-            {/* Resultado de la ronda */}
             {pickedSide !== null && (
               <div className="p-4 rounded-2xl bg-[#0e1629] border border-slate-700 flex flex-col items-center gap-3 animate-popIn text-center">
                 {endlessLost ? (
@@ -6502,27 +7233,30 @@ function HigherLowerGame({
                 ) : (
                   <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div className="text-sm sm:text-base font-black">
-                      {(pickedSide === 'left' &&
-                        activeDuel.metric.get(activeDuel.left) >
-                          activeDuel.metric.get(activeDuel.right)) ||
-                      (pickedSide === 'right' &&
-                        activeDuel.metric.get(activeDuel.right) >
-                          activeDuel.metric.get(activeDuel.left)) ? (
-                        <span className="text-emerald-400">
-                          {isEn ? 'Correct! Nice call.' : '¡Correcto! Muy bien.'}
+                      {dailyFailedOnLast ? (
+                        <span className="text-rose-400">
+                          {isEn
+                            ? 'Wrong pick! Sudden death — Daily run over.'
+                            : '¡Fallaste! Muerte súbita: se terminó tu intento diario.'}
                         </span>
                       ) : (
-                        <span className="text-rose-400">
-                          {isEn ? 'Missed that one!' : '¡Fallaste este duelo!'}
+                        <span className="text-emerald-400">
+                          {isEn ? 'Correct! Keep going.' : '¡Correcto! Sigues en pie.'}
                         </span>
                       )}
                     </div>
                     <button
                       onClick={handleNext}
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-black text-sm shrink-0"
+                      className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl font-black text-sm shrink-0 ${
+                        dailyFailedOnLast
+                          ? 'bg-rose-500 hover:bg-rose-400 text-white'
+                          : 'bg-[#FACC15] hover:bg-yellow-300 text-slate-950'
+                      }`}
                     >
                       <span>
-                        {mode === 'daily' && roundIdx + 1 === DAILY_HL_ROUNDS
+                        {mode === 'daily' &&
+                        (dailyFailedOnLast ||
+                          dailyResults.length >= DAILY_HL_ROUNDS)
                           ? isEn
                             ? 'View Summary'
                             : 'Ver Resumen'
@@ -6554,9 +7288,9 @@ const HUB_GAMES = [
     shortEs: 'Connections',
     shortEn: 'Connections',
     subtitleEs:
-      'Agrupa 16 Pokémon de las 9 generaciones en 4 categorías secretas (88+ reglas).',
+      'Agrupa 16 Pokémon de las 9 generaciones en 4 categorías secretas (121+ reglas).',
     subtitleEn:
-      'Group 16 Pokémon across all 9 generations into 4 secret categories (88+ rules).',
+      'Group 16 Pokémon across all 9 generations into 4 secret categories (121+ rules).',
     badgeEs: 'DIARIO',
     badgeEn: 'DAILY',
     badgeColor: 'bg-[#FACC15] text-slate-950',
@@ -6686,9 +7420,9 @@ const HUB_GAMES = [
     shortEs: 'Grid 3×3',
     shortEn: 'Grid 3×3',
     subtitleEs:
-      'Completa la cuadrícula 3×3 cruzando tipos, generaciones, rasgos y stats.',
+      'Completa la cuadrícula 3×3 cruzando 55 categorías: tipos, gens, megas, huevos y stats.',
     subtitleEn:
-      'Fill the 3×3 grid crossing types, generations, traits, and base stats.',
+      'Fill the 3×3 grid across 55 criteria: types, gens, Megas, Egg Groups, and stats.',
     badgeEs: 'DIARIO',
     badgeEn: 'DAILY',
     badgeColor: 'bg-indigo-400 text-slate-950',
@@ -6725,9 +7459,9 @@ const HUB_GAMES = [
     shortEs: 'Impostor',
     shortEn: 'Impostor',
     subtitleEs:
-      'Detecta en 5 rondas cuál de los 5 Pokémon NO cumple la regla del grupo.',
+      'Detecta en 10 rondas cuál de los 5 Pokémon NO cumple la regla del grupo.',
     subtitleEn:
-      'Spot across 5 rounds which 1 of 5 Pokémon breaks the group rule.',
+      'Spot across 10 rounds which 1 of 5 Pokémon breaks the group rule.',
     badgeEs: 'DIARIO',
     badgeEn: 'DAILY',
     badgeColor: 'bg-rose-400 text-slate-950',
@@ -6812,11 +7546,11 @@ const HUB_GAMES = [
     shortEs: 'Higher/Lower',
     shortEn: 'Higher/Lower',
     subtitleEs:
-      'Duelos cara a cara: elige qué Pokémon tiene más Velocidad, Ataque, Peso o Stats.',
+      '15 duelos a muerte súbita (1 fallo = derrota): elige quién tiene más Velocidad, Ataque, Peso o Stats.',
     subtitleEn:
-      'Head-to-head duels: pick which Pokémon has higher Speed, Attack, Weight or BST.',
-    badgeEs: 'NUEVO v1.2',
-    badgeEn: 'NEW v1.2',
+      '15 sudden-death duels (1 miss = game over): pick who has higher Speed, Attack, Weight or BST.',
+    badgeEs: 'ACTUALIZADO',
+    badgeEn: 'UPDATED',
     badgeColor: 'bg-orange-400 text-slate-950',
     accentBorder: 'hover:border-orange-400',
     renderPreview: () => (
@@ -6878,6 +7612,13 @@ export default function App() {
   const [showHelpModal, setShowHelpModal] = useState(false);
   const [showChangelogModal, setShowChangelogModal] = useState(false);
   const [showLegalModal, setShowLegalModal] = useState(false);
+  const [showLeaderboardModal, setShowLeaderboardModal] = useState(false);
+  const [leaderboardTab, setLeaderboardTab] = useState('global');
+  const [leaderboardData, setLeaderboardData] = useState({
+    isOnline: false,
+    rows: [],
+  });
+  const [playerUid] = useState(getOrCreatePlayerUid);
   const [inspectedPokemonId, setInspectedPokemonId] = useState(null);
   const [pokedexDetailId, setPokedexDetailId] = useState(null);
   const [dbSearch, setDbSearch] = useState('');
@@ -6900,6 +7641,77 @@ export default function App() {
     () => Object.values(dailyCompletion).filter(Boolean).length,
     [dailyCompletion]
   );
+
+  const pointsSummary = useMemo(() => {
+    const ledger = syncLedgerWithDailyCompletion(todayKey, dailyCompletion);
+    return computePlayerPointsSummary(ledger, todayKey);
+  }, [todayKey, dailyCompletion]);
+
+  useEffect(() => {
+    pushPlayerScoreOnline({
+      uid: playerUid,
+      name: trainerName || (isEn ? 'Trainer' : 'Entrenador'),
+      totalPoints: pointsSummary.totalPoints,
+      todayPoints: pointsSummary.todayPoints,
+      todayKey,
+      badgesCount: unlockedBadges.length,
+    });
+  }, [
+    playerUid,
+    trainerName,
+    pointsSummary.totalPoints,
+    pointsSummary.todayPoints,
+    todayKey,
+    unlockedBadges.length,
+    isEn,
+  ]);
+
+  useEffect(() => {
+    if (!showLeaderboardModal) return;
+    let active = true;
+    fetchGlobalLeaderboard({
+      currentUid: playerUid,
+      currentName: trainerName || (isEn ? 'You' : 'Tú'),
+      totalPoints: pointsSummary.totalPoints,
+      todayPoints: pointsSummary.todayPoints,
+      todayKey,
+      badgesCount: unlockedBadges.length,
+    }).then((res) => {
+      if (active) setLeaderboardData(res);
+    });
+    return () => {
+      active = false;
+    };
+  }, [
+    showLeaderboardModal,
+    playerUid,
+    trainerName,
+    pointsSummary.totalPoints,
+    pointsSummary.todayPoints,
+    todayKey,
+    unlockedBadges.length,
+    isEn,
+  ]);
+
+  const sortedLeaderboardRows = useMemo(() => {
+    const rows = [...(leaderboardData.rows || [])];
+    if (leaderboardTab === 'today') {
+      rows.sort(
+        (a, b) =>
+          b.todayPoints - a.todayPoints ||
+          b.totalPoints - a.totalPoints ||
+          b.badges - a.badges
+      );
+    } else {
+      rows.sort(
+        (a, b) =>
+          b.totalPoints - a.totalPoints ||
+          b.todayPoints - a.todayPoints ||
+          b.badges - a.badges
+      );
+    }
+    return rows;
+  }, [leaderboardData.rows, leaderboardTab]);
 
   const totalBoardCombos = useMemo(() => getTotalPossibleBoardsEstimate(), []);
 
@@ -7263,6 +8075,18 @@ export default function App() {
             <button
               onClick={() => {
                 soundFx.click();
+                setShowLeaderboardModal(true);
+              }}
+              title={isEn ? 'Global Leaderboard' : 'Tabla de Clasificación Global'}
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-xs sm:text-sm font-bold text-[#FACC15] transition-colors"
+            >
+              <Trophy className="w-4 h-4" />
+              <span className="hidden md:inline">Ranking</span>
+            </button>
+
+            <button
+              onClick={() => {
+                soundFx.click();
                 setShowStatsModal(true);
               }}
               title={isEn ? 'Stats' : 'Estadísticas'}
@@ -7435,6 +8259,17 @@ export default function App() {
                     <span className="text-emerald-400 font-black">
                       {completedTodayCount} / {totalGamesCount}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundFx.click();
+                        setShowLeaderboardModal(true);
+                      }}
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[#FACC15] text-[11px] font-black transition-colors"
+                    >
+                      <Trophy className="w-3 h-3" />
+                      <span>{pointsSummary.totalPoints} pts</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -7728,6 +8563,182 @@ export default function App() {
             onClose={() => setInspectedPokemonId(null)}
             lang={lang}
           />
+        </div>
+      )}
+
+      {/* MODAL TABLA DE CLASIFICACIÓN GLOBAL */}
+      {showLeaderboardModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+          onClick={() => setShowLeaderboardModal(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-[#0d1526] border border-slate-700 p-5 sm:p-6 text-slate-200 shadow-2xl space-y-4 animate-popIn max-h-[88vh] flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <Trophy className="w-5 h-5 text-[#FACC15]" />
+                <div>
+                  <h3 className="text-lg sm:text-xl font-black text-white leading-tight">
+                    {isEn ? 'Global Leaderboard' : 'Clasificación Global'}
+                  </h3>
+                  <p className="text-[11px] text-slate-400">
+                    {isEn
+                      ? '1 pt = 1 daily game completed • Max 7 pts/day (UTC)'
+                      : '1 punto = 1 minijuego diario completado • Máx. 7 pts/día (UTC)'}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowLeaderboardModal(false)}
+                className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Tu Resumen de Puntos */}
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="p-2.5 rounded-xl bg-[#060b16] border border-slate-800">
+                <div className="text-xl font-black text-[#FACC15]">
+                  {pointsSummary.totalPoints}
+                </div>
+                <div className="text-[10px] font-bold uppercase text-slate-400">
+                  {isEn ? 'Total Pts' : 'Puntos Totales'}
+                </div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#060b16] border border-slate-800">
+                <div className="text-xl font-black text-emerald-400">
+                  {pointsSummary.todayPoints}/7
+                </div>
+                <div className="text-[10px] font-bold uppercase text-slate-400">
+                  {isEn ? 'Today (UTC)' : 'Hoy (UTC)'}
+                </div>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#060b16] border border-slate-800">
+                <div className="text-xl font-black text-sky-400">
+                  #
+                  {Math.max(
+                    1,
+                    sortedLeaderboardRows.findIndex((r) => r.isMe) + 1
+                  )}
+                </div>
+                <div className="text-[10px] font-bold uppercase text-slate-400">
+                  {isEn ? 'Your Rank' : 'Tu Puesto'}
+                </div>
+              </div>
+            </div>
+
+            {/* Pestañas Global vs Hoy */}
+            <div className="flex items-center gap-1.5 bg-[#060b16] p-1 rounded-xl border border-slate-800">
+              <button
+                type="button"
+                onClick={() => {
+                  soundFx.click();
+                  setLeaderboardTab('global');
+                }}
+                className={`flex-1 py-2 rounded-lg text-xs font-black transition-colors ${
+                  leaderboardTab === 'global'
+                    ? 'bg-[#FACC15] text-slate-950'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {isEn ? 'Global All-Time' : 'Ranking Global'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundFx.click();
+                  setLeaderboardTab('today');
+                }}
+                className={`flex-1 py-2 rounded-lg text-xs font-black transition-colors ${
+                  leaderboardTab === 'today'
+                    ? 'bg-[#4ADE80] text-slate-950'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {isEn ? `Today (${todayKey})` : `Hoy (${todayKey})`}
+              </button>
+            </div>
+
+            {/* Lista de Jugadores */}
+            <div className="overflow-y-auto pr-1 space-y-1.5 flex-1">
+              {sortedLeaderboardRows.slice(0, 25).map((row, idx) => {
+                const rank = idx + 1;
+                const medal =
+                  rank === 1
+                    ? '🥇'
+                    : rank === 2
+                    ? '🥈'
+                    : rank === 3
+                    ? '🥉'
+                    : `#${rank}`;
+                return (
+                  <div
+                    key={`${row.uid}-${idx}`}
+                    className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border ${
+                      row.isMe
+                        ? 'bg-[#17284a] border-[#FACC15] shadow-[0_0_14px_rgba(250,204,21,0.2)]'
+                        : 'bg-[#070d1a] border-slate-800/90'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-7 text-center text-sm font-black text-slate-300 shrink-0">
+                        {medal}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-black text-white truncate flex items-center gap-1.5">
+                          <span>{row.name}</span>
+                          {row.isMe && (
+                            <span className="px-1.5 py-0.5 rounded bg-[#FACC15] text-slate-950 text-[9px] font-black uppercase">
+                              {isEn ? 'YOU' : 'TÚ'}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-bold">
+                          🏅 {row.badges}/8 •{' '}
+                          {isEn ? 'Today:' : 'Hoy:'} {row.todayPoints}/7
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <div className="text-sm sm:text-base font-black text-[#FACC15]">
+                        {leaderboardTab === 'today'
+                          ? `${row.todayPoints}/7`
+                          : `${row.totalPoints} pts`}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 border-t border-slate-800 pt-2.5">
+              <span>
+                {leaderboardData.isOnline
+                  ? isEn
+                    ? '🟢 Live global sync active'
+                    : '🟢 Sincronización global en vivo activa'
+                  : isEn
+                  ? '⚡ Season League mode (ready for free Firebase sync)'
+                  : '⚡ Liga de Temporada (listo para conectar Firebase gratis)'}
+              </span>
+              {!trainerName && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowLeaderboardModal(false);
+                    setShowAccountModal(true);
+                  }}
+                  className="text-[#FACC15] font-bold hover:underline shrink-0"
+                >
+                  {isEn ? 'Set nickname' : 'Poner apodo'}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
