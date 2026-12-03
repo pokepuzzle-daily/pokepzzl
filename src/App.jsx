@@ -816,9 +816,15 @@ const LEGENDARY_OR_MYTHICAL_IDS = new Set([
 const EEVEELUTION_IDS = new Set([133, 134, 135, 136, 196, 197, 470, 471, 700]);
 
 const MEGA_IDS = new Set([
+  // Clásicas (XY / ORAS: 46 especies = 48 formas Mega)
   3, 6, 9, 15, 18, 65, 80, 94, 115, 127, 130, 142, 150, 181, 208, 212, 214,
   229, 248, 254, 257, 260, 282, 302, 303, 306, 308, 310, 319, 323, 334, 354,
   359, 362, 373, 376, 380, 381, 384, 428, 445, 448, 460, 475, 531, 719,
+  // Leyendas Pokémon: Z-A base (26 especies nuevas = 26 formas Mega)
+  36, 71, 121, 149, 154, 160, 227, 478, 500, 530, 545, 560, 604, 609,
+  652, 655, 658, 668, 670, 687, 689, 691, 701, 718, 780, 870,
+  // Leyendas Pokémon: Z-A — DLC Megadimensión (15 especies nuevas; +Raichu X/Y, Absol Z, Garchomp Z, Lucario Z, Magearna x2, Tatsugiri x3 = 22 formas -> 96 totales)
+  26, 358, 398, 485, 491, 623, 678, 740, 768, 801, 807, 952, 970, 978, 998,
 ]);
 
 const GMAX_IDS = new Set([
@@ -833,9 +839,25 @@ const REGIONAL_FORM_IDS = new Set([
   628, 705, 706, 713, 724,
 ]);
 
+const EVOLVING_SPECIAL_IDS = new Set([
+  772, 773, 789, 790, 791, 792, 803, 804, 808, 809, 891, 892,
+]);
+
 const SINGLE_STAGE_IDS = new Set([
-  127, 128, 131, 132, 142, 213, 214, 227, 302, 324, 359, 442, 479, 701, 707,
-  778, 977,
+  // Gen I–IX sin línea evolutiva
+  83, 115, 127, 128, 131, 132, 142,
+  201, 213, 214, 222, 225, 227, 235, 241,
+  302, 303, 311, 312, 313, 314, 324, 327, 335, 336, 337, 338, 351, 352, 357, 359, 369, 370,
+  417, 441, 442, 455, 479, 489,
+  531, 538, 539, 556, 561, 587, 594, 615, 618, 621, 626, 631, 632,
+  676, 701, 702, 703, 707,
+  741, 746, 764, 765, 766, 771, 774, 775, 776, 777, 778, 779, 780, 781,
+  845, 870, 871, 874, 875, 876, 877, 880, 881, 882, 883,
+  950, 962, 967, 968, 973, 976, 977, 978,
+  // Legendarios, Singulares, Ultraentes y Paradojas que no evolucionan
+  ...[...LEGENDARY_OR_MYTHICAL_IDS].filter((id) => !EVOLVING_SPECIAL_IDS.has(id)),
+  ...[...ULTRA_BEAST_IDS].filter((id) => !EVOLVING_SPECIAL_IDS.has(id)),
+  ...PARADOX_IDS,
 ]);
 
 // ============================================================================
@@ -2044,8 +2066,8 @@ const NATIONAL_CATEGORY_RULES = [
     difficulty: 2,
     theme: 'gimmick_mega',
     title: 'Poseen una Megaevolución oficial',
-    pool: [3, 6, 9, 15, 18, 65, 80, 94, 127, 130, 142, 150, 181, 208, 212, 214, 229, 248, 254, 257, 260, 282, 302, 306, 334, 359, 373, 376, 380, 381, 384, 445, 448, 460, 475],
-    impostorPool: [149, 330, 635, 887],
+    pool: [3, 6, 9, 15, 18, 26, 36, 65, 80, 94, 121, 127, 130, 142, 149, 150, 154, 160, 181, 208, 212, 214, 227, 229, 248, 254, 257, 260, 282, 302, 306, 334, 359, 373, 376, 380, 381, 384, 398, 445, 448, 460, 475, 485, 491, 500, 530, 609, 652, 655, 658, 701, 768, 998],
+    impostorPool: [330, 635, 706, 887],
   },
   {
     id: 'g_has_gmax',
@@ -2060,8 +2082,8 @@ const NATIONAL_CATEGORY_RULES = [
     difficulty: 2,
     theme: 'regional_form',
     title: 'Tienen una Forma Regional (Alola, Galar, Hisui o Paldea)',
-    pool: [26, 38, 52, 74, 76, 80, 101, 103, 110, 128, 144, 145, 146, 157, 503, 571, 706, 724],
-    impostorPool: [25, 59, 130, 248],
+    pool: [26, 38, 52, 59, 74, 76, 80, 101, 103, 110, 128, 144, 145, 146, 157, 503, 571, 706, 724],
+    impostorPool: [25, 130, 143, 248],
   },
   {
     id: 'g_grass_poison',
