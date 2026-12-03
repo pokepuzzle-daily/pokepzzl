@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  Copy,
   Eye,
   EyeOff,
   Filter,
@@ -18,6 +19,7 @@ import {
   Info,
   Lightbulb,
   Loader2,
+  MessageCircle,
   Play,
   RotateCcw,
   Search,
@@ -2056,6 +2058,91 @@ function NextDailyCountdown({ countdown, lang = 'es' }) {
   );
 }
 
+function ShareResultButtons({ text, lang = 'es', compact = false }) {
+  const isEn = lang === 'en';
+  const [copied, setCopied] = useState(false);
+  const canNativeShare =
+    typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Ignorar
+    }
+  };
+
+  const handleNative = async () => {
+    try {
+      await navigator.share({
+        title: 'PokePuzzle (PuzzleDex)',
+        text,
+      });
+    } catch {
+      // Usuario canceló
+    }
+  };
+
+  const encoded = encodeURIComponent(text);
+  const waUrl = `https://wa.me/?text=${encoded}`;
+  const xUrl = `https://twitter.com/intent/tweet?text=${encoded}`;
+  const btnPad = compact ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2.5 text-xs sm:text-sm';
+
+  return (
+    <div className="inline-flex flex-wrap items-center justify-center gap-2">
+      <button
+        type="button"
+        onClick={handleCopy}
+        className={`inline-flex items-center gap-1.5 ${btnPad} rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-extrabold transition-colors`}
+      >
+        {copied ? <Check className="w-4 h-4 stroke-[3]" /> : <Copy className="w-4 h-4" />}
+        <span>
+          {copied
+            ? isEn
+              ? 'Copied!'
+              : '¡Copiado!'
+            : isEn
+            ? 'Copy'
+            : 'Copiar'}
+        </span>
+      </button>
+
+      <a
+        href={waUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`inline-flex items-center gap-1.5 ${btnPad} rounded-xl bg-[#25D366]/20 hover:bg-[#25D366]/30 border border-[#25D366]/50 text-[#4ADE80] font-extrabold transition-colors`}
+      >
+        <MessageCircle className="w-4 h-4" />
+        <span>WhatsApp</span>
+      </a>
+
+      <a
+        href={xUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`inline-flex items-center gap-1.5 ${btnPad} rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-extrabold transition-colors`}
+      >
+        <span className="font-black leading-none">𝕏</span>
+        <span>{isEn ? 'Post' : 'Publicar'}</span>
+      </a>
+
+      {canNativeShare && (
+        <button
+          type="button"
+          onClick={handleNative}
+          className={`inline-flex items-center gap-1.5 ${btnPad} rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-300 font-extrabold transition-colors`}
+        >
+          <Share2 className="w-4 h-4" />
+          <span>{isEn ? 'More...' : 'Más...'}</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 function getStatBarColor(val) {
   if (val >= 130) return 'bg-cyan-400';
   if (val >= 100) return 'bg-emerald-400';
@@ -2499,11 +2586,11 @@ function ConnectionsGame({
     }
   };
 
-  const handleShare = async () => {
+  const shareText = (() => {
     const grid = guessHistory
       .map((row) => row.map((lvl) => DIFFICULTY_META[lvl]?.emoji || '⬜').join(''))
       .join('\n');
-    const text = isEn
+    return isEn
       ? `POKEPUZZLE (PUZZLEDEX) — CONNECTIONS (${
           gameMode === 'daily' ? todayKey : 'Unlimited'
         })\n${
@@ -2518,14 +2605,7 @@ function ConnectionsGame({
             ? `¡Resuelto! (+${lastScore} pts) • Vidas: ${mistakesRemaining}/4`
             : 'Sin vidas restantes'
         }\n\n${grid}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // Ignorar
-    }
-  };
+  })();
 
   return (
     <div className="w-full max-w-3xl mx-auto px-3 sm:px-5 py-6 flex flex-col items-center">
@@ -2681,16 +2761,6 @@ function ConnectionsGame({
                       <span className="px-1.5 py-0.5 rounded bg-slate-900/90 text-slate-300 text-[10px] sm:text-[11px]">
                         G{p.generation}
                       </span>
-                      <span
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onInspectPokemon(p.id);
-                        }}
-                        title={isEn ? 'Inspect in Pokédex' : 'Ver ficha en Pokédex'}
-                        className="p-1 rounded-full hover:bg-slate-700 text-slate-400 hover:text-sky-300 transition-colors"
-                      >
-                        <Info className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      </span>
                     </div>
                     <img
                       src={p.spriteUrl}
@@ -2807,22 +2877,8 @@ function ConnectionsGame({
                 <NextDailyCountdown countdown={countdown} lang={lang} />
               </div>
             )}
-            <div className="flex flex-wrap justify-center gap-3 pt-1">
-              <button
-                onClick={handleShare}
-                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-extrabold text-sm"
-              >
-                <Share2 className="w-4 h-4" />
-                <span>
-                  {copied
-                    ? isEn
-                      ? 'Copied!'
-                      : '¡Copiado!'
-                    : isEn
-                    ? 'Share'
-                    : 'Compartir'}
-                </span>
-              </button>
+            <div className="flex flex-col items-center gap-3 pt-1">
+              <ShareResultButtons text={shareText} lang={lang} />
               <button
                 onClick={() => {
                   soundFx.click();
@@ -2981,8 +3037,8 @@ function StatdleGame({
     return 'miss';
   };
 
-  const handleShare = async () => {
-    if (!target) return;
+  const shareText = (() => {
+    if (!target) return '';
     const rows = [...guesses]
       .reverse()
       .map((g) => {
@@ -2998,7 +3054,7 @@ function StatdleGame({
       })
       .join('\n');
 
-    const text = isEn
+    return isEn
       ? `POKEPUZZLE (PUZZLEDEX) — STATDLE (${
           mode === 'daily' ? todayKey : 'Free'
         })\n${
@@ -3013,14 +3069,7 @@ function StatdleGame({
             ? `Adivinado en ${guesses.length}/${MAX_GUESSES}`
             : `X/${MAX_GUESSES}`
         }\n\n${rows}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // Ignorar
-    }
-  };
+  })();
 
   return (
     <div className="w-full max-w-4xl mx-auto px-3 sm:px-5 py-6 flex flex-col items-center">
@@ -3220,22 +3269,8 @@ function StatdleGame({
                   <NextDailyCountdown countdown={countdown} lang={lang} />
                 </div>
               )}
-              <div className="flex flex-wrap justify-center gap-2.5 pt-1">
-                <button
-                  onClick={handleShare}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-extrabold text-sm"
-                >
-                  <Share2 className="w-4 h-4" />
-                  <span>
-                    {copied
-                      ? isEn
-                        ? 'Copied!'
-                        : '¡Copiado!'
-                      : isEn
-                      ? 'Share'
-                      : 'Compartir'}
-                  </span>
-                </button>
+              <div className="flex flex-col items-center gap-3 pt-1">
+                <ShareResultButtons text={shareText} lang={lang} />
                 <button
                   onClick={() => {
                     soundFx.click();
@@ -3634,8 +3669,8 @@ function PyramidGame({
     }));
   };
 
-  const handleShare = async () => {
-    const correctCount = slotResults.filter(Boolean).length;
+  const shareText = (() => {
+    const cCount = slotResults.filter(Boolean).length;
     const rowsEmoji = [
       slotResults[0] ? '🟨' : '🟥',
       [1, 2].map((i) => (slotResults[i] ? '🟩' : '🟥')).join(''),
@@ -3643,21 +3678,14 @@ function PyramidGame({
       [6, 7, 8, 9].map((i) => (slotResults[i] ? '🟩' : '🟥')).join(''),
     ].join('\n');
 
-    const text = isEn
+    return isEn
       ? `POKEPUZZLE (PUZZLEDEX) — PYRAMID (${
           mode === 'daily' ? todayKey : `Practice • ${metricLabel}`
-        })\nScore: ${correctCount}/10\n\n${rowsEmoji}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
+        })\nScore: ${cCount}/10\n\n${rowsEmoji}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
       : `POKEPUZZLE (PUZZLEDEX) — PIRÁMIDE (${
           mode === 'daily' ? todayKey : `Práctica • ${metricLabel}`
-        })\nAciertos: ${correctCount}/10\n\n${rowsEmoji}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // Ignorar
-    }
-  };
+        })\nAciertos: ${cCount}/10\n\n${rowsEmoji}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
+  })();
 
   const pyramidRows = isEn
     ? [
@@ -3811,22 +3839,8 @@ function PyramidGame({
               <NextDailyCountdown countdown={countdown} lang={lang} />
             </div>
           )}
-          <div className="flex flex-wrap justify-center gap-3 pt-1">
-            <button
-              onClick={handleShare}
-              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-extrabold text-sm"
-            >
-              <Share2 className="w-4 h-4" />
-              <span>
-                {copied
-                  ? isEn
-                    ? 'Copied!'
-                    : '¡Copiado!'
-                  : isEn
-                  ? 'Share result'
-                  : 'Compartir resultado'}
-              </span>
-            </button>
+          <div className="flex flex-col items-center gap-3 pt-1">
+            <ShareResultButtons text={shareText} lang={lang} />
             <button
               onClick={() => {
                 soundFx.click();
@@ -3994,15 +4008,6 @@ function PyramidGame({
                         : 'bg-[#091020] hover:bg-[#131f3a] border-slate-800'
                     }`}
                   >
-                    <span
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onInspectPokemon(p.id);
-                      }}
-                      className="absolute top-1.5 right-1.5 p-1 rounded-full hover:bg-slate-700 text-slate-400 hover:text-sky-300"
-                    >
-                      <Info className="w-3.5 h-3.5" />
-                    </span>
                     <img
                       src={p.spriteUrl}
                       alt={pName}
@@ -4039,9 +4044,11 @@ function PyramidGame({
             {expectedOrder.map((p, idx) => {
               const pName = localizePokemonName(p, lang);
               return (
-                <div
+                <button
+                  type="button"
                   key={p.id}
-                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#070d1a] border border-slate-800"
+                  onClick={() => onInspectPokemon(p.id)}
+                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#070d1a] hover:bg-slate-800 border border-slate-800 text-left transition-colors"
                 >
                   <span className="text-xs sm:text-sm font-black text-[#FACC15]">
                     #{idx + 1}
@@ -4059,7 +4066,7 @@ function PyramidGame({
                       {activeMetric.get(p)} {metricUnit}
                     </div>
                   </div>
-                </div>
+                </button>
               );
             })}
           </div>
@@ -4420,28 +4427,21 @@ function GridGame({
     }
   };
 
-  const handleShare = async () => {
-    const filledCount = cells.filter(Boolean).length;
+  const shareText = (() => {
+    const fCount = cells.filter(Boolean).length;
     const emojiRows = [0, 1, 2]
       .map((r) =>
         [0, 1, 2].map((c) => (cells[r * 3 + c] ? '🟩' : '⬛')).join('')
       )
       .join('\n');
-    const text = isEn
+    return isEn
       ? `POKEPUZZLE (PUZZLEDEX) — POKÉGRID 3×3 (${
           mode === 'daily' ? todayKey : 'Unlimited'
-        })\nScore: ${filledCount}/9\n\n${emojiRows}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
+        })\nScore: ${fCount}/9\n\n${emojiRows}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
       : `POKEPUZZLE (PUZZLEDEX) — POKÉGRID 3×3 (${
           mode === 'daily' ? todayKey : 'Libre'
-        })\nCompletado: ${filledCount}/9\n\n${emojiRows}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // Ignorar
-    }
-  };
+        })\nCompletado: ${fCount}/9\n\n${emojiRows}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
+  })();
 
   const filledCount = cells.filter(Boolean).length;
 
@@ -4741,22 +4741,8 @@ function GridGame({
               <NextDailyCountdown countdown={countdown} lang={lang} />
             </div>
           )}
-          <div className="flex flex-wrap justify-center gap-2.5 pt-1">
-            <button
-              onClick={handleShare}
-              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-extrabold text-sm"
-            >
-              <Share2 className="w-4 h-4" />
-              <span>
-                {copied
-                  ? isEn
-                    ? 'Copied!'
-                    : '¡Copiado!'
-                  : isEn
-                  ? 'Share'
-                  : 'Compartir'}
-              </span>
-            </button>
+          <div className="flex flex-col items-center gap-3 pt-1">
+            <ShareResultButtons text={shareText} lang={lang} />
             <button
               onClick={() => {
                 soundFx.click();
@@ -4934,20 +4920,13 @@ function ImpostorGame({
     }
   };
 
-  const handleShare = async () => {
+  const shareText = (() => {
     const emojis = dailyResults.map((ok) => (ok ? '🟩' : '🟥')).join('');
     const total = dailyResults.filter(Boolean).length;
-    const text = isEn
+    return isEn
       ? `POKEPUZZLE (PUZZLEDEX) — IMPOSTOR (${todayKey})\nScore: ${total}/${DAILY_ROUNDS}\n\n${emojis}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
       : `POKEPUZZLE (PUZZLEDEX) — IMPOSTOR (${todayKey})\nAciertos: ${total}/${DAILY_ROUNDS}\n\n${emojis}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // Ignorar
-    }
-  };
+  })();
 
   const dailyScoreCount = dailyResults.filter(Boolean).length;
 
@@ -5093,22 +5072,8 @@ function ImpostorGame({
               <NextDailyCountdown countdown={countdown} lang={lang} />
             </div>
           )}
-          <div className="flex flex-wrap justify-center gap-3 pt-1">
-            <button
-              onClick={handleShare}
-              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-extrabold text-sm"
-            >
-              <Share2 className="w-4 h-4" />
-              <span>
-                {copied
-                  ? isEn
-                    ? 'Copied!'
-                    : '¡Copiado!'
-                  : isEn
-                  ? 'Share result'
-                  : 'Compartir resultado'}
-              </span>
-            </button>
+          <div className="flex flex-col items-center gap-3 pt-1">
+            <ShareResultButtons text={shareText} lang={lang} />
             <button
               onClick={() => {
                 soundFx.click();
@@ -5190,15 +5155,18 @@ function ImpostorGame({
                   >
                     <div className="w-full flex items-center justify-between text-[11px] font-bold text-slate-400">
                       <span>G{p.generation}</span>
-                      <span
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onInspectPokemon(p.id);
-                        }}
-                        className="p-1 rounded-full hover:bg-slate-700 text-slate-400 hover:text-sky-300"
-                      >
-                        <Info className="w-3.5 h-3.5" />
-                      </span>
+                      {revealed && (
+                        <span
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onInspectPokemon(p.id);
+                          }}
+                          title={isEn ? 'Inspect in Pokédex' : 'Ver ficha en Pokédex'}
+                          className="p-1 rounded-full hover:bg-slate-700 text-slate-400 hover:text-sky-300"
+                        >
+                          <Info className="w-3.5 h-3.5" />
+                        </span>
+                      )}
                     </div>
 
                     <img
@@ -5334,8 +5302,18 @@ function generateSquadChallenge(seedStr = null, lang = 'es') {
       check: (team) =>
         team.length === 6 &&
         team.reduce((a, p) => a + p.totalStats, 0) <= 3000,
-      progress: (team) =>
-        `${team.reduce((a, p) => a + p.totalStats, 0)} / 3000`,
+      progress: (team, revealed) => {
+        const s = team.reduce((a, p) => a + p.totalStats, 0);
+        if (revealed) return `${s} / 3000`;
+        if (team.length < 6) return isEn ? 'Hidden' : 'Oculto';
+        return s <= 3000
+          ? isEn
+            ? 'Within limit ✓'
+            : 'En rango ✓'
+          : isEn
+          ? 'Too high'
+          : 'Excedido';
+      },
     },
     {
       id: 'bst_min_3300',
@@ -5345,8 +5323,18 @@ function generateSquadChallenge(seedStr = null, lang = 'es') {
       check: (team) =>
         team.length === 6 &&
         team.reduce((a, p) => a + p.totalStats, 0) >= 3300,
-      progress: (team) =>
-        `${team.reduce((a, p) => a + p.totalStats, 0)} / 3300+`,
+      progress: (team, revealed) => {
+        const s = team.reduce((a, p) => a + p.totalStats, 0);
+        if (revealed) return `${s} / 3300+`;
+        if (team.length < 6) return isEn ? 'Hidden' : 'Oculto';
+        return s >= 3300
+          ? isEn
+            ? 'Goal met ✓'
+            : 'Cumplido ✓'
+          : isEn
+          ? 'Too low'
+          : 'Falta poder';
+      },
     },
     {
       id: 'bst_mid',
@@ -5357,8 +5345,14 @@ function generateSquadChallenge(seedStr = null, lang = 'es') {
         const s = team.reduce((a, p) => a + p.totalStats, 0);
         return team.length === 6 && s >= 2800 && s <= 3200;
       },
-      progress: (team) =>
-        `${team.reduce((a, p) => a + p.totalStats, 0)} (2800–3200)`,
+      progress: (team, revealed) => {
+        const s = team.reduce((a, p) => a + p.totalStats, 0);
+        if (revealed) return `${s} (2800–3200)`;
+        if (team.length < 6) return isEn ? 'Hidden' : 'Oculto';
+        if (s < 2800) return isEn ? 'Too low' : 'Muy bajo';
+        if (s > 3200) return isEn ? 'Too high' : 'Muy alto';
+        return isEn ? 'In range ✓' : 'En rango ✓';
+      },
     },
   ];
 
@@ -5442,8 +5436,18 @@ function generateSquadChallenge(seedStr = null, lang = 'es') {
         ? 'Total team weight ≥ 450 kg'
         : 'Peso total del equipo ≥ 450 kg',
       check: (team) => team.reduce((a, p) => a + p.weight, 0) >= 450,
-      progress: (team) =>
-        `${team.reduce((a, p) => a + p.weight, 0).toFixed(1)} / 450 kg`,
+      progress: (team, revealed) => {
+        const w = team.reduce((a, p) => a + p.weight, 0);
+        if (revealed) return `${w.toFixed(1)} / 450 kg`;
+        if (w >= 450) return isEn ? 'Goal met ✓' : 'Cumplido ✓';
+        return team.length < 6
+          ? isEn
+            ? 'Hidden'
+            : 'Oculto'
+          : isEn
+          ? 'Too light'
+          : 'Falta peso';
+      },
     },
     {
       id: 'two_monotype',
@@ -5565,8 +5569,12 @@ function SquadGame({
 
   const ruleStatuses = useMemo(
     () =>
-      rules.map((r) => ({ ...r, passed: r.check(team), prog: r.progress(team) })),
-    [rules, team]
+      rules.map((r) => ({
+        ...r,
+        passed: r.check(team),
+        prog: r.progress(team, submitted),
+      })),
+    [rules, team, submitted]
   );
 
   const allSatisfied = team.length === 6 && ruleStatuses.every((r) => r.passed);
@@ -5613,23 +5621,16 @@ function SquadGame({
     }));
   };
 
-  const handleShare = async () => {
+  const shareText = (() => {
     const names = team.map((p) => localizePokemonName(p, lang)).join(' • ');
-    const text = isEn
+    return isEn
       ? `POKEPUZZLE (PUZZLEDEX) — SQUAD OF 6 (${
           mode === 'daily' ? todayKey : 'Unlimited'
         })\n6/6 Rules completed ✅\nMy team: ${names}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
       : `POKEPUZZLE (PUZZLEDEX) — EQUIPO DE 6 (${
           mode === 'daily' ? todayKey : 'Libre'
         })\n6/6 Condiciones cumplidas ✅\nMi equipo: ${names}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // Ignorar
-    }
-  };
+  })();
 
   return (
     <div className="w-full max-w-4xl mx-auto px-3 sm:px-5 py-6 flex flex-col items-center">
@@ -5815,7 +5816,8 @@ function SquadGame({
                     {p.types.map((t) => localizeType(t, lang)).join(' / ')}
                   </div>
                   <div className="text-[10px] text-slate-400 mt-0.5">
-                    G{p.generation} • {p.totalStats} {isEn ? 'BST' : 'pts'}
+                    G{p.generation}
+                    {submitted ? ` • ${p.totalStats} ${isEn ? 'BST' : 'pts'}` : ''}
                   </div>
                 </>
               ) : (
@@ -5859,22 +5861,8 @@ function SquadGame({
               <NextDailyCountdown countdown={countdown} lang={lang} />
             </div>
           )}
-          <div className="flex flex-wrap justify-center gap-2.5 pt-1">
-            <button
-              onClick={handleShare}
-              className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-extrabold text-sm"
-            >
-              <Share2 className="w-4 h-4" />
-              <span>
-                {copied
-                  ? isEn
-                    ? 'Copied!'
-                    : '¡Copiado!'
-                  : isEn
-                  ? 'Share Squad'
-                  : 'Compartir Equipo'}
-              </span>
-            </button>
+          <div className="flex flex-col items-center gap-3 pt-1">
+            <ShareResultButtons text={shareText} lang={lang} />
             <button
               onClick={() => {
                 soundFx.click();
@@ -6471,11 +6459,24 @@ export default function App() {
 
             <button
               onClick={() => {
+                if (activeView !== 'hub') return;
                 soundFx.click();
                 setPokedexDetailId(null);
                 setShowDbModal(true);
               }}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs sm:text-sm font-bold text-sky-300 transition-colors"
+              disabled={activeView !== 'hub'}
+              title={
+                activeView !== 'hub'
+                  ? isEn
+                    ? 'Pokédex locked during a game (available on Hub)'
+                    : 'Pokédex bloqueada en partida (disponible en el inicio)'
+                  : 'Pokédex'
+              }
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg border text-xs sm:text-sm font-bold transition-colors ${
+                activeView !== 'hub'
+                  ? 'bg-slate-900/50 border-slate-800 text-slate-500 opacity-50 cursor-not-allowed'
+                  : 'bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-sky-300'
+              }`}
             >
               <BookOpen className="w-4 h-4" />
               <span className="hidden md:inline">Pokédex</span>
