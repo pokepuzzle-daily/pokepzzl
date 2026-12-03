@@ -34,6 +34,221 @@ import {
 } from 'lucide-react';
 
 // ============================================================================
+// utils/i18n.js
+// ============================================================================
+const LANG_STORAGE_KEY = 'puzzledex_lang_v1';
+
+function detectInitialLang() {
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved === 'es' || saved === 'en') return saved;
+  } catch {
+    // Ignorar
+  }
+  if (typeof navigator !== 'undefined' && navigator.language) {
+    return navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
+  }
+  return 'es';
+}
+
+function saveLangPref(lang) {
+  try {
+    localStorage.setItem(LANG_STORAGE_KEY, lang);
+  } catch {
+    // Ignorar
+  }
+}
+
+const TYPE_ES_TO_EN = {
+  Normal: 'Normal',
+  Fuego: 'Fire',
+  Agua: 'Water',
+  Eléctrico: 'Electric',
+  Planta: 'Grass',
+  Hielo: 'Ice',
+  Lucha: 'Fighting',
+  Veneno: 'Poison',
+  Tierra: 'Ground',
+  Volador: 'Flying',
+  Psíquico: 'Psychic',
+  Bicho: 'Bug',
+  Roca: 'Rock',
+  Fantasma: 'Ghost',
+  Dragón: 'Dragon',
+  Siniestro: 'Dark',
+  Acero: 'Steel',
+  Hada: 'Fairy',
+};
+
+const EGG_ES_TO_EN = {
+  Monstruo: 'Monster',
+  'Agua 1': 'Water 1',
+  'Agua 2': 'Water 2',
+  'Agua 3': 'Water 3',
+  Bicho: 'Bug',
+  Volador: 'Flying',
+  Campo: 'Field',
+  Hada: 'Fairy',
+  Planta: 'Grass',
+  Humanoide: 'Human-Like',
+  Mineral: 'Mineral',
+  Amorfo: 'Amorphous',
+  Ditto: 'Ditto',
+  Dragón: 'Dragon',
+  Desconocido: 'Undiscovered',
+};
+
+// Nombres en inglés de especies cuyo nombre oficial difiere del español (Paradojas, etc.)
+const POKEMON_EN_NAMES = {
+  984: 'Great Tusk',
+  985: 'Scream Tail',
+  986: 'Brute Bonnet',
+  987: 'Flutter Mane',
+  988: 'Slither Wing',
+  989: 'Sandy Shocks',
+  990: 'Iron Treads',
+  991: 'Iron Bundle',
+  992: 'Iron Hands',
+  993: 'Iron Jugulis',
+  994: 'Iron Moth',
+  995: 'Iron Thorns',
+  1005: 'Roaring Moon',
+  1006: 'Iron Valiant',
+  1009: 'Walking Wake',
+  1010: 'Iron Leaves',
+  1020: 'Gouging Fire',
+  1021: 'Raging Bolt',
+  1022: 'Iron Boulder',
+  1023: 'Iron Crown',
+};
+
+function localizeType(typeEs, lang) {
+  if (!typeEs) return lang === 'en' ? 'None' : 'Ninguno';
+  return lang === 'en' ? TYPE_ES_TO_EN[typeEs] || typeEs : typeEs;
+}
+
+function localizeEggGroup(eggEs, lang) {
+  return lang === 'en' ? EGG_ES_TO_EN[eggEs] || eggEs : eggEs;
+}
+
+function localizeRegion(regionEs, lang) {
+  if (lang === 'en' && regionEs === 'Teselia') return 'Unova';
+  return regionEs;
+}
+
+function localizeGenName(genObj, lang) {
+  const reg = localizeRegion(genObj.region, lang);
+  return `Gen ${genObj.roman} • ${reg}`;
+}
+
+function localizePokemonName(pokemon, lang) {
+  if (!pokemon) return '';
+  if (lang === 'en' && POKEMON_EN_NAMES[pokemon.id]) {
+    return POKEMON_EN_NAMES[pokemon.id];
+  }
+  return pokemon.name;
+}
+
+const CATEGORY_TITLES_EN = {
+  y_ash_kanto: "Ash's classic Kanto starter team",
+  y_rocket: 'Classic Team Rocket anime partners',
+  y_eevee_kanto: 'Eevee and its original Kanto evolutions',
+  y_eevee_post: 'Eeveelutions introduced after Kanto',
+  y_paradox_past: 'Past Paradox Pokémon with Protosynthesis',
+  y_paradox_future: 'Future Paradox Pokémon with Quark Drive',
+  y_ultra_beasts: 'Ultra Beasts from Alola with Beast Boost',
+  y_tapus: 'The 4 Guardian Deities (Tapus) of Alola',
+  y_ruins: 'The 4 Treasures of Ruin of Paldea',
+  y_galar_fossils: 'The 4 chimeric Galar Fossils',
+  y_fossils_classic: 'Classic Rock-type Fossil Pokémon',
+  y_starters_fire: 'Final-stage Fire-type Starters',
+  y_starters_water: 'Final-stage Water-type Starters',
+  y_starters_grass: 'Final-stage Grass-type Starters',
+  y_regis: 'Legendary Titans (The Regis)',
+  y_kanto_legends: 'Original Kanto Legendaries & Mythicals',
+  y_johto_legends: 'Iconic Johto Legendaries',
+  y_hoenn_legends: 'Iconic Hoenn Legendaries',
+  y_sinnoh_legends: 'Sinnoh Creation Legendaries',
+  y_babies: 'Baby Pokémon (first breeding stage)',
+  y_mono_electric: 'Pure Electric-type Pokémon',
+  y_mono_water: 'Pure Water-type Pokémon',
+  g_ash_aces: "Ash's regional ace Pokémon outside Kanto",
+  g_champions: 'Signature aces of Pokémon League Champions',
+  g_intimidate: 'Can have the Intimidate ability',
+  g_levitate: 'Immune to Ground moves via Levitate',
+  g_prankster: 'Gain status priority with Prankster',
+  g_weather_setters: 'Summon weather automatically on entry',
+  g_trade_evos: 'Evolve by trading',
+  g_stone_evos: 'Evolve using an Evolution Stone',
+  g_friendship_evos: 'Evolve via high friendship',
+  g_dragon_flying: 'Share the Dragon / Flying dual typing',
+  g_water_ice: 'Share the Water / Ice dual typing',
+  g_steel_earth_rock: 'Combine Steel with Rock or Ground',
+  g_fairy_psychic_ghost: 'Combine Fairy with Psychic or Ghost',
+  g_dark_steel_ghost: 'Combine Dark with Steel or Ghost',
+  g_regenerator: 'Restore HP on switch-out with Regenerator',
+  g_flash_fire: 'Immune to Fire moves via Flash Fire',
+  g_sturdy: 'Survive a one-hit KO with Sturdy',
+  g_guts: 'Boost Attack when statused via Guts',
+  g_swift_swim: 'Double Speed in rain via Swift Swim',
+  g_technician: 'Power up weak moves with Technician',
+  g_moxie: 'Boost Attack after a KO via Moxie',
+  g_pressure: 'Drain extra PP with Pressure',
+  b_pseudo_classic: 'Classic Pseudo-Legendaries (Gen I–IV • 600 BST)',
+  b_pseudo_modern: 'Modern Pseudo-Legendaries (Gen V–IX • 600 BST)',
+  b_mythical_100: 'Mythicals with base 100 in EVERY stat',
+  b_ultra_light: 'Featherweights: weigh 1.5 kg or less',
+  b_super_heavy: 'Heavyweights: weigh over 350 kg',
+  b_giants_height: 'Giants: stand 3.5 meters tall or more',
+  b_tiny_height: 'Tiny Pokémon: 0.4 meters tall or less',
+  b_double_weak_ice: '4× weak to Ice-type moves',
+  b_double_weak_fire: '4× weak to Fire-type moves',
+  b_double_weak_ground: '4× weak to Ground-type moves',
+  b_double_weak_fairy: '4× weak to Fairy-type moves',
+  b_double_weak_fighting: '4× weak to Fighting-type moves',
+  b_single_stage: 'Single-stage species (no evolution line)',
+  b_egg_mineral: 'Belong to the Mineral Egg Group',
+  b_egg_amorphous: 'Belong to the Amorphous Egg Group',
+  b_egg_humanoid: 'Belong to the Human-Like Egg Group',
+  b_form_changers: 'Change form or appearance mid-battle',
+  b_signature_ability: 'Have a signature ability unique to their line',
+  b_dual_starters_dark_ghost: 'Final Starters with Dark or Ghost secondary type',
+  b_cross_gen_evos: 'Cross-generation evolutions added in later gens',
+  b_box_legends: 'Main-series game box art mascots',
+  b_immune_ground_no_fly: 'Immune to Ground without being Flying-type',
+  p_speed_135: 'Speed demons with 135+ base Speed',
+  p_def_150: 'Physical walls with 150+ base Defense',
+  p_spa_135: 'Special nukes with 135+ base Sp. Atk',
+  p_atk_140: 'Physical powerhouses with 140+ base Attack',
+  p_hp_150: 'HP tanks with 150+ base HP',
+  p_spd_135: 'Special walls with 135+ base Sp. Def',
+  p_exact_bst_670: 'Have exactly 670 Base Stat Total',
+  p_exact_bst_680: 'Legendaries with exactly 680 Base Stat Total',
+  p_exact_bst_525: 'Have exactly 525 Base Stat Total',
+  p_exact_bst_540: 'Have exactly 540 Base Stat Total',
+  p_exact_bst_500: 'Have exactly 500 Base Stat Total',
+  p_exact_bst_570: 'Have exactly 570 Base Stat Total',
+  p_all_equal_stats: 'All 6 base stats are identical',
+  p_slow_35: 'Slowpokes with 35 or less base Speed',
+  p_exact_spe_100: 'Tied at exactly 100 base Speed',
+  p_low_atk_50: 'Minimal physical power: 50 or less Attack',
+  p_glass_def_50: 'Glass cannons: 50 or less physical Defense',
+  p_letter_m: 'Names start with the letter "M"',
+  p_letter_g: 'Names start with the letter "G"',
+  p_letter_s: 'Names start with the letter "S"',
+  p_letter_c: 'Names start with the letter "C"',
+  p_letter_a: 'Names start with the letter "A"',
+};
+
+function localizeCategoryTitle(rule, lang) {
+  if (!rule) return '';
+  if (lang === 'en' && CATEGORY_TITLES_EN[rule.id]) {
+    return CATEGORY_TITLES_EN[rule.id];
+  }
+  return rule.title;
+}
+
+// ============================================================================
 // data/pokemonConstants.js
 // ============================================================================
 const GENERATION_RANGES = [
@@ -564,11 +779,12 @@ const PokemonRepository = {
       const p = this.byId[id];
       if (!p) continue;
       const lower = p.name.toLowerCase();
+      const enLower = (POKEMON_EN_NAMES[id] || '').toLowerCase();
       if (isNum && String(id) === numQuery) {
         exactStarts.unshift(p);
-      } else if (lower.startsWith(q)) {
+      } else if (lower.startsWith(q) || (enLower && enLower.startsWith(q))) {
         exactStarts.push(p);
-      } else if (lower.includes(q)) {
+      } else if (lower.includes(q) || (enLower && enLower.includes(q))) {
         includes.push(p);
       }
     }
@@ -725,22 +941,17 @@ const DEFAULT_PLAYER_STATS = {
   bestScore: 0,
 };
 
-function getPeruTimeInfo() {
+// Reloj Diario Global sincronizado a 00:00 UTC en todo el mundo
+function getGlobalUtcTimeInfo() {
   const now = new Date();
-  const peruDate = now.toLocaleDateString('en-CA', {
-    timeZone: 'America/Lima',
-  });
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'America/Lima',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  }).formatToParts(now);
+  const y = now.getUTCFullYear();
+  const mo = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(now.getUTCDate()).padStart(2, '0');
+  const todayKey = `${y}-${mo}-${d}`;
 
-  const h = Number(parts.find((p) => p.type === 'hour')?.value || 0);
-  const m = Number(parts.find((p) => p.type === 'minute')?.value || 0);
-  const s = Number(parts.find((p) => p.type === 'second')?.value || 0);
+  const h = now.getUTCHours();
+  const m = now.getUTCMinutes();
+  const s = now.getUTCSeconds();
 
   const secondsLeft = Math.max(0, 24 * 3600 - (h * 3600 + m * 60 + s));
   const remH = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
@@ -748,17 +959,17 @@ function getPeruTimeInfo() {
   const remS = String(secondsLeft % 60).padStart(2, '0');
 
   return {
-    todayKey: peruDate,
+    todayKey,
     countdown: `${remH}:${remM}:${remS}`,
   };
 }
 
-function usePeruDailyClock() {
-  const [info, setInfo] = useState(getPeruTimeInfo);
+function useGlobalDailyClock() {
+  const [info, setInfo] = useState(getGlobalUtcTimeInfo);
 
   useEffect(() => {
     const id = setInterval(() => {
-      setInfo(getPeruTimeInfo());
+      setInfo(getGlobalUtcTimeInfo());
     }, 1000);
     return () => clearInterval(id);
   }, []);
@@ -767,7 +978,7 @@ function usePeruDailyClock() {
 }
 
 function getDailyIndex(max, dateKey, salt = '') {
-  const today = `${dateKey || getPeruTimeInfo().todayKey}${salt}`;
+  const today = `${dateKey || getGlobalUtcTimeInfo().todayKey}${salt}`;
   let hash = 2166136261;
   for (let i = 0; i < today.length; i++) {
     hash ^= today.charCodeAt(i);
@@ -804,7 +1015,7 @@ function loadDailyLock(key, currentDayKey) {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    const activeDay = currentDayKey || getPeruTimeInfo().todayKey;
+    const activeDay = currentDayKey || getGlobalUtcTimeInfo().todayKey;
     return parsed?.date === activeDay ? parsed : null;
   } catch {
     return null;
@@ -813,7 +1024,7 @@ function loadDailyLock(key, currentDayKey) {
 
 function saveDailyLock(key, data, currentDayKey) {
   try {
-    const activeDay = currentDayKey || getPeruTimeInfo().todayKey;
+    const activeDay = currentDayKey || getGlobalUtcTimeInfo().todayKey;
     localStorage.setItem(key, JSON.stringify({ date: activeDay, ...data }));
   } catch {
     // Ignorar errores de almacenamiento
@@ -927,7 +1138,9 @@ const DIFFICULTY_META = {
   1: {
     level: 1,
     label: 'Amarillo • Fácil',
+    labelEn: 'Yellow • Easy',
     shortLabel: 'Fácil',
+    shortLabelEn: 'Easy',
     bg: 'bg-[#FACC15]',
     text: 'text-slate-950',
     emoji: '🟨',
@@ -936,7 +1149,9 @@ const DIFFICULTY_META = {
   2: {
     level: 2,
     label: 'Verde • Normal',
+    labelEn: 'Green • Medium',
     shortLabel: 'Normal',
+    shortLabelEn: 'Medium',
     bg: 'bg-[#4ADE80]',
     text: 'text-slate-950',
     emoji: '🟩',
@@ -945,7 +1160,9 @@ const DIFFICULTY_META = {
   3: {
     level: 3,
     label: 'Azul • Difícil',
+    labelEn: 'Blue • Hard',
     shortLabel: 'Difícil',
+    shortLabelEn: 'Hard',
     bg: 'bg-[#38BDF8]',
     text: 'text-slate-950',
     emoji: '🟦',
@@ -954,7 +1171,9 @@ const DIFFICULTY_META = {
   4: {
     level: 4,
     label: 'Morado • Experto',
+    labelEn: 'Purple • Expert',
     shortLabel: 'Experto',
+    shortLabelEn: 'Expert',
     bg: 'bg-[#C084FC]',
     text: 'text-slate-950',
     emoji: '🟪',
@@ -1644,7 +1863,7 @@ const NATIONAL_CATEGORY_RULES = [
     difficulty: 4,
     theme: 'name_letter',
     title: 'Sus nombres empiezan por la letra "M"',
-    pool: [68, 129, 146, 150, 151, 154, 198, 350, 376, 446, 490, 778, 908, 987, 1008],
+    pool: [68, 129, 146, 150, 151, 154, 198, 350, 376, 446, 490, 778, 908, 1008],
     impostorPool: [94, 248, 445, 1007],
   },
   {
@@ -1668,7 +1887,7 @@ const NATIONAL_CATEGORY_RULES = [
     difficulty: 4,
     theme: 'name_letter',
     title: 'Sus nombres empiezan por la letra "C"',
-    pool: [4, 6, 36, 91, 113, 169, 251, 609, 652, 797, 815, 823, 937, 980, 984, 985, 1002, 1004],
+    pool: [4, 6, 36, 91, 113, 169, 251, 609, 652, 797, 815, 823, 937, 980, 1002, 1004],
     impostorPool: [1, 7, 149, 445],
   },
   {
@@ -1810,14 +2029,8 @@ function PokeballLogo({ className = 'w-10 h-10' }) {
     >
       <div className="w-full h-full bg-[#060913] rounded-[10px] flex items-center justify-center">
         <svg viewBox="0 0 36 36" className="w-6 h-6" aria-hidden="true">
-          <path
-            d="M4 18 A14 14 0 0 1 32 18 Z"
-            fill="#FACC15"
-          />
-          <path
-            d="M4 18 A14 14 0 0 0 32 18 Z"
-            fill="#F8FAFC"
-          />
+          <path d="M4 18 A14 14 0 0 1 32 18 Z" fill="#FACC15" />
+          <path d="M4 18 A14 14 0 0 0 32 18 Z" fill="#F8FAFC" />
           <rect x="3" y="16.2" width="30" height="3.6" fill="#060913" />
           <circle cx="18" cy="18" r="5.4" fill="#060913" />
           <circle cx="18" cy="18" r="3" fill="#F8FAFC" />
@@ -1827,16 +2040,17 @@ function PokeballLogo({ className = 'w-10 h-10' }) {
   );
 }
 
-function NextDailyCountdown({ countdown }) {
+function NextDailyCountdown({ countdown, lang = 'es' }) {
+  const isEn = lang === 'en';
   return (
     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border border-slate-700/90 text-xs sm:text-sm font-bold text-slate-200 leading-normal">
       <Clock className="w-4 h-4 text-[#FACC15] shrink-0" />
       <span>
-        Siguiente reto en{' '}
-        <strong className="text-[#FACC15] font-mono tracking-wide">
+        {isEn ? 'Next daily puzzle in ' : 'Siguiente reto en '}
+        <strong className="text-[#FACC15] font-mono tracking-wide tabular-nums">
           {countdown}
         </strong>{' '}
-        (Hora Perú)
+        (UTC)
       </span>
     </div>
   );
@@ -1849,7 +2063,8 @@ function getStatBarColor(val) {
   return 'bg-rose-400';
 }
 
-function PokemonDetailContent({ pokemonId, onClose }) {
+function PokemonDetailContent({ pokemonId, onClose, lang = 'es' }) {
+  const isEn = lang === 'en';
   const [pokemon, setPokemon] = useState(
     () => PokemonRepository.byId[pokemonId] || null
   );
@@ -1871,14 +2086,24 @@ function PokemonDetailContent({ pokemonId, onClose }) {
 
   if (!pokemon) return null;
 
-  const statRows = [
-    ['PS', pokemon.stats.hp],
-    ['ATQ', pokemon.stats.atk],
-    ['DEF', pokemon.stats.def],
-    ['AT.E', pokemon.stats.spa],
-    ['DF.E', pokemon.stats.spd],
-    ['VEL', pokemon.stats.spe],
-  ];
+  const displayName = localizePokemonName(pokemon, lang);
+  const statRows = isEn
+    ? [
+        ['HP', pokemon.stats.hp],
+        ['ATK', pokemon.stats.atk],
+        ['DEF', pokemon.stats.def],
+        ['SPA', pokemon.stats.spa],
+        ['SPD', pokemon.stats.spd],
+        ['SPE', pokemon.stats.spe],
+      ]
+    : [
+        ['PS', pokemon.stats.hp],
+        ['ATQ', pokemon.stats.atk],
+        ['DEF', pokemon.stats.def],
+        ['AT.E', pokemon.stats.spa],
+        ['DF.E', pokemon.stats.spd],
+        ['VEL', pokemon.stats.spe],
+      ];
 
   return (
     <div
@@ -1888,11 +2113,11 @@ function PokemonDetailContent({ pokemonId, onClose }) {
       <div className="flex items-start justify-between gap-2">
         <div>
           <span className="text-xs font-bold text-sky-400">
-            #{String(pokemon.id).padStart(4, '0')} • Generación{' '}
-            {pokemon.generation}
+            #{String(pokemon.id).padStart(4, '0')} •{' '}
+            {isEn ? 'Generation' : 'Generación'} {pokemon.generation}
           </span>
           <h3 className="text-2xl font-black text-white mt-0.5">
-            {pokemon.name}
+            {displayName}
           </h3>
           <div className="flex items-center gap-1.5 mt-1.5">
             {pokemon.types.map((t) => (
@@ -1903,7 +2128,7 @@ function PokemonDetailContent({ pokemonId, onClose }) {
                   'bg-slate-800 text-slate-200 border-slate-700'
                 }`}
               >
-                {t}
+                {localizeType(t, lang)}
               </span>
             ))}
           </div>
@@ -1919,7 +2144,7 @@ function PokemonDetailContent({ pokemonId, onClose }) {
       <div className="flex justify-center my-3.5 bg-gradient-to-b from-[#081022] to-[#050812] rounded-xl p-3 border border-slate-800">
         <img
           src={pokemon.spriteUrl}
-          alt={pokemon.name}
+          alt={displayName}
           className="w-32 h-32 object-contain drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]"
         />
       </div>
@@ -1927,14 +2152,16 @@ function PokemonDetailContent({ pokemonId, onClose }) {
       {loading ? (
         <div className="py-5 flex items-center justify-center gap-2 text-sm text-slate-400">
           <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
-          <span>Cargando datos de la Pokédex...</span>
+          <span>
+            {isEn ? 'Loading Pokédex data...' : 'Cargando datos de la Pokédex...'}
+          </span>
         </div>
       ) : (
         <div className="space-y-2.5 text-sm">
           <div className="grid grid-cols-2 gap-2">
             <div className="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
               <span className="text-[11px] text-slate-400 block uppercase font-bold">
-                Altura / Peso
+                {isEn ? 'Height / Weight' : 'Altura / Peso'}
               </span>
               <span className="font-extrabold text-slate-100">
                 {pokemon.height} m • {pokemon.weight} kg
@@ -1942,10 +2169,12 @@ function PokemonDetailContent({ pokemonId, onClose }) {
             </div>
             <div className="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
               <span className="text-[11px] text-slate-400 block uppercase font-bold">
-                Grupo Huevo
+                {isEn ? 'Egg Group' : 'Grupo Huevo'}
               </span>
               <span className="font-extrabold text-slate-100">
-                {pokemon.eggGroups.join(', ')}
+                {pokemon.eggGroups
+                  .map((eg) => localizeEggGroup(eg, lang))
+                  .join(', ')}
               </span>
             </div>
           </div>
@@ -1953,7 +2182,7 @@ function PokemonDetailContent({ pokemonId, onClose }) {
           {(pokemon.abilities?.length > 0 || pokemon.hiddenAbility) && (
             <div className="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
               <span className="text-[11px] text-slate-400 block uppercase font-bold mb-1">
-                Habilidades
+                {isEn ? 'Abilities' : 'Habilidades'}
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {pokemon.abilities.map((ab) => (
@@ -1967,7 +2196,7 @@ function PokemonDetailContent({ pokemonId, onClose }) {
                 {pokemon.hiddenAbility && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-950/70 border border-purple-500/40 text-purple-200 text-xs font-bold">
                     <Sparkles className="w-3 h-3" />
-                    {pokemon.hiddenAbility} (Oc.)
+                    {pokemon.hiddenAbility} ({isEn ? 'Hidden' : 'Oc.'})
                   </span>
                 )}
               </div>
@@ -1977,7 +2206,7 @@ function PokemonDetailContent({ pokemonId, onClose }) {
           <div className="bg-slate-900/90 p-3 rounded-xl border border-slate-800">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs text-slate-400 font-bold uppercase">
-                Estadísticas Base
+                {isEn ? 'Base Stats' : 'Estadísticas Base'}
               </span>
               <span className="text-[#FACC15] font-black text-sm">
                 Total: {pokemon.totalStats}
@@ -2018,7 +2247,9 @@ function ConnectionsGame({
   todayKey,
   countdown,
   onDailyUpdate,
+  lang = 'es',
 }) {
+  const isEn = lang === 'en';
   const [gameMode, setGameMode] = useState('daily');
   const [dailyLock, setDailyLock] = useState(() =>
     loadDailyLock(DAILY_CONNECTIONS_KEY, todayKey)
@@ -2096,7 +2327,7 @@ function ConnectionsGame({
       const daily = generateConnectionsBoard({
         seedStr: `puzzledex-connections-daily-${todayKey}`,
         activeGens: [1, 2, 3, 4, 5, 6, 7, 8, 9],
-        title: `Reto Diario • ${todayKey}`,
+        title: `Daily • ${todayKey}`,
       });
       startPuzzle(daily, 'daily');
     }
@@ -2108,7 +2339,12 @@ function ConnectionsGame({
     setSelectedIds((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
       if (prev.length >= 4) {
-        showToast('Ya tienes 4 marcados. Dale a Comprobar.', 'warning');
+        showToast(
+          isEn
+            ? 'You already selected 4. Press Submit!'
+            : 'Ya tienes 4 marcados. Dale a Comprobar.',
+          'warning'
+        );
         return prev;
       }
       return [...prev, id];
@@ -2118,7 +2354,7 @@ function ConnectionsGame({
   const handleUseHint = () => {
     if (hintUsed || gameStatus !== 'playing' || !currentPuzzle) return;
     const unsolved = currentPuzzle.categories
-      .filter((c) => !solvedCategories.some((s) => s.title === c.title))
+      .filter((c) => !solvedCategories.some((s) => s.id === c.id))
       .sort((a, b) => a.difficulty - b.difficulty);
     if (unsolved.length === 0) return;
     const targetCat = unsolved[0];
@@ -2126,8 +2362,13 @@ function ConnectionsGame({
     setHintIds(pair);
     setHintUsed(true);
     soundFx.click();
+    const diffLabel = isEn
+      ? DIFFICULTY_META[targetCat.difficulty].shortLabelEn
+      : DIFFICULTY_META[targetCat.difficulty].shortLabel;
     showToast(
-      `Pista: los 2 Pokémon con borde brillante pertenecen al grupo ${DIFFICULTY_META[targetCat.difficulty].shortLabel}.`,
+      isEn
+        ? `Hint: the 2 highlighted Pokémon belong to the ${diffLabel} group.`
+        : `Pista: los 2 Pokémon con borde brillante pertenecen al grupo ${diffLabel}.`,
       'info'
     );
   };
@@ -2138,7 +2379,12 @@ function ConnectionsGame({
 
     const sig = [...selectedIds].sort((a, b) => a - b).join('-');
     if (triedSignatures.has(sig)) {
-      showToast('Ya probaste esa misma combinación.', 'warning');
+      showToast(
+        isEn
+          ? 'You already tried that combination.'
+          : 'Ya probaste esa misma combinación.',
+        'warning'
+      );
       return;
     }
     const nextTried = new Set(triedSignatures);
@@ -2155,7 +2401,7 @@ function ConnectionsGame({
     setGuessHistory(nextHistory);
 
     const remaining = currentPuzzle.categories.filter(
-      (c) => !solvedCategories.some((s) => s.title === c.title)
+      (c) => !solvedCategories.some((s) => s.id === c.id)
     );
     const matched = remaining.find((cat) =>
       selectedIds.every((id) => cat.pokemonIds.includes(id))
@@ -2171,8 +2417,7 @@ function ConnectionsGame({
       setHintIds((prev) => prev.filter((id) => !matched.pokemonIds.includes(id)));
 
       if (updatedSolved.length === 4) {
-        const score =
-          1000 + mistakesRemaining * 150 - (hintUsed ? 100 : 0);
+        const score = 1000 + mistakesRemaining * 150 - (hintUsed ? 100 : 0);
         setLastScore(score);
         setGameStatus('won');
         soundFx.win();
@@ -2197,7 +2442,10 @@ function ConnectionsGame({
         }));
       } else {
         soundFx.success();
-        showToast(`¡Correcto! ${matched.title}`, 'success');
+        showToast(
+          `${isEn ? 'Nice!' : '¡Correcto!'} ${localizeCategoryTitle(matched, lang)}`,
+          'success'
+        );
       }
       return;
     }
@@ -2240,7 +2488,11 @@ function ConnectionsGame({
     } else {
       showToast(
         isOneAway
-          ? '¡Casi! Te falta solo 1 Pokémon para completar ese grupo.'
+          ? isEn
+            ? 'One away! You have 3 out of 4 in a group.'
+            : '¡Casi! Te falta solo 1 Pokémon para completar ese grupo.'
+          : isEn
+          ? 'Not a match, try another combination.'
           : 'No encajan juntos, prueba otra combinación.',
         'warning'
       );
@@ -2251,13 +2503,21 @@ function ConnectionsGame({
     const grid = guessHistory
       .map((row) => row.map((lvl) => DIFFICULTY_META[lvl]?.emoji || '⬜').join(''))
       .join('\n');
-    const text = `POKEPUZZLE (PUZZLEDEX) — CONNECTIONS (${
-      gameMode === 'daily' ? todayKey : 'Ilimitado'
-    })\n${
-      gameStatus === 'won'
-        ? `¡Resuelto! (+${lastScore} pts) • Vidas: ${mistakesRemaining}/4`
-        : 'Sin vidas restantes'
-    }\n\n${grid}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
+    const text = isEn
+      ? `POKEPUZZLE (PUZZLEDEX) — CONNECTIONS (${
+          gameMode === 'daily' ? todayKey : 'Unlimited'
+        })\n${
+          gameStatus === 'won'
+            ? `Solved! (+${lastScore} pts) • Lives: ${mistakesRemaining}/4`
+            : 'Out of lives'
+        }\n\n${grid}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
+      : `POKEPUZZLE (PUZZLEDEX) — CONNECTIONS (${
+          gameMode === 'daily' ? todayKey : 'Ilimitado'
+        })\n${
+          gameStatus === 'won'
+            ? `¡Resuelto! (+${lastScore} pts) • Vidas: ${mistakesRemaining}/4`
+            : 'Sin vidas restantes'
+        }\n\n${grid}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -2283,7 +2543,7 @@ function ConnectionsGame({
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>Diario (1/día)</span>
+            <span>{isEn ? 'Daily (1/day)' : 'Diario (1/día)'}</span>
           </button>
           <button
             onClick={() => {
@@ -2301,14 +2561,15 @@ function ConnectionsGame({
             }`}
           >
             <InfinityIcon className="w-4 h-4" />
-            <span>Ilimitado</span>
+            <span>{isEn ? 'Unlimited' : 'Ilimitado'}</span>
           </button>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
             <Sparkles className="w-3.5 h-3.5 text-[#FACC15]" />
-            {NATIONAL_CATEGORY_RULES.length} categorías activas
+            {NATIONAL_CATEGORY_RULES.length}{' '}
+            {isEn ? 'active categories' : 'categorías activas'}
           </span>
           {gameMode === 'unlimited' && (
             <button
@@ -2322,7 +2583,7 @@ function ConnectionsGame({
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-emerald-300 transition-colors"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Nuevo Tablero</span>
+              <span>{isEn ? 'New Board' : 'Nuevo Tablero'}</span>
             </button>
           )}
         </div>
@@ -2345,7 +2606,9 @@ function ConnectionsGame({
       {loadingBoard ? (
         <div className="py-16 flex flex-col items-center gap-3 text-slate-400">
           <Loader2 className="w-8 h-8 text-[#FACC15] animate-spin" />
-          <span className="text-sm font-bold">Preparando tablero...</span>
+          <span className="text-sm font-bold">
+            {isEn ? 'Preparing board...' : 'Preparando tablero...'}
+          </span>
         </div>
       ) : (
         <div className="w-full space-y-3">
@@ -2356,31 +2619,34 @@ function ConnectionsGame({
               .filter(Boolean);
             return (
               <div
-                key={cat.title}
+                key={cat.id || cat.title}
                 className={`w-full rounded-xl p-4 ${meta.bg} ${meta.text} text-center shadow-lg animate-popIn`}
               >
                 <span className="text-xs font-black uppercase tracking-wider opacity-85">
-                  {meta.label}
+                  {isEn ? meta.labelEn : meta.label}
                 </span>
                 <h3 className="text-base sm:text-lg font-black uppercase mt-0.5">
-                  {cat.title}
+                  {localizeCategoryTitle(cat, lang)}
                 </h3>
                 <div className="flex flex-wrap justify-center gap-2 mt-2">
-                  {members.map((p) => (
-                    <button
-                      type="button"
-                      key={p.id}
-                      onClick={() => onInspectPokemon(p.id)}
-                      className="inline-flex items-center gap-1.5 bg-slate-950/15 hover:bg-slate-950/25 px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold transition-colors"
-                    >
-                      <img
-                        src={p.spriteUrl}
-                        alt={p.name}
-                        className="w-6 h-6 object-contain"
-                      />
-                      {p.name}
-                    </button>
-                  ))}
+                  {members.map((p) => {
+                    const pName = localizePokemonName(p, lang);
+                    return (
+                      <button
+                        type="button"
+                        key={p.id}
+                        onClick={() => onInspectPokemon(p.id)}
+                        className="inline-flex items-center gap-1.5 bg-slate-950/15 hover:bg-slate-950/25 px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold transition-colors"
+                      >
+                        <img
+                          src={p.spriteUrl}
+                          alt={pName}
+                          className="w-6 h-6 object-contain"
+                        />
+                        {pName}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -2391,6 +2657,7 @@ function ConnectionsGame({
               {boardIds.map((id) => {
                 const p = PokemonRepository.byId[id];
                 if (!p) return null;
+                const pName = localizePokemonName(p, lang);
                 const selected = selectedIds.includes(id);
                 const isHinted = hintIds.includes(id);
                 return (
@@ -2419,7 +2686,7 @@ function ConnectionsGame({
                           e.stopPropagation();
                           onInspectPokemon(p.id);
                         }}
-                        title="Ver ficha en Pokédex"
+                        title={isEn ? 'Inspect in Pokédex' : 'Ver ficha en Pokédex'}
                         className="p-1 rounded-full hover:bg-slate-700 text-slate-400 hover:text-sky-300 transition-colors"
                       >
                         <Info className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -2427,7 +2694,7 @@ function ConnectionsGame({
                     </div>
                     <img
                       src={p.spriteUrl}
-                      alt={p.name}
+                      alt={pName}
                       className="w-14 h-14 sm:w-20 sm:h-20 object-contain my-1 drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
                     />
                     <span
@@ -2435,7 +2702,7 @@ function ConnectionsGame({
                         selected ? 'text-[#FACC15]' : 'text-slate-100'
                       }`}
                     >
-                      {p.name}
+                      {pName}
                     </span>
                   </button>
                 );
@@ -2448,7 +2715,7 @@ function ConnectionsGame({
       {gameStatus === 'playing' && !loadingBoard ? (
         <div className="w-full mt-6 space-y-4 text-center">
           <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-300">
-            <span>Vidas restantes:</span>
+            <span>{isEn ? 'Lives remaining:' : 'Vidas restantes:'}</span>
             {[0, 1, 2, 3].map((i) => (
               <span
                 key={i}
@@ -2469,7 +2736,7 @@ function ConnectionsGame({
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold transition-colors"
             >
               <Shuffle className="w-4 h-4 text-sky-400" />
-              <span>Mezclar</span>
+              <span>{isEn ? 'Shuffle' : 'Mezclar'}</span>
             </button>
             <button
               onClick={handleUseHint}
@@ -2477,7 +2744,15 @@ function ConnectionsGame({
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-sky-300 disabled:opacity-40 transition-colors"
             >
               <Lightbulb className="w-4 h-4 text-[#FACC15]" />
-              <span>{hintUsed ? 'Pista usada' : 'Pista'}</span>
+              <span>
+                {hintUsed
+                  ? isEn
+                    ? 'Hint used'
+                    : 'Pista usada'
+                  : isEn
+                  ? 'Hint'
+                  : 'Pista'}
+              </span>
             </button>
             <button
               onClick={() => {
@@ -2487,7 +2762,7 @@ function ConnectionsGame({
               disabled={selectedIds.length === 0}
               className="px-4 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold disabled:opacity-40 transition-colors"
             >
-              Limpiar ({selectedIds.length}/4)
+              {isEn ? 'Clear' : 'Limpiar'} ({selectedIds.length}/4)
             </button>
             <button
               onClick={handleCheckSelection}
@@ -2495,7 +2770,7 @@ function ConnectionsGame({
               className="flex items-center gap-1.5 px-6 py-2.5 rounded-full bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-black text-xs sm:text-sm uppercase disabled:opacity-40 transition-colors"
             >
               <Check className="w-4 h-4 stroke-[3]" />
-              <span>Comprobar</span>
+              <span>{isEn ? 'Submit' : 'Comprobar'}</span>
             </button>
           </div>
         </div>
@@ -2504,7 +2779,11 @@ function ConnectionsGame({
           <div className="w-full mt-6 p-5 rounded-2xl bg-[#0e1629] border border-slate-700 text-center space-y-3 animate-popIn">
             <h3 className="text-xl sm:text-2xl font-black text-white">
               {gameStatus === 'won'
-                ? `¡Tablero resuelto! (+${lastScore} pts)`
+                ? isEn
+                  ? `Board solved! (+${lastScore} pts)`
+                  : `¡Tablero resuelto! (+${lastScore} pts)`
+                : isEn
+                ? 'Out of lives!'
                 : 'Se acabaron las vidas'}
             </h3>
             {guessHistory.length > 0 && (
@@ -2525,7 +2804,7 @@ function ConnectionsGame({
             )}
             {gameMode === 'daily' && dailyLock && (
               <div>
-                <NextDailyCountdown countdown={countdown} />
+                <NextDailyCountdown countdown={countdown} lang={lang} />
               </div>
             )}
             <div className="flex flex-wrap justify-center gap-3 pt-1">
@@ -2534,7 +2813,15 @@ function ConnectionsGame({
                 className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-extrabold text-sm"
               >
                 <Share2 className="w-4 h-4" />
-                <span>{copied ? '¡Copiado!' : 'Compartir'}</span>
+                <span>
+                  {copied
+                    ? isEn
+                      ? 'Copied!'
+                      : '¡Copiado!'
+                    : isEn
+                    ? 'Share'
+                    : 'Compartir'}
+                </span>
               </button>
               <button
                 onClick={() => {
@@ -2547,7 +2834,7 @@ function ConnectionsGame({
                 }}
                 className="px-5 py-2.5 rounded-xl bg-[#4ADE80] hover:bg-emerald-300 text-slate-950 font-extrabold text-sm"
               >
-                Seguir en Modo Ilimitado
+                {isEn ? 'Keep Playing (Unlimited)' : 'Seguir en Modo Ilimitado'}
               </button>
             </div>
           </div>
@@ -2568,7 +2855,9 @@ function StatdleGame({
   todayKey,
   countdown,
   onDailyUpdate,
+  lang = 'es',
 }) {
+  const isEn = lang === 'en';
   const [mode, setMode] = useState('daily');
   const [dailyLock, setDailyLock] = useState(() =>
     loadDailyLock(DAILY_STATDLE_KEY, todayKey)
@@ -2660,7 +2949,10 @@ function StatdleGame({
         won: prev.won + 1,
         currentStreak: prev.currentStreak + 1,
         maxStreak: Math.max(prev.maxStreak, prev.currentStreak + 1),
-        bestScore: Math.max(prev.bestScore, (MAX_GUESSES - next.length + 1) * 200),
+        bestScore: Math.max(
+          prev.bestScore,
+          (MAX_GUESSES - next.length + 1) * 200
+        ),
       }));
     } else if (next.length >= MAX_GUESSES) {
       setStatus('lost');
@@ -2706,13 +2998,21 @@ function StatdleGame({
       })
       .join('\n');
 
-    const text = `POKEPUZZLE (PUZZLEDEX) — STATDLE (${
-      mode === 'daily' ? todayKey : 'Libre'
-    })\n${
-      status === 'won'
-        ? `Adivinado en ${guesses.length}/${MAX_GUESSES}`
-        : `X/${MAX_GUESSES}`
-    }\n\n${rows}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
+    const text = isEn
+      ? `POKEPUZZLE (PUZZLEDEX) — STATDLE (${
+          mode === 'daily' ? todayKey : 'Free'
+        })\n${
+          status === 'won'
+            ? `Solved in ${guesses.length}/${MAX_GUESSES}`
+            : `X/${MAX_GUESSES}`
+        }\n\n${rows}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
+      : `POKEPUZZLE (PUZZLEDEX) — STATDLE (${
+          mode === 'daily' ? todayKey : 'Libre'
+        })\n${
+          status === 'won'
+            ? `Adivinado en ${guesses.length}/${MAX_GUESSES}`
+            : `X/${MAX_GUESSES}`
+        }\n\n${rows}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -2738,7 +3038,7 @@ function StatdleGame({
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>Diario (1/día)</span>
+            <span>{isEn ? 'Daily (1/day)' : 'Diario (1/día)'}</span>
           </button>
           <button
             onClick={() => {
@@ -2752,7 +3052,7 @@ function StatdleGame({
             }`}
           >
             <InfinityIcon className="w-4 h-4" />
-            <span>Modo Libre</span>
+            <span>{isEn ? 'Free Mode' : 'Modo Libre'}</span>
           </button>
         </div>
 
@@ -2766,7 +3066,15 @@ function StatdleGame({
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-purple-950/70 border border-purple-500/50 text-xs font-bold text-purple-200 hover:bg-purple-900/70"
             >
               <Eye className="w-4 h-4" />
-              <span>{showSilhouette ? 'Ocultar silueta' : 'Ver silueta'}</span>
+              <span>
+                {showSilhouette
+                  ? isEn
+                    ? 'Hide silhouette'
+                    : 'Ocultar silueta'
+                  : isEn
+                  ? 'Show silhouette'
+                  : 'Ver silueta'}
+              </span>
             </button>
           )}
           {mode === 'free' && (
@@ -2778,7 +3086,7 @@ function StatdleGame({
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-emerald-300"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Otro Pokémon</span>
+              <span>{isEn ? 'New Pokémon' : 'Otro Pokémon'}</span>
             </button>
           )}
         </div>
@@ -2787,18 +3095,22 @@ function StatdleGame({
       {loading || !target ? (
         <div className="py-16 flex flex-col items-center gap-2 text-slate-400">
           <Loader2 className="w-8 h-8 text-[#FACC15] animate-spin" />
-          <span className="text-sm font-bold">Buscando Pokémon oculto...</span>
+          <span className="text-sm font-bold">
+            {isEn ? 'Picking mystery Pokémon...' : 'Buscando Pokémon oculto...'}
+          </span>
         </div>
       ) : (
         <>
           {showSilhouette && status === 'playing' && (
             <div className="mb-4 p-4 rounded-2xl bg-[#0d162a] border border-purple-500/40 flex flex-col items-center animate-popIn">
               <span className="text-[11px] font-black uppercase tracking-wider text-purple-300 mb-2">
-                Pista de Silueta Desbloqueada
+                {isEn
+                  ? 'Silhouette Hint Unlocked'
+                  : 'Pista de Silueta Desbloqueada'}
               </span>
               <img
                 src={target.spriteUrl}
-                alt="Silueta misteriosa"
+                alt="Silhouette"
                 className="w-24 h-24 object-contain brightness-0 invert opacity-85 select-none pointer-events-none"
               />
             </div>
@@ -2816,46 +3128,53 @@ function StatdleGame({
                     handleGuess(suggestions[0]);
                   }
                 }}
-                placeholder={`Escribe nombre o #Pokédex (${guesses.length}/${MAX_GUESSES})...`}
+                placeholder={
+                  isEn
+                    ? `Type Pokémon name or #Dex (${guesses.length}/${MAX_GUESSES})...`
+                    : `Escribe nombre o #Pokédex (${guesses.length}/${MAX_GUESSES})...`
+                }
                 className="w-full px-4 py-3.5 rounded-xl bg-[#0e172a] border-2 border-slate-700 focus:border-[#FACC15] text-sm sm:text-base font-bold text-white focus:outline-none"
               />
               {suggestions.length > 0 && (
                 <div className="absolute z-20 w-full mt-1.5 rounded-xl bg-[#0f192e] border border-slate-700 shadow-2xl overflow-hidden">
-                  {suggestions.map((p) => (
-                    <button
-                      key={p.id}
-                      onClick={() => handleGuess(p)}
-                      className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-slate-800 text-left border-b border-slate-800 last:border-none"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <img
-                          src={p.spriteUrl}
-                          alt={p.name}
-                          className="w-8 h-8 object-contain"
-                        />
-                        <span className="text-sm sm:text-base font-bold text-white">
-                          {p.name}
+                  {suggestions.map((p) => {
+                    const pName = localizePokemonName(p, lang);
+                    return (
+                      <button
+                        key={p.id}
+                        onClick={() => handleGuess(p)}
+                        className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-slate-800 text-left border-b border-slate-800 last:border-none"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <img
+                            src={p.spriteUrl}
+                            alt={pName}
+                            className="w-8 h-8 object-contain"
+                          />
+                          <span className="text-sm sm:text-base font-bold text-white">
+                            {pName}
+                          </span>
+                        </div>
+                        <span className="text-xs font-bold text-slate-400">
+                          #{p.id} • Gen {p.generation}
                         </span>
-                      </div>
-                      <span className="text-xs font-bold text-slate-400">
-                        #{p.id} • Gen {p.generation}
-                      </span>
-                    </button>
-                  ))}
+                      </button>
+                    );
+                  })}
                 </div>
               )}
               <div className="flex items-center justify-center gap-4 mt-2 text-[11px] font-bold text-slate-400">
                 <span className="inline-flex items-center gap-1">
                   <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/70 inline-block" />
-                  Exacto
+                  {isEn ? 'Exact' : 'Exacto'}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span className="w-2.5 h-2.5 rounded-sm bg-amber-500/70 inline-block" />
-                  Tipo en otro orden
+                  {isEn ? 'Wrong slot' : 'Tipo en otro orden'}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <span className="w-2.5 h-2.5 rounded-sm bg-slate-700 inline-block" />
-                  No coincide
+                  {isEn ? 'No match' : 'No coincide'}
                 </span>
               </div>
             </div>
@@ -2865,33 +3184,40 @@ function StatdleGame({
             <div className="w-full max-w-lg mb-5 p-5 rounded-2xl bg-[#0e1629] border border-slate-700 text-center space-y-3 animate-popIn">
               <div className="text-xs sm:text-sm font-black uppercase text-amber-400">
                 {status === 'won'
-                  ? `¡Lo atrapaste en ${guesses.length} ${
-                      guesses.length === 1 ? 'intento' : 'intentos'
-                    }!`
+                  ? isEn
+                    ? `Caught in ${guesses.length} ${
+                        guesses.length === 1 ? 'try' : 'tries'
+                      }!`
+                    : `¡Lo atrapaste en ${guesses.length} ${
+                        guesses.length === 1 ? 'intento' : 'intentos'
+                      }!`
+                  : isEn
+                  ? 'It got away! The Pokémon was:'
                   : 'Se escapó, el Pokémon era:'}
               </div>
               <div className="flex items-center justify-center gap-4">
                 <img
                   src={target.spriteUrl}
-                  alt={target.name}
+                  alt={localizePokemonName(target, lang)}
                   className="w-20 h-20 object-contain"
                 />
                 <div className="text-left">
                   <div className="text-xl font-black text-white">
-                    {target.name}
+                    {localizePokemonName(target, lang)}
                   </div>
                   <div className="text-xs sm:text-sm text-slate-300">
-                    Gen {target.generation} • {target.types.join(' / ')}
+                    Gen {target.generation} •{' '}
+                    {target.types.map((t) => localizeType(t, lang)).join(' / ')}
                   </div>
                   <div className="text-xs text-sky-400 font-bold mt-0.5">
-                    {target.height} m • {target.weight} kg • Stats{' '}
+                    {target.height} m • {target.weight} kg • BST{' '}
                     {target.totalStats}
                   </div>
                 </div>
               </div>
               {mode === 'daily' && dailyLock && (
                 <div>
-                  <NextDailyCountdown countdown={countdown} />
+                  <NextDailyCountdown countdown={countdown} lang={lang} />
                 </div>
               )}
               <div className="flex flex-wrap justify-center gap-2.5 pt-1">
@@ -2900,7 +3226,15 @@ function StatdleGame({
                   className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-extrabold text-sm"
                 >
                   <Share2 className="w-4 h-4" />
-                  <span>{copied ? '¡Copiado!' : 'Compartir'}</span>
+                  <span>
+                    {copied
+                      ? isEn
+                        ? 'Copied!'
+                        : '¡Copiado!'
+                      : isEn
+                      ? 'Share'
+                      : 'Compartir'}
+                  </span>
                 </button>
                 <button
                   onClick={() => {
@@ -2910,7 +3244,7 @@ function StatdleGame({
                   }}
                   className="px-4 py-2.5 rounded-xl bg-[#4ADE80] hover:bg-emerald-300 text-slate-950 font-extrabold text-sm"
                 >
-                  Jugar en Modo Libre
+                  {isEn ? 'Play Free Mode' : 'Jugar en Modo Libre'}
                 </button>
               </div>
             </div>
@@ -2921,14 +3255,15 @@ function StatdleGame({
               <div className="grid grid-cols-7 gap-2 min-w-[640px] text-center text-[11px] font-black uppercase tracking-wider text-slate-400 px-1">
                 <div>Pokémon</div>
                 <div>Gen</div>
-                <div>Tipo 1</div>
-                <div>Tipo 2</div>
-                <div>Altura</div>
-                <div>Peso</div>
-                <div>Total Stats</div>
+                <div>{isEn ? 'Type 1' : 'Tipo 1'}</div>
+                <div>{isEn ? 'Type 2' : 'Tipo 2'}</div>
+                <div>{isEn ? 'Height' : 'Altura'}</div>
+                <div>{isEn ? 'Weight' : 'Peso'}</div>
+                <div>{isEn ? 'Total BST' : 'Total Stats'}</div>
               </div>
 
               {guesses.map((g) => {
+                const gName = localizePokemonName(g, lang);
                 const t1State = getTypeCellState(
                   g.type1,
                   target.type1,
@@ -2947,11 +3282,11 @@ function StatdleGame({
                     <div className="p-2 rounded-xl bg-slate-900 border border-slate-700 flex flex-col items-center justify-center">
                       <img
                         src={g.spriteUrl}
-                        alt={g.name}
+                        alt={gName}
                         className="w-9 h-9 object-contain"
                       />
                       <span className="text-[11px] truncate max-w-full mt-0.5">
-                        {g.name}
+                        {gName}
                       </span>
                     </div>
                     <div
@@ -2964,7 +3299,13 @@ function StatdleGame({
                       <span>Gen {g.generation}</span>
                       {g.generation !== target.generation && (
                         <span className="text-[11px] text-amber-400">
-                          {target.generation > g.generation ? '↑ Mayor' : '↓ Menor'}
+                          {target.generation > g.generation
+                            ? isEn
+                              ? '↑ Later'
+                              : '↑ Mayor'
+                            : isEn
+                            ? '↓ Earlier'
+                            : '↓ Menor'}
                         </span>
                       )}
                     </div>
@@ -2977,7 +3318,7 @@ function StatdleGame({
                           : 'bg-slate-900 border-slate-700'
                       }`}
                     >
-                      {g.type1}
+                      {localizeType(g.type1, lang)}
                     </div>
                     <div
                       className={`p-2 rounded-xl border flex items-center justify-center ${
@@ -2988,7 +3329,7 @@ function StatdleGame({
                           : 'bg-slate-900 border-slate-700'
                       }`}
                     >
-                      {g.type2 || 'Ninguno'}
+                      {localizeType(g.type2, lang)}
                     </div>
                     <div
                       className={`p-2 rounded-xl border flex flex-col justify-center ${
@@ -3000,7 +3341,13 @@ function StatdleGame({
                       <span>{g.height} m</span>
                       {g.height !== target.height && (
                         <span className="text-[11px] text-amber-400">
-                          {target.height > g.height ? '↑ Más alto' : '↓ Más bajo'}
+                          {target.height > g.height
+                            ? isEn
+                              ? '↑ Taller'
+                              : '↑ Más alto'
+                            : isEn
+                            ? '↓ Shorter'
+                            : '↓ Más bajo'}
                         </span>
                       )}
                     </div>
@@ -3014,7 +3361,13 @@ function StatdleGame({
                       <span>{g.weight} kg</span>
                       {g.weight !== target.weight && (
                         <span className="text-[11px] text-amber-400">
-                          {target.weight > g.weight ? '↑ Más pesado' : '↓ Más ligero'}
+                          {target.weight > g.weight
+                            ? isEn
+                              ? '↑ Heavier'
+                              : '↑ Más pesado'
+                            : isEn
+                            ? '↓ Lighter'
+                            : '↓ Más ligero'}
                         </span>
                       )}
                     </div>
@@ -3028,7 +3381,13 @@ function StatdleGame({
                       <span>{g.totalStats}</span>
                       {g.totalStats !== target.totalStats && (
                         <span className="text-[11px] text-amber-400">
-                          {target.totalStats > g.totalStats ? '↑ Más alto' : '↓ Más bajo'}
+                          {target.totalStats > g.totalStats
+                            ? isEn
+                              ? '↑ Higher'
+                              : '↑ Más alto'
+                            : isEn
+                            ? '↓ Lower'
+                            : '↓ Más bajo'}
                         </span>
                       )}
                     </div>
@@ -3047,13 +3406,13 @@ function StatdleGame({
 // components/PyramidGame.jsx
 // ============================================================================
 const RANKING_METRICS = [
-  { id: 'total', label: 'Suma Total', unit: 'pts', get: (p) => p.totalStats },
-  { id: 'atk', label: 'Ataque', unit: 'ATQ', get: (p) => p.stats.atk },
-  { id: 'spe', label: 'Velocidad', unit: 'VEL', get: (p) => p.stats.spe },
-  { id: 'spa', label: 'At. Especial', unit: 'AT.E', get: (p) => p.stats.spa },
-  { id: 'def', label: 'Defensa', unit: 'DEF', get: (p) => p.stats.def },
-  { id: 'hp', label: 'PS (Vida)', unit: 'PS', get: (p) => p.stats.hp },
-  { id: 'weight', label: 'Peso', unit: 'kg', get: (p) => p.weight },
+  { id: 'total', labelEs: 'Suma Total', labelEn: 'Base Stat Total', unitEs: 'pts', unitEn: 'BST', get: (p) => p.totalStats },
+  { id: 'atk', labelEs: 'Ataque', labelEn: 'Attack', unitEs: 'ATQ', unitEn: 'ATK', get: (p) => p.stats.atk },
+  { id: 'spe', labelEs: 'Velocidad', labelEn: 'Speed', unitEs: 'VEL', unitEn: 'SPE', get: (p) => p.stats.spe },
+  { id: 'spa', labelEs: 'At. Especial', labelEn: 'Sp. Atk', unitEs: 'AT.E', unitEn: 'SPA', get: (p) => p.stats.spa },
+  { id: 'def', labelEs: 'Defensa', labelEn: 'Defense', unitEs: 'DEF', unitEn: 'DEF', get: (p) => p.stats.def },
+  { id: 'hp', labelEs: 'PS (Vida)', labelEn: 'HP', unitEs: 'PS', unitEn: 'HP', get: (p) => p.stats.hp },
+  { id: 'weight', labelEs: 'Peso', labelEn: 'Weight', unitEs: 'kg', unitEn: 'kg', get: (p) => p.weight },
 ];
 
 function PyramidGame({
@@ -3063,7 +3422,9 @@ function PyramidGame({
   todayKey,
   countdown,
   onDailyUpdate,
+  lang = 'es',
 }) {
+  const isEn = lang === 'en';
   const [mode, setMode] = useState('daily');
   const [metricId, setMetricId] = useState('total');
   const [practiceSeed, setPracticeSeed] = useState(() => Date.now());
@@ -3082,6 +3443,9 @@ function PyramidGame({
     if (mode === 'daily') return RANKING_METRICS[0];
     return RANKING_METRICS.find((m) => m.id === metricId) || RANKING_METRICS[0];
   }, [mode, metricId]);
+
+  const metricLabel = isEn ? activeMetric.labelEn : activeMetric.labelEs;
+  const metricUnit = isEn ? activeMetric.unitEn : activeMetric.unitEs;
 
   const pool = useMemo(() => {
     const allLoaded = PokemonRepository.getAllLoaded();
@@ -3279,9 +3643,13 @@ function PyramidGame({
       [6, 7, 8, 9].map((i) => (slotResults[i] ? '🟩' : '🟥')).join(''),
     ].join('\n');
 
-    const text = `POKEPUZZLE (PUZZLEDEX) — PIRÁMIDE (${
-      mode === 'daily' ? todayKey : `Práctica • ${activeMetric.label}`
-    })\nAciertos: ${correctCount}/10\n\n${rowsEmoji}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
+    const text = isEn
+      ? `POKEPUZZLE (PUZZLEDEX) — PYRAMID (${
+          mode === 'daily' ? todayKey : `Practice • ${metricLabel}`
+        })\nScore: ${correctCount}/10\n\n${rowsEmoji}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
+      : `POKEPUZZLE (PUZZLEDEX) — PIRÁMIDE (${
+          mode === 'daily' ? todayKey : `Práctica • ${metricLabel}`
+        })\nAciertos: ${correctCount}/10\n\n${rowsEmoji}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -3291,12 +3659,19 @@ function PyramidGame({
     }
   };
 
-  const pyramidRows = [
-    { label: 'CIMA • MAYOR VALOR (#1)', indices: [0] },
-    { label: 'NIVEL 2 (#2 — #3)', indices: [1, 2] },
-    { label: 'NIVEL 3 (#4 — #6)', indices: [3, 4, 5] },
-    { label: 'BASE • MENOR VALOR (#7 — #10)', indices: [6, 7, 8, 9] },
-  ];
+  const pyramidRows = isEn
+    ? [
+        { label: 'TOP • HIGHEST (#1)', indices: [0] },
+        { label: 'TIER 2 (#2 — #3)', indices: [1, 2] },
+        { label: 'TIER 3 (#4 — #6)', indices: [3, 4, 5] },
+        { label: 'BASE • LOWEST (#7 — #10)', indices: [6, 7, 8, 9] },
+      ]
+    : [
+        { label: 'CIMA • MAYOR VALOR (#1)', indices: [0] },
+        { label: 'NIVEL 2 (#2 — #3)', indices: [1, 2] },
+        { label: 'NIVEL 3 (#4 — #6)', indices: [3, 4, 5] },
+        { label: 'BASE • MENOR VALOR (#7 — #10)', indices: [6, 7, 8, 9] },
+      ];
 
   const correctCount = slotResults.filter(Boolean).length;
 
@@ -3316,7 +3691,7 @@ function PyramidGame({
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>Diario (1 intento/día)</span>
+            <span>{isEn ? 'Daily (1 try/day)' : 'Diario (1 intento/día)'}</span>
           </button>
           <button
             onClick={() => {
@@ -3331,7 +3706,7 @@ function PyramidGame({
             }`}
           >
             <InfinityIcon className="w-4 h-4" />
-            <span>Práctica Libre</span>
+            <span>{isEn ? 'Free Practice' : 'Práctica Libre'}</span>
           </button>
         </div>
 
@@ -3346,7 +3721,7 @@ function PyramidGame({
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-200"
           >
             <RotateCcw className="w-4 h-4" />
-            <span>Vaciar</span>
+            <span>{isEn ? 'Clear' : 'Vaciar'}</span>
           </button>
         ) : (
           <button
@@ -3358,7 +3733,7 @@ function PyramidGame({
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-emerald-300"
           >
             <RotateCcw className="w-4 h-4" />
-            <span>Nueva Pirámide</span>
+            <span>{isEn ? 'New Pyramid' : 'Nueva Pirámide'}</span>
           </button>
         )}
       </div>
@@ -3379,7 +3754,7 @@ function PyramidGame({
                   : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600'
               }`}
             >
-              Ordenar por: {m.label}
+              {isEn ? `Rank by: ${m.labelEn}` : `Ordenar por: ${m.labelEs}`}
             </button>
           ))}
         </div>
@@ -3387,12 +3762,22 @@ function PyramidGame({
 
       <div className="text-center mb-5">
         <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">
-          Pirámide • {activeMetric.label}
+          {isEn ? `Stat Pyramid • ${metricLabel}` : `Pirámide • ${metricLabel}`}
         </h2>
         <p className="text-sm sm:text-base text-slate-300 mt-1.5">
-          Coloca arriba (#1) al Pokémon con{' '}
-          <strong className="text-[#FACC15]">mayor {activeMetric.label}</strong>{' '}
-          y baja hasta el menor (#10). Arrastra o toca para colocar.
+          {isEn ? (
+            <>
+              Place the Pokémon with the{' '}
+              <strong className="text-[#FACC15]">highest {metricLabel} (#1)</strong>{' '}
+              at the top down to the lowest (#10). Drag or tap to place.
+            </>
+          ) : (
+            <>
+              Coloca arriba (#1) al Pokémon con{' '}
+              <strong className="text-[#FACC15]">mayor {metricLabel}</strong> y
+              baja hasta el menor (#10). Arrastra o toca para colocar.
+            </>
+          )}
         </p>
       </div>
 
@@ -3406,16 +3791,24 @@ function PyramidGame({
         >
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs sm:text-sm font-black text-[#FACC15]">
             <Trophy className="w-4 h-4" />
-            <span>ACERTASTE {correctCount} DE 10 PUESTOS</span>
+            <span>
+              {isEn
+                ? `YOU GOT ${correctCount} OUT OF 10 SPOTS RIGHT`
+                : `ACERTASTE ${correctCount} DE 10 PUESTOS`}
+            </span>
           </div>
           <h3 className="text-lg sm:text-xl font-black text-white">
             {correctCount === 10
-              ? '¡Clavaste los 10 puestos! Pirámide perfecta.'
+              ? isEn
+                ? 'Flawless 10/10! Perfect Pyramid.'
+                : '¡Clavaste los 10 puestos! Pirámide perfecta.'
+              : isEn
+              ? 'Check the official ranking below.'
               : 'Revisa abajo el ranking oficial.'}
           </h3>
           {mode === 'daily' && dailyLock && (
             <div className="pt-1">
-              <NextDailyCountdown countdown={countdown} />
+              <NextDailyCountdown countdown={countdown} lang={lang} />
             </div>
           )}
           <div className="flex flex-wrap justify-center gap-3 pt-1">
@@ -3424,7 +3817,15 @@ function PyramidGame({
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-extrabold text-sm"
             >
               <Share2 className="w-4 h-4" />
-              <span>{copied ? '¡Copiado!' : 'Compartir resultado'}</span>
+              <span>
+                {copied
+                  ? isEn
+                    ? 'Copied!'
+                    : '¡Copiado!'
+                  : isEn
+                  ? 'Share result'
+                  : 'Compartir resultado'}
+              </span>
             </button>
             <button
               onClick={() => {
@@ -3434,7 +3835,7 @@ function PyramidGame({
               }}
               className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm"
             >
-              Jugar otra
+              {isEn ? 'Play another' : 'Jugar otra'}
             </button>
           </div>
         </div>
@@ -3450,6 +3851,7 @@ function PyramidGame({
             <div className="flex flex-wrap justify-center gap-2.5 sm:gap-3.5 w-full">
               {row.indices.map((idx) => {
                 const occupant = slots[idx];
+                const occName = occupant ? localizePokemonName(occupant, lang) : '';
                 const isSelectedSlot = selectedSlotIdx === idx;
                 const isCorrect = submitted ? slotResults[idx] : null;
                 const expectedPokemon = expectedOrder[idx];
@@ -3491,7 +3893,7 @@ function PyramidGame({
                       <button
                         type="button"
                         onClick={(e) => handleReturnToBank(e, idx)}
-                        title="Quitar"
+                        title={isEn ? 'Remove' : 'Quitar'}
                         className="absolute top-1.5 right-1.5 p-1 rounded-full bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -3502,11 +3904,11 @@ function PyramidGame({
                       <>
                         <img
                           src={occupant.spriteUrl}
-                          alt={occupant.name}
+                          alt={occName}
                           className="w-12 h-12 sm:w-14 sm:h-14 object-contain pointer-events-none"
                         />
                         <span className="text-xs sm:text-sm font-extrabold truncate max-w-full mt-0.5">
-                          {occupant.name}
+                          {occName}
                         </span>
                         {submitted ? (
                           <span
@@ -3514,7 +3916,7 @@ function PyramidGame({
                               isCorrect ? 'text-emerald-300' : 'text-rose-300'
                             }`}
                           >
-                            {activeMetric.get(occupant)} {activeMetric.unit}{' '}
+                            {activeMetric.get(occupant)} {metricUnit}{' '}
                             {!isCorrect && expectedPokemon
                               ? `(#${
                                   expectedOrder.findIndex(
@@ -3532,7 +3934,11 @@ function PyramidGame({
                     ) : (
                       <span className="text-xs font-bold text-slate-500 text-center">
                         {selectedBankPokemon || selectedSlotIdx !== null
-                          ? 'Poner aquí'
+                          ? isEn
+                            ? 'Place here'
+                            : 'Poner aquí'
+                          : isEn
+                          ? 'Empty'
                           : 'Vacío'}
                       </span>
                     )}
@@ -3549,7 +3955,9 @@ function PyramidGame({
         <div className="w-full mt-5 bg-[#0c1426] border border-slate-800 rounded-2xl p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
             <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-300">
-              Por colocar ({bankPokemon.length}) — Arrastra o toca un Pokémon
+              {isEn
+                ? `To place (${bankPokemon.length}) — Drag or tap a Pokémon`
+                : `Por colocar (${bankPokemon.length}) — Arrastra o toca un Pokémon`}
             </span>
             <button
               type="button"
@@ -3562,13 +3970,14 @@ function PyramidGame({
               }`}
             >
               <Check className="w-4 h-4 stroke-[3]" />
-              <span>Comprobar Pirámide</span>
+              <span>{isEn ? 'Submit Pyramid' : 'Comprobar Pirámide'}</span>
             </button>
           </div>
 
           {bankPokemon.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
               {bankPokemon.map((p) => {
+                const pName = localizePokemonName(p, lang);
                 const isPicked = selectedBankPokemon?.id === p.id;
                 return (
                   <button
@@ -3596,14 +4005,14 @@ function PyramidGame({
                     </span>
                     <img
                       src={p.spriteUrl}
-                      alt={p.name}
+                      alt={pName}
                       className="w-14 h-14 object-contain pointer-events-none"
                     />
                     <span className="text-xs sm:text-sm font-extrabold text-white truncate max-w-full mt-1">
-                      {p.name}
+                      {pName}
                     </span>
                     <span className="text-[11px] text-slate-400">
-                      {p.types.join(' / ')}
+                      {p.types.map((t) => localizeType(t, lang)).join(' / ')}
                     </span>
                   </button>
                 );
@@ -3611,8 +4020,9 @@ function PyramidGame({
             </div>
           ) : (
             <p className="text-center text-xs sm:text-sm font-bold text-emerald-400 py-2">
-              ¡Listo! Puedes intercambiar casillas arrastrándolas o dale a
-              Comprobar Pirámide.
+              {isEn
+                ? 'Ready! You can swap any two slots or press Submit Pyramid.'
+                : '¡Listo! Puedes intercambiar casillas arrastrándolas o darle a Comprobar Pirámide.'}
             </p>
           )}
         </div>
@@ -3621,32 +4031,37 @@ function PyramidGame({
       {submitted && (
         <div className="w-full mt-5 bg-[#0c1426] border border-slate-800 rounded-2xl p-4 sm:p-5">
           <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-[#FACC15] mb-3 text-center">
-            Orden Correcto (De Mayor #1 a Menor #10)
+            {isEn
+              ? 'Official Order (Highest #1 to Lowest #10)'
+              : 'Orden Correcto (De Mayor #1 a Menor #10)'}
           </h4>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-            {expectedOrder.map((p, idx) => (
-              <div
-                key={p.id}
-                className="flex items-center gap-2 p-2.5 rounded-xl bg-[#070d1a] border border-slate-800"
-              >
-                <span className="text-xs sm:text-sm font-black text-[#FACC15]">
-                  #{idx + 1}
-                </span>
-                <img
-                  src={p.spriteUrl}
-                  alt={p.name}
-                  className="w-9 h-9 object-contain"
-                />
-                <div className="min-w-0">
-                  <div className="text-xs sm:text-sm font-bold text-white truncate">
-                    {p.name}
-                  </div>
-                  <div className="text-[11px] font-black text-sky-400">
-                    {activeMetric.get(p)} {activeMetric.unit}
+            {expectedOrder.map((p, idx) => {
+              const pName = localizePokemonName(p, lang);
+              return (
+                <div
+                  key={p.id}
+                  className="flex items-center gap-2 p-2.5 rounded-xl bg-[#070d1a] border border-slate-800"
+                >
+                  <span className="text-xs sm:text-sm font-black text-[#FACC15]">
+                    #{idx + 1}
+                  </span>
+                  <img
+                    src={p.spriteUrl}
+                    alt={pName}
+                    className="w-9 h-9 object-contain"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-bold text-white truncate">
+                      {pName}
+                    </div>
+                    <div className="text-[11px] font-black text-sky-400">
+                      {activeMetric.get(p)} {metricUnit}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -3658,96 +4073,115 @@ function PyramidGame({
 // components/GridGame.jsx
 // ============================================================================
 const GRID_CRITERIA = [
-  // Tipos principales (con amplia representación en semilla y Pokédex)
   ...['Agua', 'Fuego', 'Planta', 'Dragón', 'Acero', 'Hada', 'Fantasma', 'Siniestro', 'Psíquico', 'Lucha', 'Tierra', 'Volador', 'Eléctrico', 'Roca', 'Hielo', 'Veneno', 'Bicho', 'Normal'].map(
     (type) => ({
       id: `type_${type}`,
       group: 'type',
-      label: type,
-      sublabel: 'Tipo',
+      labelEs: type,
+      labelEn: localizeType(type, 'en'),
+      sublabelEs: 'Tipo',
+      sublabelEn: 'Type',
       badgeClass: TYPE_COLORS[type] || 'bg-slate-800 text-slate-200 border-slate-700',
       check: (p) => p.types.includes(type),
     })
   ),
-  // Generaciones
   ...GENERATION_RANGES.map((g) => ({
     id: `gen_${g.gen}`,
     group: 'gen',
-    label: `Gen ${g.roman}`,
-    sublabel: g.region,
+    labelEs: `Gen ${g.roman}`,
+    labelEn: `Gen ${g.roman}`,
+    sublabelEs: g.region,
+    sublabelEn: localizeRegion(g.region, 'en'),
     badgeClass: 'bg-indigo-950/70 text-indigo-200 border-indigo-500/40',
     check: (p) => p.generation === g.gen,
   })),
-  // Rasgos y Estadísticas
   {
     id: 'trait_monotype',
     group: 'type_count',
-    label: 'Un solo tipo',
-    sublabel: 'Monotipo',
+    labelEs: 'Un solo tipo',
+    labelEn: 'Monotype',
+    sublabelEs: 'Monotipo',
+    sublabelEn: '1 Type',
     badgeClass: 'bg-slate-800 text-slate-200 border-slate-600',
     check: (p) => p.types.length === 1,
   },
   {
     id: 'trait_dualtype',
     group: 'type_count',
-    label: 'Doble tipo',
-    sublabel: '2 Tipos',
+    labelEs: 'Doble tipo',
+    labelEn: 'Dual-Type',
+    sublabelEs: '2 Tipos',
+    sublabelEn: '2 Types',
     badgeClass: 'bg-slate-800 text-sky-200 border-sky-500/40',
     check: (p) => p.types.length === 2,
   },
   {
     id: 'trait_legendary',
     group: 'rarity',
-    label: 'Legendario',
-    sublabel: 'o Singular',
+    labelEs: 'Legendario',
+    labelEn: 'Legendary',
+    sublabelEs: 'o Singular',
+    sublabelEn: 'or Mythical',
     badgeClass: 'bg-amber-950/70 text-amber-300 border-amber-500/40',
     check: (p) => LEGENDARY_OR_MYTHICAL_IDS.has(p.id),
   },
   {
     id: 'trait_starter',
     group: 'starter',
-    label: 'Inicial',
-    sublabel: 'Línea evolutiva',
+    labelEs: 'Inicial',
+    labelEn: 'Starter',
+    sublabelEs: 'Línea evolutiva',
+    sublabelEn: 'Evolution line',
     badgeClass: 'bg-emerald-950/70 text-emerald-300 border-emerald-500/40',
     check: (p) => STARTER_IDS.has(p.id),
   },
   {
     id: 'trait_bst_550',
     group: 'bst',
-    label: 'Stats ≥ 550',
-    sublabel: 'Suma Total',
+    labelEs: 'Stats ≥ 550',
+    labelEn: 'BST ≥ 550',
+    sublabelEs: 'Suma Total',
+    sublabelEn: 'Base Total',
     badgeClass: 'bg-purple-950/70 text-purple-200 border-purple-500/40',
     check: (p) => p.totalStats >= 550,
   },
   {
     id: 'trait_spe_100',
     group: 'spe',
-    label: 'VEL ≥ 100',
-    sublabel: 'Rápido',
+    labelEs: 'VEL ≥ 100',
+    labelEn: 'SPE ≥ 100',
+    sublabelEs: 'Rápido',
+    sublabelEn: 'Fast',
     badgeClass: 'bg-cyan-950/70 text-cyan-200 border-cyan-500/40',
     check: (p) => p.stats.spe >= 100,
   },
   {
     id: 'trait_atk_110',
     group: 'atk',
-    label: 'ATQ ≥ 110',
-    sublabel: 'Fuerte',
+    labelEs: 'ATQ ≥ 110',
+    labelEn: 'ATK ≥ 110',
+    sublabelEs: 'Fuerte',
+    sublabelEn: 'Strong',
     badgeClass: 'bg-rose-950/70 text-rose-200 border-rose-500/40',
     check: (p) => p.stats.atk >= 110,
   },
   {
     id: 'trait_heavy_100',
     group: 'weight',
-    label: 'Peso ≥ 100 kg',
-    sublabel: 'Pesado',
+    labelEs: 'Peso ≥ 100 kg',
+    labelEn: 'Weight ≥ 100 kg',
+    sublabelEs: 'Pesado',
+    sublabelEn: 'Heavy',
     badgeClass: 'bg-stone-800 text-stone-200 border-stone-500/40',
     check: (p) => p.weight >= 100,
   },
   {
     id: 'trait_light_30',
     group: 'weight',
-    label: 'Peso ≤ 30 kg',
-    sublabel: 'Ligero',
+    labelEs: 'Peso ≤ 30 kg',
+    labelEn: 'Weight ≤ 30 kg',
+    sublabelEs: 'Ligero',
+    sublabelEn: 'Light',
     badgeClass: 'bg-teal-950/70 text-teal-200 border-teal-500/40',
     check: (p) => p.weight <= 30,
   },
@@ -3763,10 +4197,8 @@ function generateSolvableGrid(seedStr = null) {
     const rowIds = new Set(rows.map((r) => r.id));
     const rowGroups = new Set(rows.map((r) => r.group));
 
-    // Evitar 3 filas idénticas de grupo exclusivo como weight/type_count
     const colCandidates = shuffled.filter((c) => {
       if (rowIds.has(c.id)) return false;
-      // No cruzar gen con gen ni type_count con type_count
       if (c.group === 'gen' && rowGroups.has('gen')) return false;
       if (c.group === 'type_count' && rowGroups.has('type_count')) return false;
       if (c.group === 'weight' && rowGroups.has('weight')) return false;
@@ -3784,7 +4216,6 @@ function generateSolvableGrid(seedStr = null) {
     }
     if (cols.length < 3) continue;
 
-    // Verificar que las 9 intersecciones tengan soluciones válidas y distintas en la semilla
     let allValid = true;
     const sampleSolutions = [];
     const usedSampleIds = new Set();
@@ -3809,10 +4240,13 @@ function generateSolvableGrid(seedStr = null) {
     }
   }
 
-  // Fallback garantizado
   const findC = (id) => GRID_CRITERIA.find((x) => x.id === id);
   const rows = [findC('type_Agua'), findC('type_Dragón'), findC('type_Acero')];
-  const cols = [findC('trait_dualtype'), findC('trait_bst_550'), findC('trait_heavy_100')];
+  const cols = [
+    findC('trait_dualtype'),
+    findC('trait_bst_550'),
+    findC('trait_heavy_100'),
+  ];
   const sampleSolutions = [];
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 3; c++) {
@@ -3831,7 +4265,9 @@ function GridGame({
   todayKey,
   countdown,
   onDailyUpdate,
+  lang = 'es',
 }) {
+  const isEn = lang === 'en';
   const [mode, setMode] = useState('daily');
   const [freeSeed, setFreeSeed] = useState(() => Date.now());
   const [dailyLock, setDailyLock] = useState(() =>
@@ -3861,7 +4297,9 @@ function GridGame({
       const lock = loadDailyLock(DAILY_GRID_KEY, todayKey);
       setDailyLock(lock);
       if (lock && Array.isArray(lock.cellIds)) {
-        setCells(lock.cellIds.map((id) => (id ? PokemonRepository.byId[id] || null : null)));
+        setCells(
+          lock.cellIds.map((id) => (id ? PokemonRepository.byId[id] || null : null))
+        );
         setAttemptsLeft(lock.attemptsLeft ?? 0);
         setFinished(true);
         setActiveCellIdx(null);
@@ -3921,6 +4359,9 @@ function GridGame({
     [mode, todayKey, setStats, onDailyUpdate]
   );
 
+  const getRuleLabel = (rule) => (isEn ? rule.labelEn : rule.labelEs);
+  const getRuleSub = (rule) => (isEn ? rule.sublabelEn : rule.sublabelEs);
+
   const handleSelectCandidate = async (cand) => {
     if (activeCellIdx === null || checking || finished) return;
     setChecking(true);
@@ -3936,6 +4377,7 @@ function GridGame({
     const nextAttempts = attemptsLeft - 1;
     setAttemptsLeft(nextAttempts);
     setQuery('');
+    const pName = localizePokemonName(full, lang);
 
     if (isValid) {
       const nextCells = [...cells];
@@ -3944,7 +4386,9 @@ function GridGame({
       setActiveCellIdx(null);
       setFeedback({
         type: 'success',
-        text: `¡${full.name} encaja en ${rowRule.label} × ${colRule.label}!`,
+        text: isEn
+          ? `${pName} fits ${getRuleLabel(rowRule)} × ${getRuleLabel(colRule)}!`
+          : `¡${pName} encaja en ${getRuleLabel(rowRule)} × ${getRuleLabel(colRule)}!`,
       });
       const filledNow = nextCells.filter(Boolean).length;
       if (filledNow === 9 || nextAttempts <= 0) {
@@ -3954,14 +4398,21 @@ function GridGame({
       }
     } else {
       soundFx.error();
-      const failReason = !rowRule.check(full) && !colRule.check(full)
-        ? `no cumple ni ${rowRule.label} ni ${colRule.label}`
-        : !rowRule.check(full)
-        ? `no cumple "${rowRule.label}"`
-        : `no cumple "${colRule.label}"`;
+      const failReason =
+        !rowRule.check(full) && !colRule.check(full)
+          ? isEn
+            ? `matches neither ${getRuleLabel(rowRule)} nor ${getRuleLabel(colRule)}`
+            : `no cumple ni ${getRuleLabel(rowRule)} ni ${getRuleLabel(colRule)}`
+          : !rowRule.check(full)
+          ? isEn
+            ? `does not match "${getRuleLabel(rowRule)}"`
+            : `no cumple "${getRuleLabel(rowRule)}"`
+          : isEn
+          ? `does not match "${getRuleLabel(colRule)}"`
+          : `no cumple "${getRuleLabel(colRule)}"`;
       setFeedback({
         type: 'error',
-        text: `${full.name} ${failReason}.`,
+        text: `${pName} ${failReason}.`,
       });
       if (nextAttempts <= 0) {
         finishGame(cells, 0);
@@ -3973,14 +4424,16 @@ function GridGame({
     const filledCount = cells.filter(Boolean).length;
     const emojiRows = [0, 1, 2]
       .map((r) =>
-        [0, 1, 2]
-          .map((c) => (cells[r * 3 + c] ? '🟩' : '⬛'))
-          .join('')
+        [0, 1, 2].map((c) => (cells[r * 3 + c] ? '🟩' : '⬛')).join('')
       )
       .join('\n');
-    const text = `POKEPUZZLE (PUZZLEDEX) — POKÉGRID 3×3 (${
-      mode === 'daily' ? todayKey : 'Libre'
-    })\nCompletado: ${filledCount}/9\n\n${emojiRows}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
+    const text = isEn
+      ? `POKEPUZZLE (PUZZLEDEX) — POKÉGRID 3×3 (${
+          mode === 'daily' ? todayKey : 'Unlimited'
+        })\nScore: ${filledCount}/9\n\n${emojiRows}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
+      : `POKEPUZZLE (PUZZLEDEX) — POKÉGRID 3×3 (${
+          mode === 'daily' ? todayKey : 'Libre'
+        })\nCompletado: ${filledCount}/9\n\n${emojiRows}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -4008,7 +4461,7 @@ function GridGame({
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>Diario (1/día)</span>
+            <span>{isEn ? 'Daily (1/day)' : 'Diario (1/día)'}</span>
           </button>
           <button
             onClick={() => {
@@ -4023,13 +4476,14 @@ function GridGame({
             }`}
           >
             <InfinityIcon className="w-4 h-4" />
-            <span>Ilimitado</span>
+            <span>{isEn ? 'Unlimited' : 'Ilimitado'}</span>
           </button>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs font-black text-sky-300">
-            Intentos: <strong className="text-[#FACC15]">{attemptsLeft}</strong>
+            {isEn ? 'Guesses:' : 'Intentos:'}{' '}
+            <strong className="text-[#FACC15]">{attemptsLeft}</strong>
           </span>
           {mode === 'free' && (
             <button
@@ -4040,7 +4494,7 @@ function GridGame({
               className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300"
             >
               <RotateCcw className="w-4 h-4" />
-              <span>Nuevo Grid</span>
+              <span>{isEn ? 'New Grid' : 'Nuevo Grid'}</span>
             </button>
           )}
         </div>
@@ -4051,8 +4505,9 @@ function GridGame({
           PokéGrid 3×3
         </h2>
         <p className="text-xs sm:text-sm text-slate-300 mt-1">
-          Toca una casilla y elige un Pokémon (de los 1,025) que cumpla la fila
-          y la columna al mismo tiempo sin repetir.
+          {isEn
+            ? 'Tap a square and pick a unique Pokémon (out of 1,025) matching both the row and column.'
+            : 'Toca una casilla y elige un Pokémon (de los 1,025) que cumpla la fila y la columna al mismo tiempo sin repetir.'}
         </p>
       </div>
 
@@ -4071,7 +4526,6 @@ function GridGame({
       {/* TABLERO 3x3 */}
       <div className="w-full max-w-xl bg-[#091020] border border-slate-800 rounded-3xl p-3 sm:p-5 shadow-xl">
         <div className="grid grid-cols-4 gap-2 sm:gap-3 items-center">
-          {/* Esquina superior izquierda */}
           <div className="flex flex-col items-center justify-center p-2 text-center">
             <Sparkles className="w-5 h-5 text-[#FACC15] mb-1" />
             <span className="text-[11px] font-black text-slate-400">
@@ -4079,32 +4533,30 @@ function GridGame({
             </span>
           </div>
 
-          {/* Cabeceras de Columnas */}
           {grid.cols.map((col) => (
             <div
               key={col.id}
               className={`rounded-xl p-2 sm:p-2.5 text-center border ${col.badgeClass}`}
             >
               <div className="text-[10px] font-bold uppercase opacity-75">
-                {col.sublabel}
+                {getRuleSub(col)}
               </div>
               <div className="text-xs sm:text-sm font-black leading-tight">
-                {col.label}
+                {getRuleLabel(col)}
               </div>
             </div>
           ))}
 
-          {/* Filas + Celdas */}
           {grid.rows.map((row, rIdx) => (
             <React.Fragment key={row.id}>
               <div
                 className={`rounded-xl p-2 sm:p-2.5 text-center border h-full flex flex-col justify-center ${row.badgeClass}`}
               >
                 <div className="text-[10px] font-bold uppercase opacity-75">
-                  {row.sublabel}
+                  {getRuleSub(row)}
                 </div>
                 <div className="text-xs sm:text-sm font-black leading-tight">
-                  {row.label}
+                  {getRuleLabel(row)}
                 </div>
               </div>
 
@@ -4138,22 +4590,22 @@ function GridGame({
                       <>
                         <img
                           src={poke.spriteUrl}
-                          alt={poke.name}
+                          alt={localizePokemonName(poke, lang)}
                           className="w-12 h-12 sm:w-16 sm:h-16 object-contain"
                         />
                         <span className="text-[10px] sm:text-xs font-extrabold text-white truncate max-w-full">
-                          {poke.name}
+                          {localizePokemonName(poke, lang)}
                         </span>
                       </>
                     ) : finished && sample ? (
                       <>
                         <img
                           src={sample.spriteUrl}
-                          alt={sample.name}
+                          alt={localizePokemonName(sample, lang)}
                           className="w-11 h-11 sm:w-14 sm:h-14 object-contain opacity-45 grayscale"
                         />
                         <span className="text-[10px] font-bold text-slate-400 truncate max-w-full">
-                          Ej: {sample.name}
+                          {isEn ? 'Ex:' : 'Ej:'} {localizePokemonName(sample, lang)}
                         </span>
                       </>
                     ) : (
@@ -4169,7 +4621,6 @@ function GridGame({
         </div>
       </div>
 
-      {/* Modal / Barra de Búsqueda para la Casilla Activa */}
       {activeCellIdx !== null && !finished && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
@@ -4182,11 +4633,11 @@ function GridGame({
             <div className="flex items-center justify-between mb-3">
               <div>
                 <div className="text-[11px] font-bold uppercase text-slate-400">
-                  Cruce seleccionado
+                  {isEn ? 'Selected square' : 'Cruce seleccionado'}
                 </div>
                 <div className="text-sm sm:text-base font-black text-[#FACC15]">
-                  {grid.rows[Math.floor(activeCellIdx / 3)].label} ×{' '}
-                  {grid.cols[activeCellIdx % 3].label}
+                  {getRuleLabel(grid.rows[Math.floor(activeCellIdx / 3)])} ×{' '}
+                  {getRuleLabel(grid.cols[activeCellIdx % 3])}
                 </div>
               </div>
               <button
@@ -4210,7 +4661,11 @@ function GridGame({
                     handleSelectCandidate(suggestions[0]);
                   }
                 }}
-                placeholder="Buscar entre los 1,025 Pokémon..."
+                placeholder={
+                  isEn
+                    ? 'Search across all 1,025 Pokémon...'
+                    : 'Buscar entre los 1,025 Pokémon...'
+                }
                 className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#060a14] border-2 border-slate-700 focus:border-[#FACC15] text-sm font-bold text-white focus:outline-none"
               />
             </div>
@@ -4218,35 +4673,42 @@ function GridGame({
             {checking ? (
               <div className="py-6 flex items-center justify-center gap-2 text-sm text-sky-300 font-bold">
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Verificando en la Pokédex...</span>
+                <span>
+                  {isEn ? 'Checking Pokédex...' : 'Verificando en la Pokédex...'}
+                </span>
               </div>
             ) : (
               <div className="mt-2.5 max-h-64 overflow-y-auto space-y-1">
-                {suggestions.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => handleSelectCandidate(p)}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-left transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <img
-                        src={p.spriteUrl}
-                        alt={p.name}
-                        className="w-8 h-8 object-contain"
-                      />
-                      <span className="text-sm font-bold text-white">
-                        {p.name}
+                {suggestions.map((p) => {
+                  const pName = localizePokemonName(p, lang);
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => handleSelectCandidate(p)}
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-left transition-colors"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <img
+                          src={p.spriteUrl}
+                          alt={pName}
+                          className="w-8 h-8 object-contain"
+                        />
+                        <span className="text-sm font-bold text-white">
+                          {pName}
+                        </span>
+                      </div>
+                      <span className="text-xs font-bold text-slate-400">
+                        #{p.id} • Gen {p.generation}
                       </span>
-                    </div>
-                    <span className="text-xs font-bold text-slate-400">
-                      #{p.id} • Gen {p.generation}
-                    </span>
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
                 {query.trim().length > 0 && suggestions.length === 0 && (
                   <div className="text-center py-4 text-xs text-slate-400">
-                    No se encontraron coincidencias disponibles.
+                    {isEn
+                      ? 'No available matches found.'
+                      : 'No se encontraron coincidencias disponibles.'}
                   </div>
                 )}
               </div>
@@ -4259,16 +4721,24 @@ function GridGame({
         <div className="w-full max-w-xl mt-5 p-5 rounded-2xl bg-[#0e1629] border border-slate-700 text-center space-y-3 animate-popIn">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs font-black text-[#FACC15]">
             <Trophy className="w-4 h-4" />
-            <span>COMPLETASTE {filledCount} DE 9 CASILLAS</span>
+            <span>
+              {isEn
+                ? `YOU COMPLETED ${filledCount} OF 9 SQUARES`
+                : `COMPLETASTE ${filledCount} DE 9 CASILLAS`}
+            </span>
           </div>
           <h3 className="text-lg sm:text-xl font-black text-white">
             {filledCount === 9
-              ? '¡PokéGrid perfecto!'
+              ? isEn
+                ? 'Perfect PokéGrid!'
+                : '¡PokéGrid perfecto!'
+              : isEn
+              ? 'Showing valid examples in missed squares.'
               : 'Mostrando ejemplos válidos en las casillas vacías.'}
           </h3>
           {mode === 'daily' && dailyLock && (
             <div>
-              <NextDailyCountdown countdown={countdown} />
+              <NextDailyCountdown countdown={countdown} lang={lang} />
             </div>
           )}
           <div className="flex flex-wrap justify-center gap-2.5 pt-1">
@@ -4277,7 +4747,15 @@ function GridGame({
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-extrabold text-sm"
             >
               <Share2 className="w-4 h-4" />
-              <span>{copied ? '¡Copiado!' : 'Compartir'}</span>
+              <span>
+                {copied
+                  ? isEn
+                    ? 'Copied!'
+                    : '¡Copiado!'
+                  : isEn
+                  ? 'Share'
+                  : 'Compartir'}
+              </span>
             </button>
             <button
               onClick={() => {
@@ -4287,7 +4765,7 @@ function GridGame({
               }}
               className="px-4 py-2.5 rounded-xl bg-[#4ADE80] hover:bg-emerald-300 text-slate-950 font-extrabold text-sm"
             >
-              Jugar otro Grid
+              {isEn ? 'Play Another Grid' : 'Jugar otro Grid'}
             </button>
           </div>
         </div>
@@ -4361,7 +4839,9 @@ function ImpostorGame({
   todayKey,
   countdown,
   onDailyUpdate,
+  lang = 'es',
 }) {
+  const isEn = lang === 'en';
   const [mode, setMode] = useState('daily');
   const [hideRule, setHideRule] = useState(false);
   const [dailyLock, setDailyLock] = useState(() =>
@@ -4405,11 +4885,8 @@ function ImpostorGame({
     setPickedId(id);
     const isCorrect = id === currentRound.impostorId;
 
-    if (isCorrect) {
-      soundFx.success();
-    } else {
-      soundFx.error();
-    }
+    if (isCorrect) soundFx.success();
+    else soundFx.error();
 
     if (mode === 'free') {
       setFreeStreak((prev) => (isCorrect ? prev + 1 : 0));
@@ -4460,7 +4937,9 @@ function ImpostorGame({
   const handleShare = async () => {
     const emojis = dailyResults.map((ok) => (ok ? '🟩' : '🟥')).join('');
     const total = dailyResults.filter(Boolean).length;
-    const text = `POKEPUZZLE (PUZZLEDEX) — IMPOSTOR (${todayKey})\nAciertos: ${total}/${DAILY_ROUNDS}\n\n${emojis}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
+    const text = isEn
+      ? `POKEPUZZLE (PUZZLEDEX) — IMPOSTOR (${todayKey})\nScore: ${total}/${DAILY_ROUNDS}\n\n${emojis}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
+      : `POKEPUZZLE (PUZZLEDEX) — IMPOSTOR (${todayKey})\nAciertos: ${total}/${DAILY_ROUNDS}\n\n${emojis}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -4488,7 +4967,7 @@ function ImpostorGame({
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>Diario (5 rondas)</span>
+            <span>{isEn ? 'Daily (5 rounds)' : 'Diario (5 rondas)'}</span>
           </button>
           <button
             onClick={() => {
@@ -4502,7 +4981,7 @@ function ImpostorGame({
             }`}
           >
             <InfinityIcon className="w-4 h-4" />
-            <span>Racha Infinita</span>
+            <span>{isEn ? 'Endless Streak' : 'Racha Infinita'}</span>
           </button>
         </div>
 
@@ -4518,13 +4997,25 @@ function ImpostorGame({
                 : 'bg-slate-900 border-slate-700 text-slate-300'
             }`}
           >
-            {hideRule ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-            <span>{hideRule ? 'Regla Oculta' : 'Ver Regla'}</span>
+            {hideRule ? (
+              <EyeOff className="w-3.5 h-3.5" />
+            ) : (
+              <Eye className="w-3.5 h-3.5" />
+            )}
+            <span>
+              {hideRule
+                ? isEn
+                  ? 'Hidden Rule'
+                  : 'Regla Oculta'
+                : isEn
+                ? 'Show Rule'
+                : 'Ver Regla'}
+            </span>
           </button>
 
           {mode === 'free' && (
             <span className="px-3 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-xs font-black text-emerald-300">
-              Racha: {freeStreak}
+              {isEn ? 'Streak:' : 'Racha:'} {freeStreak}
             </span>
           )}
         </div>
@@ -4532,16 +5023,25 @@ function ImpostorGame({
 
       <div className="text-center mb-5">
         <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">
-          Encuentra al Impostor
+          {isEn ? 'Spot the Impostor' : 'Encuentra al Impostor'}
         </h2>
         <p className="text-xs sm:text-sm text-slate-300 mt-1">
-          4 Pokémon comparten la misma regla y{' '}
-          <strong className="text-rose-400">1 es el Impostor</strong> que no
-          encaja. Descúbrelo.
+          {isEn ? (
+            <>
+              4 Pokémon share the exact same rule and{' '}
+              <strong className="text-rose-400">1 is the Impostor</strong> that
+              does not fit. Catch them!
+            </>
+          ) : (
+            <>
+              4 Pokémon comparten la misma regla y{' '}
+              <strong className="text-rose-400">1 es el Impostor</strong> que no
+              encaja. Descúbrelo.
+            </>
+          )}
         </p>
       </div>
 
-      {/* Progreso de rondas diarias */}
       {mode === 'daily' && (
         <div className="flex items-center gap-2 mb-5">
           {Array.from({ length: DAILY_ROUNDS }).map((_, i) => {
@@ -4570,19 +5070,27 @@ function ImpostorGame({
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-xs sm:text-sm font-black text-[#FACC15]">
             <Trophy className="w-4 h-4" />
             <span>
-              DESENMASCARASTE {dailyScoreCount} DE {DAILY_ROUNDS} IMPOSTORES
+              {isEn
+                ? `YOU CAUGHT ${dailyScoreCount} OF ${DAILY_ROUNDS} IMPOSTORS`
+                : `DESENMASCARASTE ${dailyScoreCount} DE ${DAILY_ROUNDS} IMPOSTORES`}
             </span>
           </div>
           <h3 className="text-xl sm:text-2xl font-black text-white">
             {dailyScoreCount === 5
-              ? '¡Detective Pokémon impecable!'
+              ? isEn
+                ? 'Flawless Pokémon Detective!'
+                : '¡Detective Pokémon impecable!'
               : dailyScoreCount >= 3
-              ? '¡Buen ojo de entrenador!'
+              ? isEn
+                ? 'Sharp Trainer Eye!'
+                : '¡Buen ojo de entrenador!'
+              : isEn
+              ? 'The impostors slipped away today.'
               : 'Los impostores se escaparon hoy.'}
           </h3>
           {dailyLock && (
             <div>
-              <NextDailyCountdown countdown={countdown} />
+              <NextDailyCountdown countdown={countdown} lang={lang} />
             </div>
           )}
           <div className="flex flex-wrap justify-center gap-3 pt-1">
@@ -4591,7 +5099,15 @@ function ImpostorGame({
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-extrabold text-sm"
             >
               <Share2 className="w-4 h-4" />
-              <span>{copied ? '¡Copiado!' : 'Compartir resultado'}</span>
+              <span>
+                {copied
+                  ? isEn
+                    ? 'Copied!'
+                    : '¡Copiado!'
+                  : isEn
+                  ? 'Share result'
+                  : 'Compartir resultado'}
+              </span>
             </button>
             <button
               onClick={() => {
@@ -4600,14 +5116,13 @@ function ImpostorGame({
               }}
               className="px-4 py-2.5 rounded-xl bg-[#4ADE80] hover:bg-emerald-300 text-slate-950 font-extrabold text-sm"
             >
-              Jugar Racha Infinita
+              {isEn ? 'Play Endless Streak' : 'Jugar Racha Infinita'}
             </button>
           </div>
         </div>
       ) : (
         currentRound && (
           <div className="w-full space-y-5">
-            {/* Banner de la Regla */}
             <div className="w-full rounded-2xl bg-[#0c1528] border border-slate-700/90 p-4 sm:p-5 text-center shadow-lg">
               <div className="flex items-center justify-center gap-2 mb-1.5">
                 <span
@@ -4615,11 +5130,13 @@ function ImpostorGame({
                     DIFFICULTY_META[currentRound.rule.difficulty].bg
                   } ${DIFFICULTY_META[currentRound.rule.difficulty].text}`}
                 >
-                  {DIFFICULTY_META[currentRound.rule.difficulty].label}
+                  {isEn
+                    ? DIFFICULTY_META[currentRound.rule.difficulty].labelEn
+                    : DIFFICULTY_META[currentRound.rule.difficulty].label}
                 </span>
                 {mode === 'daily' && (
                   <span className="text-xs font-bold text-slate-400">
-                    Ronda {roundIdx + 1} / {DAILY_ROUNDS}
+                    {isEn ? 'Round' : 'Ronda'} {roundIdx + 1} / {DAILY_ROUNDS}
                   </span>
                 )}
               </div>
@@ -4627,20 +5144,24 @@ function ImpostorGame({
               {hideRule && pickedId === null ? (
                 <div className="inline-flex items-center gap-2 text-base sm:text-lg font-black text-purple-300 mt-1">
                   <ShieldAlert className="w-5 h-5" />
-                  <span>REGLA OCULTA — Deduce cuál no encaja</span>
+                  <span>
+                    {isEn
+                      ? 'HIDDEN RULE — Deduce the odd one out'
+                      : 'REGLA OCULTA — Deduce cuál no encaja'}
+                  </span>
                 </div>
               ) : (
                 <h3 className="text-lg sm:text-xl font-black text-white mt-1">
-                  “{currentRound.rule.title}”
+                  “{localizeCategoryTitle(currentRound.rule, lang)}”
                 </h3>
               )}
             </div>
 
-            {/* 5 Candidatos */}
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {currentRound.candidates.map((id) => {
                 const p = PokemonRepository.byId[id];
                 if (!p) return null;
+                const pName = localizePokemonName(p, lang);
                 const isImpostor = id === currentRound.impostorId;
                 const isPicked = pickedId === id;
                 const revealed = pickedId !== null;
@@ -4654,7 +5175,8 @@ function ImpostorGame({
                   } else if (isPicked) {
                     cardStyle = 'bg-amber-950/60 border-amber-500';
                   } else {
-                    cardStyle = 'bg-emerald-950/35 border-emerald-500/40 opacity-85';
+                    cardStyle =
+                      'bg-emerald-950/35 border-emerald-500/40 opacity-85';
                   }
                 }
 
@@ -4681,13 +5203,13 @@ function ImpostorGame({
 
                     <img
                       src={p.spriteUrl}
-                      alt={p.name}
+                      alt={pName}
                       className="w-20 h-20 object-contain my-1.5"
                     />
 
                     <div className="text-center w-full">
                       <div className="text-xs sm:text-sm font-black text-white uppercase truncate">
-                        {p.name}
+                        {pName}
                       </div>
                       {revealed && (
                         <div
@@ -4697,7 +5219,11 @@ function ImpostorGame({
                               : 'bg-emerald-500/20 text-emerald-300'
                           }`}
                         >
-                          {isImpostor ? 'IMPOSTOR' : 'ENCAJA ✓'}
+                          {isImpostor
+                            ? 'IMPOSTOR'
+                            : isEn
+                            ? 'FITS ✓'
+                            : 'ENCAJA ✓'}
                         </div>
                       )}
                     </div>
@@ -4717,13 +5243,24 @@ function ImpostorGame({
                     }`}
                   >
                     {pickedId === currentRound.impostorId
-                      ? '¡Exacto! Atrapaste al Impostor.'
-                      : `Fallaste. El Impostor era ${
-                          PokemonRepository.byId[currentRound.impostorId]?.name
-                        }.`}
+                      ? isEn
+                        ? 'Spot on! You caught the Impostor.'
+                        : '¡Exacto! Atrapaste al Impostor.'
+                      : isEn
+                      ? `Missed! The Impostor was ${localizePokemonName(
+                          PokemonRepository.byId[currentRound.impostorId],
+                          lang
+                        )}.`
+                      : `Fallaste. El Impostor era ${localizePokemonName(
+                          PokemonRepository.byId[currentRound.impostorId],
+                          lang
+                        )}.`}
                   </div>
                   <div className="text-xs text-slate-300 mt-0.5">
-                    Regla: <strong>{currentRound.rule.title}</strong>
+                    {isEn ? 'Rule:' : 'Regla:'}{' '}
+                    <strong>
+                      {localizeCategoryTitle(currentRound.rule, lang)}
+                    </strong>
                   </div>
                 </div>
                 <button
@@ -4732,7 +5269,11 @@ function ImpostorGame({
                 >
                   <span>
                     {mode === 'daily' && roundIdx + 1 === DAILY_ROUNDS
-                      ? 'Ver Resumen'
+                      ? isEn
+                        ? 'View Summary'
+                        : 'Ver Resumen'
+                      : isEn
+                      ? 'Next Round'
                       : 'Siguiente Ronda'}
                   </span>
                   <ArrowRight className="w-4 h-4" />
@@ -4749,128 +5290,217 @@ function ImpostorGame({
 // ============================================================================
 // components/SquadGame.jsx
 // ============================================================================
-function generateSquadChallenge(seedStr = null) {
+function generateSquadChallenge(seedStr = null, lang = 'es') {
+  const isEn = lang === 'en';
   const rand = seedStr ? createSeededRandom(seedStr) : Math.random;
-
   const pick = (arr) => arr[Math.floor(rand() * arr.length)];
 
-  const targetType1 = pick(['Dragón', 'Acero', 'Hada', 'Fantasma', 'Fuego', 'Agua', 'Planta', 'Eléctrico', 'Psíquico', 'Siniestro']);
-  const targetType2 = pick(ALL_TYPES_ES.filter((t) => t !== targetType1 && ['Lucha', 'Tierra', 'Volador', 'Roca', 'Hielo', 'Veneno', 'Bicho', 'Normal'].includes(t)));
+  const targetType1 = pick([
+    'Dragón',
+    'Acero',
+    'Hada',
+    'Fantasma',
+    'Fuego',
+    'Agua',
+    'Planta',
+    'Eléctrico',
+    'Psíquico',
+    'Siniestro',
+  ]);
+  const targetType2 = pick(
+    ALL_TYPES_ES.filter(
+      (t) =>
+        t !== targetType1 &&
+        [
+          'Lucha',
+          'Tierra',
+          'Volador',
+          'Roca',
+          'Hielo',
+          'Veneno',
+          'Bicho',
+          'Normal',
+        ].includes(t)
+    )
+  );
   const targetGenObj = pick(GENERATION_RANGES);
 
   const budgetChoices = [
     {
       id: 'bst_cap_3000',
-      label: 'Suma total de stats del equipo ≤ 3,000',
+      label: isEn
+        ? 'Team Base Stat Total ≤ 3,000'
+        : 'Suma total de stats del equipo ≤ 3,000',
       check: (team) =>
         team.length === 6 &&
         team.reduce((a, p) => a + p.totalStats, 0) <= 3000,
-      progress: (team) => `${team.reduce((a, p) => a + p.totalStats, 0)} / 3000`,
+      progress: (team) =>
+        `${team.reduce((a, p) => a + p.totalStats, 0)} / 3000`,
     },
     {
       id: 'bst_min_3300',
-      label: 'Suma total de stats del equipo ≥ 3,300',
+      label: isEn
+        ? 'Team Base Stat Total ≥ 3,300'
+        : 'Suma total de stats del equipo ≥ 3,300',
       check: (team) =>
         team.length === 6 &&
         team.reduce((a, p) => a + p.totalStats, 0) >= 3300,
-      progress: (team) => `${team.reduce((a, p) => a + p.totalStats, 0)} / 3300+`,
+      progress: (team) =>
+        `${team.reduce((a, p) => a + p.totalStats, 0)} / 3300+`,
     },
     {
       id: 'bst_mid',
-      label: 'Suma total de stats entre 2,800 y 3,200',
+      label: isEn
+        ? 'Team Base Stat Total between 2,800 and 3,200'
+        : 'Suma total de stats entre 2,800 y 3,200',
       check: (team) => {
         const s = team.reduce((a, p) => a + p.totalStats, 0);
         return team.length === 6 && s >= 2800 && s <= 3200;
       },
-      progress: (team) => `${team.reduce((a, p) => a + p.totalStats, 0)} (2800–3200)`,
+      progress: (team) =>
+        `${team.reduce((a, p) => a + p.totalStats, 0)} (2800–3200)`,
     },
   ];
 
   const diversityChoices = [
     {
       id: 'unique_gens_5',
-      label: 'Al menos 5 generaciones distintas',
+      label: isEn
+        ? 'At least 5 different generations'
+        : 'Al menos 5 generaciones distintas',
       check: (team) => new Set(team.map((p) => p.generation)).size >= 5,
       progress: (team) => `${new Set(team.map((p) => p.generation)).size}/5 gens`,
     },
     {
       id: 'unique_types_8',
-      label: 'Cubrir al menos 8 tipos distintos en el equipo',
+      label: isEn
+        ? 'Cover at least 8 different types'
+        : 'Cubrir al menos 8 tipos distintos en el equipo',
       check: (team) => new Set(team.flatMap((p) => p.types)).size >= 8,
-      progress: (team) => `${new Set(team.flatMap((p) => p.types)).size}/8 tipos`,
+      progress: (team) =>
+        `${new Set(team.flatMap((p) => p.types)).size}/8 ${
+          isEn ? 'types' : 'tipos'
+        }`,
     },
     {
       id: 'no_dup_primary',
-      label: 'Sin repetir tipo primario (6 distintos)',
+      label: isEn
+        ? 'No repeated primary types (6 unique)'
+        : 'Sin repetir tipo primario (6 distintos)',
       check: (team) =>
         team.length === 6 && new Set(team.map((p) => p.type1)).size === 6,
-      progress: (team) => `${new Set(team.map((p) => p.type1)).size}/6 primarios`,
+      progress: (team) =>
+        `${new Set(team.map((p) => p.type1)).size}/6 ${
+          isEn ? 'primary' : 'primarios'
+        }`,
     },
   ];
 
   const specialChoices = [
     {
       id: 'no_legendary',
-      label: 'Sin Pokémon Legendarios ni Singulares',
+      label: isEn
+        ? 'No Legendary or Mythical Pokémon'
+        : 'Sin Pokémon Legendarios ni Singulares',
       check: (team) =>
         team.length === 6 &&
         team.every((p) => !LEGENDARY_OR_MYTHICAL_IDS.has(p.id)),
       progress: (team) =>
         team.some((p) => LEGENDARY_OR_MYTHICAL_IDS.has(p.id))
-          ? 'Hay legendario'
+          ? isEn
+            ? 'Has legendary'
+            : 'Hay legendario'
+          : isEn
+          ? '0 legendaries'
           : '0 legendarios',
     },
     {
       id: 'one_starter',
-      label: 'Incluir al menos 1 Pokémon Inicial',
+      label: isEn
+        ? 'Include at least 1 Starter Pokémon'
+        : 'Incluir al menos 1 Pokémon Inicial',
       check: (team) => team.some((p) => STARTER_IDS.has(p.id)),
       progress: (team) =>
-        `${team.filter((p) => STARTER_IDS.has(p.id)).length}/1+ inicial`,
+        `${team.filter((p) => STARTER_IDS.has(p.id)).length}/1+ ${
+          isEn ? 'starter' : 'inicial'
+        }`,
     },
     {
       id: 'two_fast',
-      label: 'Al menos 2 Pokémon con Velocidad ≥ 100',
+      label: isEn
+        ? 'At least 2 Pokémon with Speed ≥ 100'
+        : 'Al menos 2 Pokémon con Velocidad ≥ 100',
       check: (team) => team.filter((p) => p.stats.spe >= 100).length >= 2,
       progress: (team) =>
-        `${team.filter((p) => p.stats.spe >= 100).length}/2 rápidos`,
+        `${team.filter((p) => p.stats.spe >= 100).length}/2 ${
+          isEn ? 'fast' : 'rápidos'
+        }`,
     },
     {
       id: 'heavy_team',
-      label: 'Peso total del equipo ≥ 450 kg',
+      label: isEn
+        ? 'Total team weight ≥ 450 kg'
+        : 'Peso total del equipo ≥ 450 kg',
       check: (team) => team.reduce((a, p) => a + p.weight, 0) >= 450,
       progress: (team) =>
         `${team.reduce((a, p) => a + p.weight, 0).toFixed(1)} / 450 kg`,
     },
     {
       id: 'two_monotype',
-      label: 'Al menos 2 Pokémon de un solo tipo (Monotipo)',
+      label: isEn
+        ? 'At least 2 Monotype Pokémon (single type)'
+        : 'Al menos 2 Pokémon de un solo tipo (Monotipo)',
       check: (team) => team.filter((p) => p.types.length === 1).length >= 2,
       progress: (team) =>
-        `${team.filter((p) => p.types.length === 1).length}/2 monotipos`,
+        `${team.filter((p) => p.types.length === 1).length}/2 ${
+          isEn ? 'monotype' : 'monotipos'
+        }`,
     },
   ];
+
+  const t1Disp = localizeType(targetType1, lang);
+  const t2Disp = localizeType(targetType2, lang);
+  const genDisp = localizeGenName(targetGenObj, lang);
 
   return [
     {
       id: `req_type_${targetType1}`,
-      label: `Incluir al menos 1 Pokémon de tipo ${targetType1}`,
+      label: isEn
+        ? `Include at least 1 ${t1Disp}-type Pokémon`
+        : `Incluir al menos 1 Pokémon de tipo ${t1Disp}`,
       check: (team) => team.some((p) => p.types.includes(targetType1)),
       progress: (team) =>
-        team.some((p) => p.types.includes(targetType1)) ? 'Cumplido' : '0/1',
+        team.some((p) => p.types.includes(targetType1))
+          ? isEn
+            ? 'Done'
+            : 'Cumplido'
+          : '0/1',
     },
     {
       id: `req_type_${targetType2}`,
-      label: `Incluir al menos 1 Pokémon de tipo ${targetType2}`,
+      label: isEn
+        ? `Include at least 1 ${t2Disp}-type Pokémon`
+        : `Incluir al menos 1 Pokémon de tipo ${t2Disp}`,
       check: (team) => team.some((p) => p.types.includes(targetType2)),
       progress: (team) =>
-        team.some((p) => p.types.includes(targetType2)) ? 'Cumplido' : '0/1',
+        team.some((p) => p.types.includes(targetType2))
+          ? isEn
+            ? 'Done'
+            : 'Cumplido'
+          : '0/1',
     },
     {
       id: `req_gen_${targetGenObj.gen}`,
-      label: `Incluir al menos 1 Pokémon de ${targetGenObj.name}`,
+      label: isEn
+        ? `Include at least 1 Pokémon from ${genDisp}`
+        : `Incluir al menos 1 Pokémon de ${genDisp}`,
       check: (team) => team.some((p) => p.generation === targetGenObj.gen),
       progress: (team) =>
-        team.some((p) => p.generation === targetGenObj.gen) ? 'Cumplido' : '0/1',
+        team.some((p) => p.generation === targetGenObj.gen)
+          ? isEn
+            ? 'Done'
+            : 'Cumplido'
+          : '0/1',
     },
     pick(diversityChoices),
     pick(budgetChoices),
@@ -4883,7 +5513,9 @@ function SquadGame({
   todayKey,
   countdown,
   onDailyUpdate,
+  lang = 'es',
 }) {
+  const isEn = lang === 'en';
   const [mode, setMode] = useState('daily');
   const [freeSeed, setFreeSeed] = useState(() => Date.now());
   const [dailyLock, setDailyLock] = useState(() =>
@@ -4897,9 +5529,9 @@ function SquadGame({
 
   const rules = useMemo(() => {
     return mode === 'daily'
-      ? generateSquadChallenge(`puzzledex-squad-daily-${todayKey}`)
-      : generateSquadChallenge(`puzzledex-squad-free-${freeSeed}`);
-  }, [mode, todayKey, freeSeed]);
+      ? generateSquadChallenge(`puzzledex-squad-daily-${todayKey}`, lang)
+      : generateSquadChallenge(`puzzledex-squad-free-${freeSeed}`, lang);
+  }, [mode, todayKey, freeSeed, lang]);
 
   useEffect(() => {
     PokemonRepository.loadSpeciesNamesIndex();
@@ -4932,7 +5564,8 @@ function SquadGame({
   }, [query, excludeIds, submitted, team.length]);
 
   const ruleStatuses = useMemo(
-    () => rules.map((r) => ({ ...r, passed: r.check(team), prog: r.progress(team) })),
+    () =>
+      rules.map((r) => ({ ...r, passed: r.check(team), prog: r.progress(team) })),
     [rules, team]
   );
 
@@ -4981,10 +5614,14 @@ function SquadGame({
   };
 
   const handleShare = async () => {
-    const names = team.map((p) => p.name).join(' • ');
-    const text = `POKEPUZZLE (PUZZLEDEX) — EQUIPO DE 6 (${
-      mode === 'daily' ? todayKey : 'Libre'
-    })\n6/6 Condiciones cumplidas ✅\nMi equipo: ${names}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
+    const names = team.map((p) => localizePokemonName(p, lang)).join(' • ');
+    const text = isEn
+      ? `POKEPUZZLE (PUZZLEDEX) — SQUAD OF 6 (${
+          mode === 'daily' ? todayKey : 'Unlimited'
+        })\n6/6 Rules completed ✅\nMy team: ${names}\n\n🎮 Play today's daily puzzle free:\n${getShareSiteUrl()}`
+      : `POKEPUZZLE (PUZZLEDEX) — EQUIPO DE 6 (${
+          mode === 'daily' ? todayKey : 'Libre'
+        })\n6/6 Condiciones cumplidas ✅\nMi equipo: ${names}\n\n🎮 Juega gratis hoy:\n${getShareSiteUrl()}`;
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -5010,7 +5647,7 @@ function SquadGame({
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>Diario (1/día)</span>
+            <span>{isEn ? 'Daily (1/day)' : 'Diario (1/día)'}</span>
           </button>
           <button
             onClick={() => {
@@ -5025,7 +5662,7 @@ function SquadGame({
             }`}
           >
             <InfinityIcon className="w-4 h-4" />
-            <span>Ilimitado</span>
+            <span>{isEn ? 'Unlimited' : 'Ilimitado'}</span>
           </button>
         </div>
 
@@ -5038,22 +5675,22 @@ function SquadGame({
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-emerald-300"
           >
             <RotateCcw className="w-4 h-4" />
-            <span>Nuevas Reglas</span>
+            <span>{isEn ? 'New Rules' : 'Nuevas Reglas'}</span>
           </button>
         )}
       </div>
 
       <div className="text-center mb-5">
         <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">
-          Arma tu Equipo de 6
+          {isEn ? 'Build Your Squad of 6' : 'Arma tu Equipo de 6'}
         </h2>
         <p className="text-xs sm:text-sm text-slate-300 mt-1">
-          Elige 6 Pokémon distintos entre los 1,025 para cumplir las 6
-          condiciones simultáneamente.
+          {isEn
+            ? 'Pick 6 unique Pokémon out of 1,025 that satisfy all 6 constraints at once.'
+            : 'Elige 6 Pokémon distintos entre los 1,025 para cumplir las 6 condiciones simultáneamente.'}
         </p>
       </div>
 
-      {/* Checklist de 6 Reglas */}
       <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
         {ruleStatuses.map((r) => (
           <div
@@ -5087,7 +5724,6 @@ function SquadGame({
         ))}
       </div>
 
-      {/* Buscador */}
       {!submitted && team.length < 6 && (
         <div className="relative w-full max-w-md mb-5">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-4" />
@@ -5101,7 +5737,11 @@ function SquadGame({
                 handleAddPokemon(suggestions[0]);
               }
             }}
-            placeholder={`Añadir Pokémon (${team.length}/6)...`}
+            placeholder={
+              isEn
+                ? `Add Pokémon (${team.length}/6)...`
+                : `Añadir Pokémon (${team.length}/6)...`
+            }
             className="w-full pl-10 pr-4 py-3.5 rounded-xl bg-[#0e172a] border-2 border-slate-700 focus:border-[#FACC15] text-sm font-bold text-white focus:outline-none"
           />
           {loadingAdd && (
@@ -5109,37 +5749,40 @@ function SquadGame({
           )}
           {suggestions.length > 0 && (
             <div className="absolute z-20 w-full mt-1.5 rounded-xl bg-[#0f192e] border border-slate-700 shadow-2xl overflow-hidden">
-              {suggestions.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => handleAddPokemon(p)}
-                  className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-slate-800 text-left border-b border-slate-800 last:border-none"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <img
-                      src={p.spriteUrl}
-                      alt={p.name}
-                      className="w-8 h-8 object-contain"
-                    />
-                    <span className="text-sm font-bold text-white">
-                      {p.name}
+              {suggestions.map((p) => {
+                const pName = localizePokemonName(p, lang);
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => handleAddPokemon(p)}
+                    className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-slate-800 text-left border-b border-slate-800 last:border-none"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <img
+                        src={p.spriteUrl}
+                        alt={pName}
+                        className="w-8 h-8 object-contain"
+                      />
+                      <span className="text-sm font-bold text-white">
+                        {pName}
+                      </span>
+                    </div>
+                    <span className="text-xs font-bold text-slate-400">
+                      #{p.id} • Gen {p.generation}
                     </span>
-                  </div>
-                  <span className="text-xs font-bold text-slate-400">
-                    #{p.id} • Gen {p.generation}
-                  </span>
-                </button>
-              ))}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>
       )}
 
-      {/* 6 Espacios de Equipo */}
       <div className="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-5">
         {Array.from({ length: 6 }).map((_, idx) => {
           const p = team[idx];
+          const pName = p ? localizePokemonName(p, lang) : '';
           return (
             <div
               key={idx}
@@ -5162,17 +5805,17 @@ function SquadGame({
                   )}
                   <img
                     src={p.spriteUrl}
-                    alt={p.name}
+                    alt={pName}
                     className="w-16 h-16 object-contain"
                   />
                   <div className="text-xs sm:text-sm font-black text-white truncate max-w-full mt-1">
-                    {p.name}
+                    {pName}
                   </div>
                   <div className="text-[10px] font-bold text-sky-300">
-                    {p.types.join(' / ')}
+                    {p.types.map((t) => localizeType(t, lang)).join(' / ')}
                   </div>
                   <div className="text-[10px] text-slate-400 mt-0.5">
-                    G{p.generation} • {p.totalStats} pts
+                    G{p.generation} • {p.totalStats} {isEn ? 'BST' : 'pts'}
                   </div>
                 </>
               ) : (
@@ -5197,17 +5840,23 @@ function SquadGame({
           }`}
         >
           <ShieldCheck className="w-5 h-5" />
-          <span>Registrar Equipo Campeón</span>
+          <span>
+            {isEn ? 'Lock In Champion Squad' : 'Registrar Equipo Campeón'}
+          </span>
         </button>
       ) : (
         <div className="w-full p-5 rounded-2xl bg-emerald-950/40 border border-emerald-500/50 text-center space-y-3 animate-popIn">
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-900 border border-emerald-500/40 text-xs font-black text-emerald-300">
             <Trophy className="w-4 h-4 text-[#FACC15]" />
-            <span>¡EQUIPO COMPLETADO CON ÉXITO!</span>
+            <span>
+              {isEn
+                ? 'CHAMPION SQUAD COMPLETED!'
+                : '¡EQUIPO COMPLETADO CON ÉXITO!'}
+            </span>
           </div>
           {mode === 'daily' && dailyLock && (
             <div>
-              <NextDailyCountdown countdown={countdown} />
+              <NextDailyCountdown countdown={countdown} lang={lang} />
             </div>
           )}
           <div className="flex flex-wrap justify-center gap-2.5 pt-1">
@@ -5216,7 +5865,15 @@ function SquadGame({
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-extrabold text-sm"
             >
               <Share2 className="w-4 h-4" />
-              <span>{copied ? '¡Copiado!' : 'Compartir Equipo'}</span>
+              <span>
+                {copied
+                  ? isEn
+                    ? 'Copied!'
+                    : '¡Copiado!'
+                  : isEn
+                  ? 'Share Squad'
+                  : 'Compartir Equipo'}
+              </span>
             </button>
             <button
               onClick={() => {
@@ -5226,7 +5883,7 @@ function SquadGame({
               }}
               className="px-4 py-2.5 rounded-xl bg-[#4ADE80] hover:bg-emerald-300 text-slate-950 font-extrabold text-sm"
             >
-              Armar otro Equipo
+              {isEn ? 'Build Another Squad' : 'Armar otro Equipo'}
             </button>
           </div>
         </div>
@@ -5241,11 +5898,16 @@ function SquadGame({
 const HUB_GAMES = [
   {
     id: 'connections',
-    title: 'Connections',
-    shortName: 'Connections',
-    subtitle:
+    titleEs: 'Connections',
+    titleEn: 'Connections',
+    shortEs: 'Connections',
+    shortEn: 'Connections',
+    subtitleEs:
       'Agrupa 16 Pokémon de las 9 generaciones en 4 categorías secretas (88+ reglas).',
-    badge: 'DIARIO',
+    subtitleEn:
+      'Group 16 Pokémon across all 9 generations into 4 secret categories (88+ rules).',
+    badgeEs: 'DIARIO',
+    badgeEn: 'DAILY',
     badgeColor: 'bg-[#FACC15] text-slate-950',
     accentBorder: 'hover:border-[#FACC15]',
     renderPreview: () => (
@@ -5276,22 +5938,29 @@ const HUB_GAMES = [
   },
   {
     id: 'statdle',
-    title: 'Statdle',
-    shortName: 'Statdle',
-    subtitle:
+    titleEs: 'Statdle',
+    titleEn: 'Statdle',
+    subtitleEs:
       'Adivina el Pokémon oculto entre las 1,025 especies con pistas y silueta.',
-    badge: 'DIARIO',
+    subtitleEn:
+      'Guess the mystery Pokémon out of 1,025 species with stat clues & silhouette.',
+    shortEs: 'Statdle',
+    shortEn: 'Statdle',
+    badgeEs: 'DIARIO',
+    badgeEn: 'DAILY',
     badgeColor: 'bg-[#4ADE80] text-slate-950',
     accentBorder: 'hover:border-[#4ADE80]',
-    renderPreview: () => (
+    renderPreview: (lang) => (
       <div className="w-44 mx-auto space-y-1.5">
         <div className="flex items-center justify-between bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5">
           <span className="text-xs font-black text-white">KORAIDON</span>
-          <span className="text-xs font-bold text-amber-400">Stats 670</span>
+          <span className="text-xs font-bold text-amber-400">
+            {lang === 'en' ? 'BST 670' : 'Stats 670'}
+          </span>
         </div>
         <div className="grid grid-cols-3 gap-1 text-[10px] font-extrabold text-center">
           <div className="bg-emerald-500/30 border border-emerald-400 text-emerald-200 rounded py-1">
-            LUCHA
+            {lang === 'en' ? 'FIGHT' : 'LUCHA'}
           </div>
           <div className="bg-amber-500/30 border border-amber-400 text-amber-200 rounded py-1">
             2.5m ↑
@@ -5305,11 +5974,16 @@ const HUB_GAMES = [
   },
   {
     id: 'pyramid',
-    title: 'Pirámide',
-    shortName: 'Pirámide',
-    subtitle:
+    titleEs: 'Pirámide',
+    titleEn: 'Pyramid',
+    shortEs: 'Pirámide',
+    shortEn: 'Pyramid',
+    subtitleEs:
       'Ordena 10 Pokémon de mayor (#1) a menor (#10) por suma total o stat clave.',
-    badge: 'DIARIO',
+    subtitleEn:
+      'Rank 10 Pokémon from highest (#1) to lowest (#10) by BST or key stat.',
+    badgeEs: 'DIARIO',
+    badgeEn: 'DAILY',
     badgeColor: 'bg-sky-400 text-slate-950',
     accentBorder: 'hover:border-sky-400',
     renderPreview: () => (
@@ -5356,11 +6030,16 @@ const HUB_GAMES = [
   },
   {
     id: 'grid',
-    title: 'PokéGrid 3×3',
-    shortName: 'Grid 3×3',
-    subtitle:
+    titleEs: 'PokéGrid 3×3',
+    titleEn: 'PokéGrid 3×3',
+    shortEs: 'Grid 3×3',
+    shortEn: 'Grid 3×3',
+    subtitleEs:
       'Completa la cuadrícula 3×3 cruzando tipos, generaciones, rasgos y stats.',
-    badge: 'NUEVO',
+    subtitleEn:
+      'Fill the 3×3 grid crossing types, generations, traits, and base stats.',
+    badgeEs: 'NUEVO',
+    badgeEn: 'NEW',
     badgeColor: 'bg-indigo-400 text-slate-950',
     accentBorder: 'hover:border-indigo-400',
     renderPreview: () => (
@@ -5390,19 +6069,34 @@ const HUB_GAMES = [
   },
   {
     id: 'impostor',
-    title: 'Impostor',
-    shortName: 'Impostor',
-    subtitle:
+    titleEs: 'Impostor',
+    titleEn: 'Impostor',
+    shortEs: 'Impostor',
+    shortEn: 'Impostor',
+    subtitleEs:
       'Detecta en 5 rondas cuál de los 5 Pokémon NO cumple la regla del grupo.',
-    badge: 'NUEVO',
+    subtitleEn:
+      'Spot across 5 rounds which 1 of 5 Pokémon breaks the group rule.',
+    badgeEs: 'NUEVO',
+    badgeEn: 'NEW',
     badgeColor: 'bg-rose-400 text-slate-950',
     accentBorder: 'hover:border-rose-400',
-    renderPreview: () => (
+    renderPreview: (lang) => (
       <div className="relative w-36 h-24 mx-auto flex items-center justify-center">
         <div className="px-2.5 py-1 rounded bg-sky-950/90 border border-sky-500/50 text-[10px] font-bold text-sky-200 text-center">
-          Paradoja
-          <br />
-          Pasado
+          {lang === 'en' ? (
+            <>
+              Past
+              <br />
+              Paradox
+            </>
+          ) : (
+            <>
+              Paradoja
+              <br />
+              Pasado
+            </>
+          )}
         </div>
         {[984, 987, 1005, 991].map((id, idx) => {
           const pos = [
@@ -5431,11 +6125,16 @@ const HUB_GAMES = [
   },
   {
     id: 'squad',
-    title: 'Equipo de 6',
-    shortName: 'Equipo',
-    subtitle:
+    titleEs: 'Equipo de 6',
+    titleEn: 'Squad of 6',
+    shortEs: 'Equipo',
+    shortEn: 'Squad',
+    subtitleEs:
       'Construye un equipo de 6 Pokémon cumpliendo 6 condiciones simultáneas.',
-    badge: 'NUEVO',
+    subtitleEn:
+      'Build a 6-Pokémon team satisfying 6 simultaneous rules & budgets.',
+    badgeEs: 'NUEVO',
+    badgeEn: 'NEW',
     badgeColor: 'bg-purple-400 text-slate-950',
     accentBorder: 'hover:border-purple-400',
     renderPreview: () => (
@@ -5458,7 +6157,9 @@ const HUB_GAMES = [
 ];
 
 export default function App() {
-  const { todayKey, countdown } = usePeruDailyClock();
+  const { todayKey, countdown } = useGlobalDailyClock();
+  const [lang, setLang] = useState(detectInitialLang);
+  const isEn = lang === 'en';
   const [activeView, setActiveView] = useState('hub');
   const [soundOn, setSoundOn] = useState(isSoundEnabled);
   const [dailyProgressTick, setDailyProgressTick] = useState(0);
@@ -5510,9 +6211,11 @@ export default function App() {
   const totalBoardCombos = useMemo(() => getTotalPossibleBoardsEstimate(), []);
 
   useEffect(() => {
-    document.title =
-      'PokePuzzle (PuzzleDex) — 6 Juegos Pokémon Diarios Gratis en Español';
-  }, []);
+    document.documentElement.lang = lang;
+    document.title = isEn
+      ? 'PokePuzzle (PuzzleDex) — 6 Free Daily Pokémon Puzzle Games'
+      : 'PokePuzzle (PuzzleDex) — 6 Juegos Pokémon Diarios Gratis en Español';
+  }, [lang, isEn]);
 
   useEffect(() => {
     try {
@@ -5529,6 +6232,13 @@ export default function App() {
       setDexIndexReady(true)
     );
   }, []);
+
+  const toggleLang = () => {
+    const next = lang === 'es' ? 'en' : 'es';
+    setLang(next);
+    saveLangPref(next);
+    soundFx.select();
+  };
 
   const toggleGeneration = (gen) => {
     soundFx.click();
@@ -5553,11 +6263,15 @@ export default function App() {
     const statusIcons = HUB_GAMES.map((g) =>
       dailyCompletion[g.id] ? '✅' : '⬜'
     ).join('');
-    const text = `POKEPUZZLE (PUZZLEDEX) — RETO DIARIO ${todayKey}\nProgreso: ${completedTodayCount}/6 completados\n${statusIcons}\n\n🎮 Juega gratis los 6 minijuegos Pokémon hoy:\n${getShareSiteUrl()}`;
+    const text = isEn
+      ? `POKEPUZZLE (PUZZLEDEX) — DAILY ${todayKey}\nProgress: ${completedTodayCount}/6 completed\n${statusIcons}\n\n🎮 Play all 6 daily Pokémon puzzles free:\n${getShareSiteUrl()}`
+      : `POKEPUZZLE (PUZZLEDEX) — RETO DIARIO ${todayKey}\nProgreso: ${completedTodayCount}/6 completados\n${statusIcons}\n\n🎮 Juega gratis los 6 minijuegos Pokémon hoy:\n${getShareSiteUrl()}`;
     try {
       if (navigator.share) {
         await navigator.share({
-          title: 'PokePuzzle (PuzzleDex) — Reto Pokémon Diario',
+          title: isEn
+            ? 'PokePuzzle (PuzzleDex) — Daily Pokémon Games'
+            : 'PokePuzzle (PuzzleDex) — Reto Pokémon Diario',
           text,
           url: getShareSiteUrl(),
         });
@@ -5585,21 +6299,34 @@ export default function App() {
       if (!p) continue;
       if (dbGenFilter !== 0 && p.generation !== dbGenFilter) continue;
       if (dbTypeFilter && !p.types.includes(dbTypeFilter)) continue;
+      const dispName = localizePokemonName(p, lang).toLowerCase();
       if (
         !q ||
         p.name.toLowerCase().includes(q) ||
+        dispName.includes(q) ||
         String(id) === q ||
-        p.types.some((t) => t.toLowerCase().includes(q))
+        p.types.some(
+          (t) =>
+            t.toLowerCase().includes(q) ||
+            localizeType(t, 'en').toLowerCase().includes(q)
+        )
       ) {
         list.push(p);
       }
     }
-    if (dbSort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
-    else if (dbSort === 'total') list.sort((a, b) => (b.totalStats || 0) - (a.totalStats || 0));
-    else if (dbSort === 'spe') list.sort((a, b) => (b.stats?.spe || 0) - (a.stats?.spe || 0));
-    else if (dbSort === 'atk') list.sort((a, b) => (b.stats?.atk || 0) - (a.stats?.atk || 0));
+    if (dbSort === 'name') {
+      list.sort((a, b) =>
+        localizePokemonName(a, lang).localeCompare(localizePokemonName(b, lang))
+      );
+    } else if (dbSort === 'total') {
+      list.sort((a, b) => (b.totalStats || 0) - (a.totalStats || 0));
+    } else if (dbSort === 'spe') {
+      list.sort((a, b) => (b.stats?.spe || 0) - (a.stats?.spe || 0));
+    } else if (dbSort === 'atk') {
+      list.sort((a, b) => (b.stats?.atk || 0) - (a.stats?.atk || 0));
+    }
     return list;
-  }, [dbSearch, dbGenFilter, dbTypeFilter, dbSort, dexIndexReady]);
+  }, [dbSearch, dbGenFilter, dbTypeFilter, dbSort, dexIndexReady, lang]);
 
   const winRate =
     stats.played > 0 ? Math.round((stats.won / stats.played) * 100) : 0;
@@ -5610,13 +6337,17 @@ export default function App() {
       : activeView === 'statdle'
       ? 'STATDLE'
       : activeView === 'pyramid'
-      ? 'PIRÁMIDE'
+      ? isEn
+        ? 'PYRAMID'
+        : 'PIRÁMIDE'
       : activeView === 'grid'
       ? 'GRID'
       : activeView === 'impostor'
       ? 'IMPOSTOR'
       : activeView === 'squad'
-      ? 'EQUIPO'
+      ? isEn
+        ? 'SQUAD'
+        : 'EQUIPO'
       : 'DEX';
 
   return (
@@ -5642,6 +6373,7 @@ export default function App() {
             radial-gradient(circle at 50% 100%, rgba(168, 85, 247, 0.06), transparent 45%);
         }
       `}</style>
+
       {/* BARRA SUPERIOR */}
       <header className="w-full border-b border-slate-800/80 bg-[#070c1a]/90 backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
@@ -5652,7 +6384,7 @@ export default function App() {
                   soundFx.click();
                   setActiveView('hub');
                 }}
-                title="Volver al inicio"
+                title={isEn ? 'Back to Hub' : 'Volver al inicio'}
                 className="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 transition-colors"
               >
                 <Home className="w-5 h-5 text-[#FACC15]" />
@@ -5673,13 +6405,30 @@ export default function App() {
                   <span className="text-[#FACC15]">{activeTitleSuffix}</span>
                 </h1>
                 <p className="text-[11px] sm:text-xs text-slate-400 font-medium mt-1">
-                  6 Minijuegos Diarios • 1,025 Especies (Gen I–IX)
+                  {isEn
+                    ? '6 Daily Pokémon Games • 1,025 Species (Gen I–IX)'
+                    : '6 Minijuegos Diarios • 1,025 Especies (Gen I–IX)'}
                 </p>
               </div>
             </button>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* Selector de Idioma ES / EN */}
+            <button
+              onClick={toggleLang}
+              title={isEn ? 'Switch to Spanish' : 'Cambiar a Inglés'}
+              className="flex items-center gap-1 px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-black tracking-wide text-slate-200 transition-colors"
+            >
+              <span className={lang === 'es' ? 'text-[#FACC15]' : 'text-slate-500'}>
+                ES
+              </span>
+              <span className="text-slate-600">/</span>
+              <span className={lang === 'en' ? 'text-[#FACC15]' : 'text-slate-500'}>
+                EN
+              </span>
+            </button>
+
             <button
               onClick={() => {
                 soundFx.click();
@@ -5694,7 +6443,7 @@ export default function App() {
             >
               <User className="w-4 h-4" />
               <span className="max-w-[95px] truncate hidden sm:inline">
-                {trainerName || 'Entrenador'}
+                {trainerName || (isEn ? 'Trainer' : 'Entrenador')}
               </span>
             </button>
 
@@ -5703,7 +6452,9 @@ export default function App() {
                 soundFx.click();
                 setShowGenFilter((prev) => !prev);
               }}
-              title="Filtrar Generaciones (I–IX)"
+              title={
+                isEn ? 'Filter Generations (I–IX)' : 'Filtrar Generaciones (I–IX)'
+              }
               className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg border text-xs sm:text-sm font-bold transition-colors ${
                 selectedGens.length < 9
                   ? 'bg-amber-500/20 border-amber-400 text-amber-300'
@@ -5732,7 +6483,15 @@ export default function App() {
 
             <button
               onClick={toggleSound}
-              title={soundOn ? 'Silenciar efectos' : 'Activar efectos'}
+              title={
+                soundOn
+                  ? isEn
+                    ? 'Mute sounds'
+                    : 'Silenciar efectos'
+                  : isEn
+                  ? 'Enable sounds'
+                  : 'Activar efectos'
+              }
               className="p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 transition-colors"
             >
               {soundOn ? (
@@ -5747,7 +6506,7 @@ export default function App() {
                 soundFx.click();
                 setShowStatsModal(true);
               }}
-              title="Estadísticas"
+              title={isEn ? 'Stats' : 'Estadísticas'}
               className="p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 transition-colors"
             >
               <BarChart2 className="w-4 h-4 text-emerald-400" />
@@ -5758,7 +6517,7 @@ export default function App() {
                 soundFx.click();
                 setShowHelpModal(true);
               }}
-              title="Cómo jugar"
+              title={isEn ? 'How to play' : 'Cómo jugar'}
               className="p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 transition-colors"
             >
               <HelpCircle className="w-4 h-4 text-[#FACC15]" />
@@ -5766,7 +6525,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* Barra de cambio rápido de minijuego */}
+        {/* Barra de cambio rápido */}
         {activeView !== 'hub' && (
           <div className="border-t border-slate-800/70 bg-[#080e1f]/90 px-3 py-2 overflow-x-auto">
             <div className="max-w-6xl mx-auto flex items-center justify-center gap-1.5 min-w-max">
@@ -5786,7 +6545,7 @@ export default function App() {
                         : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:border-slate-600'
                     }`}
                   >
-                    <span>{g.shortName}</span>
+                    <span>{isEn ? g.shortEn : g.shortEs}</span>
                     {isDone && (
                       <CheckCircle2
                         className={`w-3.5 h-3.5 ${
@@ -5807,7 +6566,9 @@ export default function App() {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs sm:text-sm font-bold text-slate-300 flex items-center gap-1.5">
                   <Globe className="w-4 h-4 text-sky-400" />
-                  Generaciones activas en modos libres (I — IX):
+                  {isEn
+                    ? 'Active Generations in Free Modes (I — IX):'
+                    : 'Generaciones activas en modos libres (I — IX):'}
                 </span>
                 <button
                   onClick={() => {
@@ -5816,7 +6577,7 @@ export default function App() {
                   }}
                   className="text-xs font-bold text-sky-400 hover:underline"
                 >
-                  Marcar todas
+                  {isEn ? 'Select all' : 'Marcar todas'}
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -5830,7 +6591,7 @@ export default function App() {
                         : 'bg-slate-900 text-slate-400 border-slate-700 hover:border-slate-500'
                     }`}
                   >
-                    {g.name}
+                    {localizeGenName(g, lang)}
                   </button>
                 ))}
               </div>
@@ -5844,40 +6605,63 @@ export default function App() {
         {activeView === 'hub' && (
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-11">
             <div className="text-center mb-9 sm:mb-11">
-              {/* Badge Diario + Reloj sin recortes */}
+              {/* Badge Diario Global UTC */}
               <div className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-4 py-2 rounded-full bg-slate-900/90 border border-slate-700/80 text-xs sm:text-sm font-bold text-[#FACC15] mb-4 leading-normal shadow-lg">
                 <span className="inline-flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 shrink-0" />
-                  <span>EDICIÓN DIARIA • {todayKey}</span>
+                  <span>
+                    {isEn ? 'GLOBAL DAILY' : 'EDICIÓN GLOBAL'} • {todayKey}
+                  </span>
                 </span>
                 <span className="text-slate-600 hidden sm:inline">|</span>
                 <span className="inline-flex items-center gap-1.5 text-slate-200">
                   <Clock className="w-4 h-4 text-[#FACC15] shrink-0" />
                   <span>
-                    Reinicio en{' '}
+                    {isEn ? 'Resets in ' : 'Reinicio en '}
                     <strong className="text-[#FACC15] font-mono tabular-nums">
                       {countdown}
                     </strong>{' '}
-                    (Hora Perú)
+                    (UTC)
                   </span>
                 </span>
               </div>
 
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-white">
-                Elige tu reto Pokémon de hoy
+                {isEn
+                  ? "Choose today's Pokémon challenge"
+                  : 'Elige tu reto Pokémon de hoy'}
               </h2>
               <p className="text-sm sm:text-base text-slate-400 mt-3 max-w-2xl mx-auto leading-relaxed">
-                6 minijuegos diarios desbloqueados con las{' '}
-                <strong className="text-slate-200">1,025 especies</strong> de
-                las 9 generaciones,{' '}
-                <strong className="text-[#FACC15]">
-                  {NATIONAL_CATEGORY_RULES.length} categorías verificadas
-                </strong>{' '}
-                y más de{' '}
-                <strong className="text-sky-300">
-                  {totalBoardCombos.toLocaleString('es-ES')} combinaciones
-                </strong>{' '}
-                de tableros.
+                {isEn ? (
+                  <>
+                    6 unlocked daily puzzle games featuring all{' '}
+                    <strong className="text-slate-200">1,025 species</strong>{' '}
+                    across 9 generations,{' '}
+                    <strong className="text-[#FACC15]">
+                      {NATIONAL_CATEGORY_RULES.length} verified categories
+                    </strong>{' '}
+                    and over{' '}
+                    <strong className="text-sky-300">
+                      {totalBoardCombos.toLocaleString('en-US')} board
+                      combinations
+                    </strong>
+                    .
+                  </>
+                ) : (
+                  <>
+                    6 minijuegos diarios desbloqueados con las{' '}
+                    <strong className="text-slate-200">1,025 especies</strong> de
+                    las 9 generaciones,{' '}
+                    <strong className="text-[#FACC15]">
+                      {NATIONAL_CATEGORY_RULES.length} categorías verificadas
+                    </strong>{' '}
+                    y más de{' '}
+                    <strong className="text-sky-300">
+                      {totalBoardCombos.toLocaleString('es-ES')} combinaciones
+                    </strong>{' '}
+                    de tableros.
+                  </>
+                )}
               </p>
 
               {/* Barra de Progreso Diario + Compartir */}
@@ -5885,7 +6669,9 @@ export default function App() {
                 <div className="flex items-center justify-between gap-2 text-xs font-bold mb-1.5">
                   <span className="text-slate-300 inline-flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#FACC15]" />
-                    Progreso diario{trainerName ? ` de ${trainerName}` : ''}
+                    {isEn
+                      ? `Daily progress${trainerName ? ` • ${trainerName}` : ''}`
+                      : `Progreso diario${trainerName ? ` de ${trainerName}` : ''}`}
                   </span>
                   <div className="flex items-center gap-2">
                     <span className="text-emerald-400 font-black">
@@ -5897,7 +6683,15 @@ export default function App() {
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FACC15]/15 hover:bg-[#FACC15]/25 border border-[#FACC15]/40 text-[#FACC15] text-[11px] font-black transition-colors"
                     >
                       <Share2 className="w-3 h-3" />
-                      <span>{hubCopied ? '¡Copiado!' : 'Compartir'}</span>
+                      <span>
+                        {hubCopied
+                          ? isEn
+                            ? 'Copied!'
+                            : '¡Copiado!'
+                          : isEn
+                          ? 'Share'
+                          : 'Compartir'}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -5927,30 +6721,38 @@ export default function App() {
                       <span
                         className={`px-2.5 py-1 rounded-md text-[11px] font-black tracking-wider uppercase shadow ${game.badgeColor}`}
                       >
-                        {game.badge}
+                        {isEn ? game.badgeEn : game.badgeEs}
                       </span>
                       {doneToday && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-[11px] font-black">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>HOY ✓</span>
+                          <span>{isEn ? 'DONE ✓' : 'HOY ✓'}</span>
                         </span>
                       )}
                     </div>
 
                     <div className="pt-14 pb-5 px-4 flex flex-col items-center justify-center min-h-[180px] bg-gradient-to-b from-[#101c35] to-[#0b1324] group-hover:from-[#152546] transition-colors">
-                      {game.renderPreview()}
+                      {game.renderPreview(lang)}
                     </div>
 
                     <div className="py-4 px-5 text-center border-t border-slate-700/80 bg-[#11203a] group-hover:bg-[#172c4f] flex-1 flex flex-col justify-center transition-colors">
                       <div className="flex items-center justify-center gap-1.5 text-lg sm:text-xl font-black tracking-wider text-white uppercase">
                         <Play className="w-4 h-4 fill-[#FACC15] text-[#FACC15]" />
-                        <span>{doneToday ? 'REPLAY / LIBRE' : 'JUGAR'}</span>
+                        <span>
+                          {doneToday
+                            ? isEn
+                              ? 'REPLAY / FREE'
+                              : 'REPLAY / LIBRE'
+                            : isEn
+                            ? 'PLAY'
+                            : 'JUGAR'}
+                        </span>
                       </div>
                       <div className="text-base sm:text-lg font-extrabold text-sky-300 mt-1">
-                        {game.title}
+                        {isEn ? game.titleEn : game.titleEs}
                       </div>
                       <p className="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
-                        {game.subtitle}
+                        {isEn ? game.subtitleEn : game.subtitleEs}
                       </p>
                     </div>
                   </div>
@@ -5961,26 +6763,59 @@ export default function App() {
             {/* Sección informativa discreta para jugadores y SEO */}
             <section className="mt-12 rounded-2xl bg-[#0a1224]/80 border border-slate-800/80 p-5 sm:p-6 text-left space-y-3">
               <h3 className="text-base sm:text-lg font-black text-white">
-                Sobre PokePuzzle (PuzzleDex) — Tu reto Poke Diario en español
+                {isEn
+                  ? 'About PokePuzzle (PuzzleDex) — Daily Pokémon Puzzle Games'
+                  : 'Sobre PokePuzzle (PuzzleDex) — Tu reto Poke Diario en español'}
               </h3>
               <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                <strong className="text-slate-200">PokePuzzle</strong> es una
-                colección gratuita de{' '}
-                <strong className="text-slate-200">
-                  6 juegos Pokémon puzzle diarios en español
-                </strong>{' '}
-                renovados cada día a medianoche (hora Perú) con las 1,025
-                especies de Kanto a Paldea (Generaciones I a IX). Pon a prueba
-                tu conocimiento en{' '}
-                <strong className="text-slate-300">Connections Pokémon</strong>{' '}
-                (88 categorías verificadas),{' '}
-                <strong className="text-slate-300">Statdle / Pokedle</strong>{' '}
-                con pista de silueta,{' '}
-                <strong className="text-slate-300">Pirámide de stats</strong>,{' '}
-                <strong className="text-slate-300">PokéGrid 3×3</strong>,{' '}
-                <strong className="text-slate-300">Impostor</strong> y{' '}
-                <strong className="text-slate-300">Arma tu Equipo de 6</strong>,
-                y comparte tus resultados con amigos sin necesidad de registro.
+                {isEn ? (
+                  <>
+                    <strong className="text-slate-200">PokePuzzle</strong> is a
+                    free collection of{' '}
+                    <strong className="text-slate-200">
+                      6 daily Pokémon puzzle games
+                    </strong>{' '}
+                    resetting globally every day at 00:00 UTC with all 1,025
+                    species from Kanto to Paldea (Generations I–IX). Test your
+                    knowledge in{' '}
+                    <strong className="text-slate-300">
+                      Pokémon Connections
+                    </strong>{' '}
+                    (88 verified categories),{' '}
+                    <strong className="text-slate-300">Statdle / Pokedle</strong>{' '}
+                    with silhouette hints,{' '}
+                    <strong className="text-slate-300">Stat Pyramid</strong>,{' '}
+                    <strong className="text-slate-300">PokéGrid 3×3</strong>,{' '}
+                    <strong className="text-slate-300">Impostor</strong>, and{' '}
+                    <strong className="text-slate-300">Squad of 6</strong>, and
+                    share your daily grids with friends.
+                  </>
+                ) : (
+                  <>
+                    <strong className="text-slate-200">PokePuzzle</strong> es
+                    una colección gratuita de{' '}
+                    <strong className="text-slate-200">
+                      6 juegos Pokémon puzzle diarios en español
+                    </strong>{' '}
+                    renovados globalmente cada día a las 00:00 UTC con las 1,025
+                    especies de Kanto a Paldea (Generaciones I a IX). Pon a
+                    prueba tu conocimiento en{' '}
+                    <strong className="text-slate-300">
+                      Connections Pokémon
+                    </strong>{' '}
+                    (88 categorías verificadas),{' '}
+                    <strong className="text-slate-300">Statdle / Pokedle</strong>{' '}
+                    con pista de silueta,{' '}
+                    <strong className="text-slate-300">Pirámide de stats</strong>
+                    , <strong className="text-slate-300">PokéGrid 3×3</strong>,{' '}
+                    <strong className="text-slate-300">Impostor</strong> y{' '}
+                    <strong className="text-slate-300">
+                      Arma tu Equipo de 6
+                    </strong>
+                    , y comparte tus resultados con amigos sin necesidad de
+                    registro.
+                  </>
+                )}
               </p>
             </section>
           </div>
@@ -5994,6 +6829,7 @@ export default function App() {
             todayKey={todayKey}
             countdown={countdown}
             onDailyUpdate={refreshDailyProgress}
+            lang={lang}
           />
         )}
 
@@ -6004,6 +6840,7 @@ export default function App() {
             todayKey={todayKey}
             countdown={countdown}
             onDailyUpdate={refreshDailyProgress}
+            lang={lang}
           />
         )}
 
@@ -6015,6 +6852,7 @@ export default function App() {
             todayKey={todayKey}
             countdown={countdown}
             onDailyUpdate={refreshDailyProgress}
+            lang={lang}
           />
         )}
 
@@ -6024,6 +6862,7 @@ export default function App() {
             todayKey={todayKey}
             countdown={countdown}
             onDailyUpdate={refreshDailyProgress}
+            lang={lang}
           />
         )}
 
@@ -6034,6 +6873,7 @@ export default function App() {
             todayKey={todayKey}
             countdown={countdown}
             onDailyUpdate={refreshDailyProgress}
+            lang={lang}
           />
         )}
 
@@ -6043,6 +6883,7 @@ export default function App() {
             todayKey={todayKey}
             countdown={countdown}
             onDailyUpdate={refreshDailyProgress}
+            lang={lang}
           />
         )}
       </main>
@@ -6050,8 +6891,9 @@ export default function App() {
       {/* PIE DE PÁGINA */}
       <footer className="w-full border-t border-slate-900 bg-[#04070f] py-4 px-4 text-center text-xs text-slate-500">
         <p>
-          PUZZLEDEX • 6 Minijuegos Pokémon Diarios en Español (Generaciones I a
-          IX) • Datos potenciados por PokéAPI.
+          {isEn
+            ? 'POKEPUZZLE (PUZZLEDEX) • 6 Daily Global Pokémon Puzzle Games (Gen I–IX) • Powered by PokéAPI.'
+            : 'POKEPUZZLE (PUZZLEDEX) • 6 Minijuegos Pokémon Diarios Globales (Gen I–IX) • Datos potenciados por PokéAPI.'}
         </p>
       </footer>
 
@@ -6064,6 +6906,7 @@ export default function App() {
           <PokemonDetailContent
             pokemonId={inspectedPokemonId}
             onClose={() => setInspectedPokemonId(null)}
+            lang={lang}
           />
         </div>
       )}
@@ -6080,7 +6923,7 @@ export default function App() {
           >
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-lg font-black text-white">
-                Ficha de Entrenador
+                {isEn ? 'Trainer Card' : 'Ficha de Entrenador'}
               </h3>
               <button
                 onClick={() => setShowAccountModal(false)}
@@ -6093,7 +6936,9 @@ export default function App() {
               type="text"
               value={tempName}
               onChange={(e) => setTempName(e.target.value)}
-              placeholder="Escribe tu apodo..."
+              placeholder={
+                isEn ? 'Enter your nickname...' : 'Escribe tu apodo...'
+              }
               className="w-full px-4 py-2.5 rounded-xl bg-[#050811] border border-slate-700 text-sm sm:text-base text-white focus:outline-none focus:border-[#FACC15]"
             />
             <button
@@ -6108,7 +6953,7 @@ export default function App() {
               }}
               className="w-full py-2.5 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-950 font-black text-sm"
             >
-              Guardar Nombre
+              {isEn ? 'Save Name' : 'Guardar Nombre'}
             </button>
           </div>
         </div>
@@ -6126,7 +6971,9 @@ export default function App() {
           >
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-xl font-black text-white">
-                Cómo jugar a PuzzleDex
+                {isEn
+                  ? 'How to Play PokePuzzle'
+                  : 'Cómo jugar a PokePuzzle'}
               </h3>
               <button
                 onClick={() => setShowHelpModal(false)}
@@ -6135,37 +6982,75 @@ export default function App() {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              <strong className="text-[#FACC15]">1. Connections:</strong>{' '}
-              Agrupa los 16 Pokémon en 4 categorías ocultas de 4. Hay 88+ reglas
-              de lore, tipos, habilidades, debilidades ×4 y estadísticas.
-            </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              <strong className="text-[#4ADE80]">2. Statdle:</strong> Adivina el
-              Pokémon secreto en 6 intentos usando pistas de generación, tipos
-              (amarillo si está en otro orden), altura, peso y stats. Tras 3
-              fallos puedes ver su silueta.
-            </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              <strong className="text-sky-400">3. Pirámide:</strong> Ordena 10
-              Pokémon del mayor (#1) al menor (#10). En práctica puedes elegir
-              ordenar por Total, Ataque, Velocidad, Defensa, PS, At. Esp. o Peso.
-            </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              <strong className="text-indigo-300">4. PokéGrid 3×3:</strong>{' '}
-              Completa las 9 casillas eligiendo un Pokémon que cumpla fila y
-              columna a la vez, sin repetir especies.
-            </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              <strong className="text-rose-400">5. Impostor:</strong> Entre 5
-              Pokémon, descubre cuál es el único que NO cumple la regla del
-              grupo. Puedes activar “Regla Oculta” para mayor dificultad.
-            </p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              <strong className="text-purple-300">6. Equipo de 6:</strong>{' '}
-              Forma un equipo de 6 Pokémon que cumpla las 6 condiciones de
-              tipos, regiones, stats y restricciones a la vez.
-            </p>
+            {isEn ? (
+              <>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-[#FACC15]">1. Connections:</strong>{' '}
+                  Sort 16 Pokémon into 4 secret groups of 4 across 88+ lore,
+                  ability, 4× weakness, Egg Group, and stat rules.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-[#4ADE80]">2. Statdle:</strong> Guess
+                  the mystery Pokémon in 6 tries using generation, type (yellow
+                  for swapped slot), height, weight, and BST clues. Unlocks a
+                  silhouette hint after 3 misses.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-sky-400">3. Pyramid:</strong> Rank 10
+                  Pokémon from highest (#1) to lowest (#10). In Free Practice,
+                  choose BST, Attack, Speed, Defense, HP, Sp. Atk, or Weight.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-indigo-300">4. PokéGrid 3×3:</strong>{' '}
+                  Fill all 9 squares with unique Pokémon matching both row and
+                  column criteria.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-rose-400">5. Impostor:</strong> Spot
+                  the 1 Pokémon out of 5 that breaks the shared rule. Toggle
+                  “Hidden Rule” for extra challenge.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-purple-300">6. Squad of 6:</strong>{' '}
+                  Build a 6-Pokémon team satisfying all 6 simultaneous rules.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-[#FACC15]">1. Connections:</strong>{' '}
+                  Agrupa los 16 Pokémon en 4 categorías ocultas de 4. Hay 88+
+                  reglas de lore, tipos, habilidades, debilidades ×4 y
+                  estadísticas.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-[#4ADE80]">2. Statdle:</strong>{' '}
+                  Adivina el Pokémon secreto en 6 intentos usando pistas de
+                  generación, tipos (amarillo si está en otro orden), altura,
+                  peso y stats. Tras 3 fallos puedes ver su silueta.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-sky-400">3. Pirámide:</strong> Ordena
+                  10 Pokémon del mayor (#1) al menor (#10). En práctica puedes
+                  elegir Total, Ataque, Velocidad, Defensa, PS, At. Esp. o Peso.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-indigo-300">4. PokéGrid 3×3:</strong>{' '}
+                  Completa las 9 casillas eligiendo un Pokémon que cumpla fila y
+                  columna a la vez, sin repetir especies.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-rose-400">5. Impostor:</strong> Entre
+                  5 Pokémon, descubre cuál es el único que NO cumple la regla
+                  del grupo. Puedes activar “Regla Oculta”.
+                </p>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  <strong className="text-purple-300">6. Equipo de 6:</strong>{' '}
+                  Forma un equipo de 6 Pokémon que cumpla las 6 condiciones a la
+                  vez.
+                </p>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -6182,7 +7067,8 @@ export default function App() {
           >
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-lg font-black text-white">
-                Tu Historial{trainerName ? ` • ${trainerName}` : ''}
+                {isEn ? 'Your Stats' : 'Tu Historial'}
+                {trainerName ? ` • ${trainerName}` : ''}
               </h3>
               <button
                 onClick={() => setShowStatsModal(false)}
@@ -6197,7 +7083,7 @@ export default function App() {
                   {stats.played}
                 </div>
                 <div className="text-[11px] text-slate-400 uppercase font-bold">
-                  Jugadas
+                  {isEn ? 'Played' : 'Jugadas'}
                 </div>
               </div>
               <div className="bg-[#050811] p-3 rounded-xl border border-slate-800">
@@ -6205,7 +7091,7 @@ export default function App() {
                   {winRate}%
                 </div>
                 <div className="text-[11px] text-slate-400 uppercase font-bold">
-                  Victorias
+                  {isEn ? 'Win %' : 'Victorias'}
                 </div>
               </div>
               <div className="bg-[#050811] p-3 rounded-xl border border-slate-800">
@@ -6213,7 +7099,7 @@ export default function App() {
                   {stats.currentStreak}
                 </div>
                 <div className="text-[11px] text-slate-400 uppercase font-bold">
-                  Racha
+                  {isEn ? 'Streak' : 'Racha'}
                 </div>
               </div>
               <div className="bg-[#050811] p-3 rounded-xl border border-slate-800">
@@ -6221,16 +7107,16 @@ export default function App() {
                   {stats.bestScore}
                 </div>
                 <div className="text-[11px] text-slate-400 uppercase font-bold">
-                  Récord
+                  {isEn ? 'Best' : 'Récord'}
                 </div>
               </div>
             </div>
             <div className="text-xs text-slate-400 text-center">
-              Retos diarios completados hoy:{' '}
+              {isEn ? 'Completed today:' : 'Retos diarios completados hoy:'}{' '}
               <strong className="text-emerald-400">
                 {completedTodayCount}/6
               </strong>{' '}
-              • Mejor racha:{' '}
+              • {isEn ? 'Max streak:' : 'Mejor racha:'}{' '}
               <strong className="text-[#FACC15]">{stats.maxStreak}</strong>
             </div>
           </div>
@@ -6258,6 +7144,7 @@ export default function App() {
                 <PokemonDetailContent
                   pokemonId={pokedexDetailId}
                   onClose={() => setPokedexDetailId(null)}
+                  lang={lang}
                 />
               </div>
             )}
@@ -6265,11 +7152,14 @@ export default function App() {
             <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
               <div>
                 <h3 className="text-lg sm:text-xl font-black text-white">
-                  Pokédex Nacional (1,025 Pokémon)
+                  {isEn
+                    ? 'National Pokédex (1,025 Pokémon)'
+                    : 'Pokédex Nacional (1,025 Pokémon)'}
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Mostrando {Math.min(dbLimit, filteredPokedex.length)} de{' '}
-                  {filteredPokedex.length} resultados
+                  {isEn
+                    ? `Showing ${Math.min(dbLimit, filteredPokedex.length)} of ${filteredPokedex.length} results`
+                    : `Mostrando ${Math.min(dbLimit, filteredPokedex.length)} de ${filteredPokedex.length} resultados`}
                 </p>
               </div>
               <button
@@ -6291,7 +7181,11 @@ export default function App() {
                   setDbSearch(e.target.value);
                   setDbLimit(120);
                 }}
-                placeholder="Buscar por nombre, # o tipo..."
+                placeholder={
+                  isEn
+                    ? 'Search by name, #, or type...'
+                    : 'Buscar por nombre, # o tipo...'
+                }
                 className="sm:col-span-2 px-4 py-2.5 rounded-xl bg-[#050811] border border-slate-700 text-sm text-white focus:outline-none focus:border-sky-400"
               />
               <select
@@ -6302,10 +7196,12 @@ export default function App() {
                 }}
                 className="px-3 py-2.5 rounded-xl bg-[#050811] border border-slate-700 text-xs sm:text-sm font-bold text-slate-200"
               >
-                <option value={0}>Todas las Gens</option>
+                <option value={0}>
+                  {isEn ? 'All Generations' : 'Todas las Gens'}
+                </option>
                 {GENERATION_RANGES.map((g) => (
                   <option key={g.gen} value={g.gen}>
-                    {g.name}
+                    {localizeGenName(g, lang)}
                   </option>
                 ))}
               </select>
@@ -6315,10 +7211,10 @@ export default function App() {
                   onChange={(e) => setDbTypeFilter(e.target.value)}
                   className="px-2 py-2.5 rounded-xl bg-[#050811] border border-slate-700 text-xs font-bold text-slate-200"
                 >
-                  <option value="">Tipo</option>
+                  <option value="">{isEn ? 'Type' : 'Tipo'}</option>
                   {ALL_TYPES_ES.map((t) => (
                     <option key={t} value={t}>
-                      {t}
+                      {localizeType(t, lang)}
                     </option>
                   ))}
                 </select>
@@ -6329,38 +7225,41 @@ export default function App() {
                 >
                   <option value="id"># Dex</option>
                   <option value="name">A–Z</option>
-                  <option value="total">Stats</option>
-                  <option value="spe">Vel.</option>
-                  <option value="atk">Atq.</option>
+                  <option value="total">{isEn ? 'BST' : 'Stats'}</option>
+                  <option value="spe">{isEn ? 'Spe.' : 'Vel.'}</option>
+                  <option value="atk">{isEn ? 'Atk.' : 'Atq.'}</option>
                 </select>
               </div>
             </div>
 
             <div className="overflow-y-auto pr-1 space-y-3">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {filteredPokedex.slice(0, dbLimit).map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setPokedexDetailId(p.id)}
-                    className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#050811] hover:bg-slate-800 border border-slate-800 hover:border-sky-500/50 text-left transition-colors"
-                  >
-                    <img
-                      src={p.spriteUrl}
-                      alt={p.name}
-                      loading="lazy"
-                      className="w-11 h-11 object-contain shrink-0"
-                    />
-                    <div className="min-w-0">
-                      <div className="text-[10px] font-bold text-slate-400">
-                        #{String(p.id).padStart(3, '0')} • G{p.generation}
+                {filteredPokedex.slice(0, dbLimit).map((p) => {
+                  const pName = localizePokemonName(p, lang);
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setPokedexDetailId(p.id)}
+                      className="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#050811] hover:bg-slate-800 border border-slate-800 hover:border-sky-500/50 text-left transition-colors"
+                    >
+                      <img
+                        src={p.spriteUrl}
+                        alt={pName}
+                        loading="lazy"
+                        className="w-11 h-11 object-contain shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-bold text-slate-400">
+                          #{String(p.id).padStart(3, '0')} • G{p.generation}
+                        </div>
+                        <div className="text-xs sm:text-sm font-bold text-white truncate">
+                          {pName}
+                        </div>
                       </div>
-                      <div className="text-xs sm:text-sm font-bold text-white truncate">
-                        {p.name}
-                      </div>
-                    </div>
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
               </div>
               {filteredPokedex.length > dbLimit && (
                 <div className="text-center pb-2">
@@ -6368,8 +7267,9 @@ export default function App() {
                     onClick={() => setDbLimit((l) => l + 120)}
                     className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300"
                   >
-                    Cargar más Pokémon ({filteredPokedex.length - dbLimit}{' '}
-                    restantes)
+                    {isEn
+                      ? `Load more Pokémon (${filteredPokedex.length - dbLimit} left)`
+                      : `Cargar más Pokémon (${filteredPokedex.length - dbLimit} restantes)`}
                   </button>
                 </div>
               )}
